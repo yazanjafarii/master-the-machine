@@ -148,9 +148,24 @@ export function createTrilogy(root) {
     const orb = new THREE.Mesh(new THREE.SphereGeometry(1.05, 48, 32), fres(COL[f].clone())); orb.position.copy(n.pos); world.add(orb); n.orb = orb;
     for (let i = 0; i < 2; i++) {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(1.7 + i * .55, .018, 8, 120), new THREE.MeshBasicMaterial({ color: COL[f], transparent: true, opacity: .55 - i * .2, blending: THREE.AdditiveBlending, depthWrite: false }));
-      ring.position.copy(n.pos); ring.rotation.set(1.1 + i * .6, i * .8, 0); ring.userData.spin = (i ? -1 : 1) * (0.25 + i * .15); world.add(ring); rings.push(ring);
+      ring.position.copy(n.pos); ring.rotation.set(1.1 + i * .6, i * .8, 0); ring.userData.spin = (i ? -1 : 1) * (0.55 + i * .3); world.add(ring); rings.push(ring);
+      for (let e = 0; e < 2; e++) { const el = new THREE.Sprite(new THREE.SpriteMaterial({ map: CORE, color: COL[f].clone().lerp(new THREE.Color('#fff'), .55), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); const a = e * Math.PI + i; el.position.set(Math.cos(a) * (1.7 + i * .55), Math.sin(a) * (1.7 + i * .55), 0); el.scale.setScalar(.34); ring.add(el);
+        const tr = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: COL[f], transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false })); tr.position.copy(el.position); tr.scale.setScalar(.9); ring.add(tr); }
     }
   }
+  // hub hearts: a bright core that breathes inside each orb
+  const hearts = [];
+  for (const f of ['k', 'p', 'f']) { const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: CORE, color: COL[f].clone().lerp(new THREE.Color('#fff'), .7), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); h.position.copy(HUB[f]); h.scale.setScalar(1.3); world.add(h); hearts.push(h);
+    const cor = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: COL[f], transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false })); cor.position.copy(HUB[f]); cor.scale.setScalar(9); world.add(cor); hearts.push(cor); }
+  // the atom: three great orbits around the whole map, one per field, each carrying light
+  const orbits = [];
+  [['k', 16.5, [1.25, .2, 0]], ['p', 17.5, [.35, 1.15, .4]], ['f', 18.5, [-.9, -.5, .9]]].forEach(([f, R, rot], i) => {
+    const g = new THREE.Group(); g.position.set(0, 1.6, 0); g.rotation.set(rot[0], rot[1], rot[2]); world.add(g);
+    const pts = []; for (let a = 0; a <= 256; a++) { const th = a / 256 * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(th) * R, Math.sin(th) * R * .62, 0)); }
+    const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: COL[f], transparent: true, opacity: .32, blending: THREE.AdditiveBlending, depthWrite: false })); g.add(ln);
+    const tail = []; for (let j = 0; j < 18; j++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: j ? GLOW : CORE, color: j ? COL[f] : COL[f].clone().lerp(new THREE.Color('#fff'), .6), transparent: true, opacity: j ? .5 * (1 - j / 18) : 1, blending: THREE.AdditiveBlending, depthWrite: false })); sp.scale.setScalar(j ? 1.1 * (1 - j / 22) : .55); g.add(sp); tail.push(sp); }
+    orbits.push({ g, R, tail, ln, ph: i * 2.1, v: .16 + i * .03, spin: (i % 2 ? -1 : 1) * .025 });
+  });
   // nebulae and stars
   for (const [f, s] of [['k', 26], ['p', 26], ['f', 26]]) {
     const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: nebulaTex('neb' + f), color: COL[f], transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -178,6 +193,9 @@ export function createTrilogy(root) {
     world.add(new THREE.Points(dg, new THREE.PointsMaterial({ size: .09, color: '#C9D6EE', transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false })));
   }
 
+  // shooting stars
+  const shoot = []; for (let i = 0; i < 3; i++) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3)); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: '#F2E9C9', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(l); shoot.push({ l, t: 1 + Math.random() * 6, a: new THREE.Vector3(), d: new THREE.Vector3() }); }
+
   // the machine at the centre: our own body as a hologram
   const holo = new THREE.Group(); world.add(holo);
   const youN = byId.you;
@@ -200,7 +218,7 @@ export function createTrilogy(root) {
   youN.pos.set(0, 1.2, 0); const HEAD = new THREE.Vector3(0, 4.75, 0);
 
   // pulses travelling along lines
-  const PULSE = TOUCH ? 40 : 70; const pulses = [];
+  const PULSE = TOUCH ? 70 : 130; const pulses = [];
   for (let i = 0; i < PULSE; i++) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: CORE, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
     s.scale.setScalar(.32); world.add(s); pulses.push({ s, e: null, t: Math.random(), v: .15 + Math.random() * .25 });
@@ -253,7 +271,7 @@ export function createTrilogy(root) {
 
   // ---------- camera ----------
   const view = { yaw: 0.0, pitch: 0.06, d: 30, t: new THREE.Vector3(0, 2.6, 0), ty: null, tp: null, td: 30, tt: new THREE.Vector3(0, 2.6, 0), vy: 0, vp: 0 };
-  function baseDist() { const a = canvas.clientWidth / Math.max(canvas.clientHeight, 1); return a < 1.05 ? 30 / Math.max(a * 1.02, .5) : 30; }
+  function baseDist() { const a = canvas.clientWidth / Math.max(canvas.clientHeight, 1), m = root.classList.contains('tri-full') && canvas.clientWidth < 700 ? 1.02 : 1; return (a < 1.05 ? 30 / Math.max(a * 1.02, .5) : 30) * m; }
   function flyTo(n) {
     if (!n || n.kind === 'hub' && false) return;
     view.tt.copy(n.pos).multiplyScalar(n.kind === 'you' ? 0 : .55); view.td = n.kind === 'hub' ? baseDist() * .62 : n.kind === 'you' ? baseDist() * .45 : baseDist() * .55;
@@ -398,9 +416,16 @@ export function createTrilogy(root) {
       const sc = n.size * (hov ? 1.35 : 1) * (s === 2 ? 1.45 : 1) * tw;
       n.halo.scale.setScalar(sc * (n.kind === 'hub' ? 2.6 : 2.2)); n.core.scale.setScalar(sc * (n.kind === 'idea' ? 1.25 : .9));
       if (n.orb) n.orb.material.uniforms.k.value += ((s === -1 ? .3 : 1) - n.orb.material.uniforms.k.value) * .1;
+      if (n.kind === 'idea') n.core.material.rotation = t * .4 + n.phase;
       n._k = k;
     }
     rings.forEach(r => { r.rotation.z += dt * r.userData.spin; });
+    hearts.forEach((h, i) => { const b = 1 + Math.sin(t * 1.4 + i) * .12; h.scale.setScalar((i % 2 ? 9 : 1.3) * b); });
+    for (const o of orbits) { o.g.rotation.z += dt * o.spin; const dim = st.sel || st.thread ? .35 : 1; o.ln.material.opacity += (.32 * dim - o.ln.material.opacity) * .05;
+      o.tail.forEach((sp, j) => { const th = o.ph + t * o.v - j * .022; sp.position.set(Math.cos(th) * o.R, Math.sin(th) * o.R * .62, 0); }); }
+    for (const q of shoot) { q.t += dt; if (q.t > 1.2) { if (Math.random() < dt * .25) { q.t = 0; q.a.set((Math.random() - .5) * 120, 30 + Math.random() * 40, -60 - Math.random() * 40); q.d.set(-20 - Math.random() * 30, -12 - Math.random() * 10, 0); } q.l.material.opacity = 0; continue; }
+      const u = q.t / 1.2, h = q.a.clone().addScaledVector(q.d, u), tl = h.clone().addScaledVector(q.d, -.22); q.l.geometry.attributes.position.array.set([h.x, h.y, h.z, tl.x, tl.y, tl.z]); q.l.geometry.attributes.position.needsUpdate = true; q.l.material.opacity = Math.sin(Math.PI * u) * .9; }
+    world.position.y = Math.sin(t * .4) * .25;
     if (holo.userData.mat) { holo.userData.mat.uniforms.t.value = t; const ys = nodeState(youN); holo.userData.mat.uniforms.k.value += ((ys === -1 ? .35 : ys === 2 ? 1.4 : 1) - holo.userData.mat.uniforms.k.value) * .08; }
     holo.rotation.y = t * .25;
     // dust
