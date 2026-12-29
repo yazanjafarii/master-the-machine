@@ -356,7 +356,7 @@ export function createTrilogy(root) {
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('pointerleave', () => { st.hover = null; canvas.style.cursor = 'grab'; st.engaged = false; });
-  canvas.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey && !st.engaged) return; e.preventDefault(); view.td = Math.min(baseDist() * 1.6, Math.max(5, view.td * (1 + Math.sign(e.deltaY) * .08))); idle = 0; }, { passive: false });
+  canvas.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey && !st.engaged && !root.classList.contains('tri-full')) return; e.preventDefault(); view.td = Math.min(baseDist() * 1.6, Math.max(5, view.td * (1 + Math.sign(e.deltaY) * .08))); idle = 0; }, { passive: false });
   const proj = new THREE.Vector3();
   function screenOf(n) { proj.copy(n.pos).applyMatrix4(world.matrixWorld).project(cam); return { x: (proj.x * .5 + .5) * canvas.clientWidth, y: (-proj.y * .5 + .5) * canvas.clientHeight, z: proj.z }; }
   function pickAt(cx, cy, rad) {
