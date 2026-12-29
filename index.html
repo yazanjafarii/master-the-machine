@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Master the Machine | Kinesiology, psychology and philosophy</title>
+<meta name="description" content="Master the Machine by Yazan Jafari: learn how your body moves, why it hurts and how to fix it. Injury finder with 120 conditions backed by research, plus kinesiology, psychology and philosophy.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='%231A2230'/%3E%3Cg fill='%23C9AE72'%3E%3Crect x='12' y='7' width='8' height='3' rx='1'/%3E%3Crect x='11' y='12' width='10' height='3' rx='1'/%3E%3Crect x='11' y='17' width='10' height='3' rx='1'/%3E%3Crect x='12' y='22' width='8' height='3' rx='1'/%3E%3C/g%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Master the Machine home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="#1A2230" stroke-width="1.4"/><g fill="#7E1F2B"><rect x="12" y="7" width="8" height="3" rx="1"/><rect x="11" y="12" width="10" height="3" rx="1"/><rect x="11" y="17" width="10" height="3" rx="1"/><rect x="12" y="22" width="8" height="3" rx="1"/></g></svg>
+      <span>Master the Machine</span>
+    </a>
+    <nav>
+      <ul id="menu">
+        <li><a href="#spaces">The three spaces</a></li>
+        <li><a href="#finder">Injury finder</a></li>
+        <li><a href="#atlas">Anatomy</a></li>
+        <li><a href="#mentorship">Mentorship</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a class="ig" href="https://www.instagram.com/yazanjaafari/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@yazanjaafari</a></li>
+      </ul>
+    </nav>
+    <button class="menu-btn" aria-label="Open menu" aria-controls="menu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" stroke="#1A2230" stroke-width="1.6"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero" style="padding:0">
+    <div class="hero-copy">
+      <h1>Master the<br><em>machine.</em></h1>
+      <p class="lede">Your body is the machine. Learn how it moves, why it hurts and how to fix it, and understand the mind that runs it.</p>
+      <div class="cta">
+        <a class="btn" href="#finder">Find what's hurting</a>
+        <a class="btn ghost" href="#spaces">Explore the three spaces</a>
+      </div>
+      <p class="ig-line">Kinesiology, psychology and philosophy with Yazan Jafari. Follow along on Instagram: <a href="https://www.instagram.com/yazanjaafari/" target="_blank" rel="noopener">@yazanjaafari</a></p>
+    </div>
+    <div class="hero-stage">
+      <canvas id="heroBody" aria-label="Rotating 3D figure of the human body with nerve signals"></canvas>
+      <p class="plate-cap"><b>Fig. 1, the machine</b><br>Drag to turn it. The light is your nervous system at work.</p>
+    </div>
+  </section>
+
+  <!-- THREE SPACES -->
+  <section id="spaces">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Three spaces,<br>one machine.</h2>
+        <p>The body, the brain that drives it and the reasons you move at all. Each space holds the lessons, courses and ideas behind the videos.</p>
+      </div>
+      <div class="spaces" id="spaceList"></div>
+    </div>
+  </section>
+
+  <!-- INJURY FINDER -->
+  <section id="finder" class="dark">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Tell me where<br>it hurts.</h2>
+        <p>Describe what's going on and tap where it is. You'll get the conditions that fit best: what it is, why it happens, how it's fixed, how serious it is, when surgery comes in, and the research behind it.</p>
+      </div>
+      <div class="finder">
+        <div class="body-pick">
+          <canvas id="pickBody" aria-label="3D body. Click a region to filter conditions"></canvas>
+          <span class="hint">Click a body part. Drag to turn.</span>
+          <span class="sel" id="pickLabel">Whole body</span>
+        </div>
+        <div>
+          <div class="regions" id="regionChips" role="group" aria-label="Body region"></div>
+          <form class="ask" id="askForm">
+            <label for="askText">What's going on?</label>
+            <textarea id="askText" placeholder="Example: I felt a pop in my knee when I landed from a jump. It swelled up fast and now it gives way when I turn."></textarea>
+            <div class="toggles" id="toggles" role="group" aria-label="Details"></div>
+            <div class="row">
+              <button class="btn" type="submit">Find matches</button>
+              <button class="btn ghost" type="button" id="clearAsk">Start over</button>
+            </div>
+            <p class="disclaimer">This is education, not a diagnosis. Matches are based on what you describe. A physiotherapist, kinesiologist or doctor needs to assess you in person to confirm what's going on.</p>
+          </form>
+          <div class="alert" id="redAlert" role="alert"></div>
+          <div class="results" id="results" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="lib-head">
+        <div>
+          <h3 style="font-size:2rem">Condition library</h3>
+          <p class="muted" style="margin:6px 0 0">Every condition in the finder, grouped by body region.</p>
+        </div>
+        <input type="search" id="libSearch" placeholder="Search a condition, e.g. ACL, sciatica" aria-label="Search the condition library">
+      </div>
+      <div class="library" id="library"></div>
+    </div>
+  </section>
+
+  <!-- FIELD NOTES -->
+  <section id="notes">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Field notes<br>on the machine.</h2>
+        <p>Twenty-four short truths about the body and brain, in four parts.</p>
+      </div>
+      <div class="notes-tabs" role="tablist" id="noteTabs"></div>
+      <div class="notes" id="notesGrid"></div>
+    </div>
+  </section>
+
+  <!-- ANATOMY -->
+  <section id="atlas" style="background:var(--paper-2)">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Anatomy atlas.</h2>
+        <p>Explore the body by region or by system. Open any structure to read about it, or turn the full 3D model.</p>
+      </div>
+      <div class="atlas-tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-view="regional">By region</button>
+        <button role="tab" aria-selected="false" data-view="systematic">By system</button>
+      </div>
+      <div class="atlas" id="atlasGrid"></div>
+      <div class="atlas-3d">
+        <div>
+          <h3 style="font-size:2rem">The full 3D human.</h3>
+          <p class="muted">Drag to rotate, scroll to zoom and use two fingers to pan. It loads from Sketchfab when you open it.</p>
+        </div>
+        <div class="frame" id="sketchFrame"><button type="button" id="loadSketch"><span>Open the 3D model</span></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENTORSHIP -->
+  <section id="mentorship">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Work with me,<br>one on one.</h2>
+        <p>Personal mentorship for your body and mind, and business mentorship for health and wellness founders who want to grow.</p>
+      </div>
+      <h3 class="group-title">Personal mentorship</h3>
+      <div class="offers">
+        <div class="offer"><div class="k">Fitness</div><h3>1:1 fitness coaching</h3><div class="price">$499 <small>per month</small></div><p class="muted">Personalised training, nutrition guidance and weekly check-ins.</p><ul><li>Custom workout programming</li><li>Movement assessment</li><li>Weekly video calls</li><li>Unlimited messaging</li></ul><a class="btn" href="#contact" data-topic="Personal Mentorship">Apply now</a></div>
+        <div class="offer"><div class="k">Neuroscience</div><h3>NeuroMind mastery</h3><div class="price">$799 <small>per month</small></div><p class="muted">A deep dive into pain science, nervous system regulation and neuroplasticity.</p><ul><li>Comprehensive assessment</li><li>Custom neuro protocols</li><li>Sessions every two weeks</li><li>Progress tracking</li></ul><a class="btn" href="#contact" data-topic="Personal Mentorship">Apply now</a></div>
+      </div>
+      <h3 class="group-title">Business mentorship</h3>
+      <div class="offers">
+        <div class="offer"><div class="k">Online</div><h3>Business mentorship, online</h3><div class="price">$1,499 <small>per month</small></div><p class="muted">Strategic guidance for building and scaling your health business, remotely.</p><ul><li>Business strategy sessions</li><li>Marketing and branding guidance</li><li>Systems and operations</li><li>Weekly Zoom calls</li><li>Email and chat support</li></ul><a class="btn" href="#contact" data-topic="Business Mentorship">Apply now</a></div>
+        <div class="offer"><div class="k">In person</div><h3>Business mentorship, in person</h3><div class="price">$3,999 <small>per month</small></div><p class="muted">Intensive in-person mentorship for founders ready to transform their business.</p><span class="flag">Limited availability</span><ul><li>Full-day strategy sessions</li><li>On-site business audit</li><li>Team training included</li><li>Direct phone access, 24/7</li><li>Implementation support</li><li>Networking introductions</li></ul><a class="btn" href="#contact" data-topic="Business Mentorship">Apply for in-person</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Learning plans.</h2>
+        <p>Start free, then unlock the full course library and interactive anatomy when you're ready.</p>
+      </div>
+      <div class="plans">
+        <div class="plan"><h3>Free</h3><div class="price">$0 <small>per year</small></div><ul><li>Basic anatomy exploration</li><li>Introduction modules</li><li>Community access</li><li>Weekly newsletter</li></ul><a class="btn ghost" href="#contact" data-topic="Course Information">Get started</a></div>
+        <div class="plan feature dark"><h3>Professional</h3><div class="price">$299 <small>per year</small></div><ul><li>Full course library</li><li>Interactive 3D anatomy</li><li>Downloadable resources</li><li>Certificate of completion</li><li>Monthly Q&amp;A sessions</li></ul><a class="btn" href="#contact" data-topic="Course Information">Start learning</a></div>
+        <div class="plan"><h3>Elite</h3><div class="price">$999 <small>per year</small></div><ul><li>Everything in Professional</li><li>1-on-1 coaching sessions</li><li>Custom learning path</li><li>Priority support</li><li>Exclusive workshops</li></ul><a class="btn" href="#contact" data-topic="Course Information">Go elite</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="dark">
+    <div class="wrap contact">
+      <div>
+        <h2>Let's talk.</h2>
+        <p class="muted" style="margin-top:18px">Questions about the courses or mentorship, or want to collaborate? The fastest way to reach me is a DM on Instagram.</p>
+        <dl>
+          <dt>Instagram</dt><dd><a href="https://www.instagram.com/yazanjaafari/" target="_blank" rel="noopener">@yazanjaafari</a></dd>
+          <dt>Sessions</dt><dd>Online worldwide, in person by arrangement</dd>
+        </dl>
+        <a class="btn" href="https://ig.me/m/yazanjaafari" target="_blank" rel="noopener">Message me on Instagram</a>
+      </div>
+      <form class="msg" id="msgForm">
+        <label>Full name<input name="name" required autocomplete="name"></label>
+        <label>Email address<input name="email" type="email" required autocomplete="email"></label>
+        <label>Topic<select name="topic" id="topicSel"><option>Course Information</option><option>Personal Mentorship</option><option>Business Mentorship</option><option>Collaboration</option><option>Other</option></select></label>
+        <label>Message<textarea name="message" required></textarea></label>
+        <div><button class="btn" type="submit">Copy message and open Instagram</button></div>
+        <p class="muted" style="font-size:.85rem;margin:0">Your message is copied so you can paste it straight into an Instagram DM.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <div><div class="big">Master the<br>machine.</div><p style="margin-top:16px">Kinesiology, psychology and philosophy for the body you live in.</p></div>
+      <div><h6>Learn</h6><a href="#spaces">Kinesiology</a><a href="#spaces">Psychology</a><a href="#spaces">Philosophy</a><a href="#notes">Field notes</a></div>
+      <div><h6>Tools</h6><a href="#finder">Injury finder</a><a href="#finder">Condition library</a><a href="#atlas">Anatomy atlas</a></div>
+      <div><h6>Connect</h6><a href="https://www.instagram.com/yazanjaafari/" target="_blank" rel="noopener">Instagram @yazanjaafari</a><a href="#mentorship">Mentorship</a><a href="#contact">Contact</a></div>
+    </div>
+    <div class="bottom"><span>© <span id="yr"></span> Master the Machine, Yazan Jafari</span><span>Educational content only. Not medical advice.</span></div>
+  </div>
+</footer>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="scrim" data-close></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <button class="close" data-close aria-label="Close">×</button>
+    <div id="drawerBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="assets/js/conditions-1.js"></script>
+<script src="assets/js/conditions-2.js"></script>
+<script src="assets/js/conditions-3.js"></script>
+<script src="assets/js/anatomy.js"></script>
+<script src="assets/js/app.js"></script>
+<script type="module">
+  import {createBody} from './assets/js/body3d.js';
+  createBody(document.getElementById('heroBody'),{autoRotate:true,distance:18.5});
+  const label=document.getElementById('pickLabel');
+  window.__pickBody=createBody(document.getElementById('pickBody'),{
+    interactive:true, autoRotate:true, distance:20, pointSize:.06,
+    onHover:n=>{ if(!window.__finder.region) label.textContent=n||'Whole body'; },
+    onSelect:n=>{ window.__finder.setRegion(n,true); }
+  });
+</script>
+</body>
+</html>
