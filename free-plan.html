@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free 2-week rehab plan | Master the Machine</title>
+<meta name="description" content="Get a free two-week starter rehab plan with exercise drawings for your injury.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='%2315233F'/%3E%3Cg fill='%239DC183'%3E%3Crect x='12' y='7' width='8' height='3' rx='1'/%3E%3Crect x='11' y='12' width='10' height='3' rx='1'/%3E%3Crect x='11' y='17' width='10' height='3' rx='1'/%3E%3Crect x='12' y='22' width='8' height='3' rx='1'/%3E%3C/g%3E%3C/svg%3E">
+</head>
+<body class="">
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Master the Machine home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="#15233F" stroke-width="1.4"/><g fill="#5E8A4C"><rect x="12" y="7" width="8" height="3" rx="1"/><rect x="11" y="12" width="10" height="3" rx="1"/><rect x="11" y="17" width="10" height="3" rx="1"/><rect x="12" y="22" width="8" height="3" rx="1"/></g></svg><span>Master the Machine</span></a>
+    <nav><ul id="menu"><li><a href="index.html#trilogy">Trilogy</a></li><li><a href="index.html#finder">Injury finder</a></li><li><a href="index.html#systems">Body systems</a></li><li><a href="tools.html">Tools</a></li><li><a href="learn.html">Learn</a></li><li><a href="plans.html">Plans</a></li><li><a href="about.html">About</a></li><li><a href="index.html#contact">Contact</a></li><li><a class="ig" href="https://www.instagram.com/yazanjaafari/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@yazanjaafari</a></li></ul></nav>
+    <button class="menu-btn" aria-label="Open menu" aria-controls="menu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" stroke="#15233F" stroke-width="1.6"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+    <button class="lang-btn" type="button" data-lang-toggle aria-label="العربية">ع</button>
+  </div>
+</header>
+<main id="top">
+
+<section class="sub-hero"><div class="wrap"><h1>Your free <em>2-week plan.</em></h1><p>Pick what you're dealing with and get a two-week starter plan with drawn exercises, sets and reps, and how to progress. Print it or save it as a PDF.</p></div></section>
+<section><div class="wrap fp">
+  <form id="fpForm" class="fp-form">
+    <label>What's going on?<select id="fpCond" required></select></label>
+    <label>Your first name<input id="fpName" autocomplete="given-name" required></label>
+    <label>Email (so I can send you week 3)<input id="fpEmail" type="email" autocomplete="email" required></label>
+    <label class="fp-check"><input type="checkbox" id="fpOk" required> I understand this is general education, not a diagnosis, and I'll stop if pain gets worse.</label>
+    <button class="btn" type="submit">Build my plan</button>
+    <p class="fp-note">Not sure what it is? Use the <a href="index.html#finder">injury finder</a> first.</p>
+  </form>
+  <div id="fpPlan" class="fp-plan" hidden></div>
+</div></section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <div><div class="big">Master the<br>machine.</div><p style="margin-top:16px">Kinesiology, psychology and philosophy for the body you live in.</p></div>
+      <div><h6>Learn</h6><a href="learn.html#videos">Videos</a><a href="learn.html#courses">Courses</a><a href="learn.html#blog">Research explained</a><a href="index.html#trilogy">Trilogy</a></div>
+      <div><h6>Tools</h6><a href="index.html#finder">Injury finder</a><a href="tools.html#calculators">Calculators</a><a href="tools.html#selftest">Mobility self-test</a><a href="tools.html#musclemap">Muscle map</a><a href="free-plan.html">Free 2-week plan</a></div>
+      <div><h6>Connect</h6><a href="https://www.instagram.com/yazanjaafari/" target="_blank" rel="noopener">Instagram @yazanjaafari</a><a href="about.html#book">Book a free call</a><a href="plans.html">Plans</a><a href="about.html">About</a></div>
+    </div>
+    <div class="bottom"><span>© <span id="yr"></span> Master the Machine, Yazan Jafari</span><span>Educational content only. Not medical advice.</span></div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/sketch.js"></script>
+<script src="assets/js/exercises.js"></script>
+<script src="assets/js/conditions-1.js"></script>
+<script src="assets/js/conditions-2.js"></script>
+<script src="assets/js/conditions-3.js"></script>
+<script src="assets/js/freeplan.js"></script>
+</body>
+</html>
