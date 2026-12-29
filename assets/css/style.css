@@ -350,7 +350,7 @@ footer .bottom{border-top:1px solid #222A36;margin-top:46px;padding-top:20px;fon
 .sys-card .fact{margin:16px 0 0;padding:12px 14px;background:var(--paper-2);border-left:3px solid var(--pist);font-size:.92rem}
 .link{background:none;border:0;padding:0;margin-top:14px;font:inherit;color:var(--blue);text-decoration:underline;cursor:pointer}
 @media (max-width:1180px){.sys{grid-template-columns:230px 1fr}.sys-info{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);max-height:none}}
-@media (max-width:760px){.sys{grid-template-columns:1fr}.sys-side{border-right:0;border-bottom:1px solid var(--line)}.sys-list{display:flex;overflow-x:auto;max-height:none}.sys-list button{flex:0 0 200px;border-bottom:0;border-right:1px solid var(--line)}.sys-stage{min-height:460px}}
+@media (max-width:760px){.sys{grid-template-columns:minmax(0,1fr)}.sys-side{border-right:0;border-bottom:1px solid var(--line)}.sys-list{display:flex;overflow-x:auto;max-height:none}.sys-list button{flex:0 0 200px;border-bottom:0;border-right:1px solid var(--line)}.sys-stage{min-height:460px}}
 
 /* ---------- plans page ---------- */
 .plans-hero{padding:90px 0 40px;background:radial-gradient(60% 90% at 85% 20%,#E6EEDC 0%,rgba(230,238,220,0) 60%),var(--white);border-bottom:1px solid var(--line)}
@@ -391,3 +391,84 @@ footer .bottom{border-top:1px solid #222A36;margin-top:46px;padding-top:20px;fon
 .faq summary{cursor:pointer;font-family:var(--serif);font-size:1.25rem}
 .faq p{margin:10px 0 0;color:var(--ink-soft)}
 .no3d::after{content:"3D view needs WebGL";position:absolute;inset:auto 0 50% 0;text-align:center;color:var(--ink-soft);font-size:.9rem}
+
+/* ---------- Sketchfab stages ---------- */
+.fab{position:relative}
+.fab-shell{position:absolute;inset:0}
+.fab-shell iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .9s}
+.fab.fab-on .fab-shell iframe{opacity:1}
+.fab-veil{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;font-size:.86rem;color:var(--ink-soft);pointer-events:none;transition:opacity .5s}
+.fab.fab-on .fab-veil,.fab.fab-off .fab-veil{opacity:0}
+.fab-spin{width:34px;height:34px;border-radius:50%;border:2px solid rgba(85,126,68,.25);border-top-color:var(--pist-d);animation:fabspin 1s linear infinite}
+@keyframes fabspin{to{transform:rotate(360deg)}}
+.fab-shield{position:absolute;inset:0;z-index:3;background:transparent;border:0;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:0 0 18px;font:inherit;-webkit-tap-highlight-color:transparent}
+.fab-shield span{background:rgba(21,35,63,.82);color:var(--white);font-size:.86rem;padding:.55em 1.1em;border-radius:999px}
+.fab-done{position:absolute;z-index:3;right:12px;top:12px;display:none;font:inherit;font-size:.86rem;background:var(--navy);color:var(--white);border:0;padding:.55em 1.1em;border-radius:999px}
+.fab.live .fab-shield{display:none}
+.fab.live .fab-done{display:block}
+.fab:not(.fab-on) .fab-shield,.fab:not(.fab-on) .fab-done{display:none}
+.hero-fab{position:absolute;inset:0}
+.hero-stage .plate-cap{z-index:2;pointer-events:none}
+.sys-fab{position:absolute;inset:0;display:none;background:radial-gradient(90% 70% at 50% 35%,#263B63 0%,#15233F 75%)}
+.sys-fab .fab-veil{color:#B4BFD3}
+.sys-stage.on-fab .sys-fab{display:block}
+.sys-stage.on-fab canvas,.sys-stage.on-fab .sys-reset{display:none}
+.sys-stage.on-fab .hint{color:#DCE3EE;z-index:4;background:rgba(15,26,49,.7);padding:3px 10px;border-radius:999px;top:auto;bottom:12px;pointer-events:none}
+.sys-stage .hint{z-index:2}
+
+/* ---------- touch and small screens ---------- */
+.body-pick canvas,.sys-stage canvas,.hero-stage canvas{touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.hero{min-height:calc(100svh - 68px)}
+@media (max-width:1050px) and (min-width:641px){.body-pick{height:600px}}
+@media (max-width:980px){
+  .nav ul{max-height:calc(100svh - 68px);overflow:auto;box-shadow:0 18px 30px rgba(10,13,18,.12)}
+  .nav ul a{font-size:1.05rem;padding:4px 0;display:inline-block}
+}
+@media (max-width:900px){
+  .hero-stage{min-height:min(560px,72svh)}
+  .hero .lede{font-size:1.1rem;margin:20px 0 26px}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .wrap{padding:0 20px}
+  section{padding:68px 0}
+  #finder{padding-bottom:60px}
+  .sec-head{margin-bottom:34px}
+  h2{font-size:clamp(2rem,9vw,2.6rem)}
+  .hero h1{font-size:clamp(3.2rem,16vw,4.6rem)}
+  .hero-copy{padding:40px 20px 6px}
+  .hero .cta .btn{flex:1 1 auto;justify-content:center}
+  .plate-cap{right:20px;bottom:16px}
+  .hero-stage{min-height:480px}
+  .finder{gap:30px}
+  .body-pick{height:min(520px,70svh)}
+  .chip{font-size:.92rem;padding:.55em .95em}
+  .res-head{grid-template-columns:1fr}
+  .res-head h3{font-size:1.3rem}
+  .lib-head input{min-width:0;width:100%}
+  .lib-head{margin-top:56px}
+  .ex-grid{grid-template-columns:1fr}
+  .rehab-cta{padding:18px}
+  .rehab-cta .btn{width:100%;justify-content:center}
+  .sys-stage{min-height:420px}
+  .sys-info{padding:20px}
+  .sys-list button{flex:0 0 170px}
+  .drawer .panel{padding:56px 20px 30px}
+  .drawer h3{font-size:1.9rem}
+  .facts{grid-template-columns:1fr}
+  .space-row{padding:24px 0}
+  .lesson{padding-left:14px}
+  .offer .price,.plan .price{font-size:2.2rem}
+  .plan{padding:24px}
+  footer{padding:48px 0 30px}
+  footer .top{grid-template-columns:1fr}
+  footer .big{font-size:2.1rem}
+  .plans-hero{padding:56px 0 30px}
+  .rplan{padding:26px 20px}
+  .rplan .price{font-size:2.5rem}
+  .steps{grid-template-columns:1fr}
+  .checkout{gap:30px}
+  .checkout .summary{padding:20px}
+}
+@media (max-width:380px){.brand span{font-size:1.15rem}.sys-mode button{font-size:.85rem}}
+@media (max-width:640px){.sys-stage .hint{top:auto;bottom:12px;left:12px;right:12px;text-align:center}.sys-reset{top:12px}}

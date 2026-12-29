@@ -27,12 +27,16 @@ jobs:
           node-version: '20'
       - name: Install model tools
         run: |
-          pip install numpy scipy scikit-image fast-simplification
+          pip install numpy scipy scikit-image fast-simplification trimesh
           cd tools && npm install --no-audit --no-fund
-      - name: Build the sculpted body and anatomy
+      - name: Get the MakeHuman base body (CC0)
         run: |
-          python model/build_body.py 0.0028 90000
-          python model/export_body.py model/body.bin
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/makehumancommunity/makehuman.git /tmp/makehuman
+          cd /tmp/makehuman && git sparse-checkout set makehuman/data/3dobjs makehuman/data/targets/macrodetails
+          mkdir -p /tmp/mh && cp makehuman/data/3dobjs/base.obj makehuman/data/targets/macrodetails/{african,asian,caucasian}-male-young.target makehuman/data/targets/macrodetails/universal-male-young-{maxmuscle,averagemuscle}-averageweight.target /tmp/mh/
+      - name: Build the body and anatomy
+        run: |
+          python model/build_mh.py /tmp/mh model/body.bin
           python model/anatomy_build.py
           node tools/enc.mjs model/body.bin model/body.mo
           node tools/enc.mjs model/anatomy.bin model/anat.mo
