@@ -854,3 +854,6 @@ html.tri-lock,html.tri-lock body{overflow:hidden;overscroll-behavior:none}
 @media (max-width:640px){.tri-full .tri-zoom{bottom:14px}}
 .lab-new{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 14px;color:#DCE3EE}.lab-new b{color:#F2E9C9}
 .lab-new .btn{border-color:#F2E9C9;background:#F2E9C9;color:#060A14}
+.tri-grab{display:none}
+@media (max-width:1050px){.tri-full .tri-grab{display:block}}
+@media (max-width:1050px){.tri-full .tri-stage{height:auto}}
