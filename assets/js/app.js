@@ -5,7 +5,7 @@
 
   /* ---------- menu & toast ---------- */
   const mb = $('.menu-btn'), menu = $('#menu');
-  if (mb) { mb.addEventListener('click', () => { const o = menu.classList.toggle('open'); mb.setAttribute('aria-expanded', o); }); $$('#menu a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open'))); }
+  if (mb) { mb.dataset.bound = 1; mb.addEventListener('click', () => { const o = menu.classList.toggle('open'); mb.setAttribute('aria-expanded', o); }); $$('#menu a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open'))); }
   let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3600); }
   window.__toast = toast;
   if (!$('#spaceList')) return;   // other pages stop here
@@ -158,7 +158,7 @@
      <div class="full refs"><h4>What the research says</h4>${refs ? `<p>The guidance above is based on reviews and guidelines like these. Open any of them on PubMed:</p><ul style="list-style:none;padding:0">${refs}</ul>` : ''}
        <p style="margin:6px 0 0"><a href="https://pubmed.ncbi.nlm.nih.gov/?term=${pq}&filter=pubt.systematicreview&filter=pubt.guideline" target="_blank" rel="noopener">See all reviews and guidelines on PubMed</a></p></div>
      <div class="full rehab-cta"><div><h4>Want a rehab plan built for you?</h4><p>Work with Master the Machine on your ${esc(c.n.replace(/\s*\(.*?\)/g, '').toLowerCase())}: a program built around your body, weekly check-ins and form review, for US$149 a month.</p></div>
-       <a class="btn" href="plans.html?injury=${encodeURIComponent(c.id)}#rehab">Connect with us for better rehab</a></div>
+       <div class="rehab-btns"><a class="btn" href="plans.html?injury=${encodeURIComponent(c.id)}#rehab">Connect with us for better rehab</a><a class="btn ghost" href="free-plan.html?injury=${encodeURIComponent(c.id)}">Free 2-week plan</a></div></div>
    </div></div></div></div>`;
   }
   function bindCards(root) { $$('.res', root).forEach(r => $('.res-head', r).onclick = () => r.setAttribute('aria-expanded', r.getAttribute('aria-expanded') !== 'true')); }
