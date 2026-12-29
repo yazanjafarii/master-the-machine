@@ -857,3 +857,4 @@ html.tri-lock,html.tri-lock body{overflow:hidden;overscroll-behavior:none}
 .tri-grab{display:none}
 @media (max-width:1050px){.tri-full .tri-grab{display:block}}
 @media (max-width:1050px){.tri-full .tri-stage{height:auto}}
+html.tri-leave body{opacity:0;transform:scale(1.015);transition:opacity .38s ease,transform .38s ease}
