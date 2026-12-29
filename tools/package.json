@@ -1,0 +1,6 @@
+{
+  "name": "mtm-model-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": { "meshoptimizer": "0.21.0" }
+}
