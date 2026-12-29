@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trilogy lab | Master the Machine</title>
+<meta name="robots" content="noindex"><meta name="description" content="Master the Machine by Yazan Jafari: learn how your body moves, why it hurts and how to fix it. Injury finder with 120 conditions backed by research, plus kinesiology, psychology and philosophy.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='%2315233F'/%3E%3Cg fill='%239DC183'%3E%3Crect x='12' y='7' width='8' height='3' rx='1'/%3E%3Crect x='11' y='12' width='10' height='3' rx='1'/%3E%3Crect x='11' y='17' width='10' height='3' rx='1'/%3E%3Crect x='12' y='22' width='8' height='3' rx='1'/%3E%3C/g%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Master the Machine home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="#15233F" stroke-width="1.4"/><g fill="#5E8A4C"><rect x="12" y="7" width="8" height="3" rx="1"/><rect x="11" y="12" width="10" height="3" rx="1"/><rect x="11" y="17" width="10" height="3" rx="1"/><rect x="12" y="22" width="8" height="3" rx="1"/></g></svg>
+      <span>Master the Machine</span>
+    </a>
+    <nav>
+      <ul id="menu">
+        <li><a href="#spaces">The three spaces</a></li>
+        <li><a href="#trilogy">Trilogy</a></li>
+        <li><a href="#finder">Injury finder</a></li>
+        <li><a href="#systems">Body systems</a></li>
+        <li><a href="#mentorship">Mentorship</a></li>
+        <li><a href="plans.html">Plans</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a class="ig" href="https://www.instagram.com/yazanjaafari/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@yazanjaafari</a></li>
+      </ul>
+    </nav>
+    <button class="menu-btn" aria-label="Open menu" aria-controls="menu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" stroke="#15233F" stroke-width="1.6"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+  </div>
+</header>
+
+<main class="lab-page">
+  <section class="lab-hero"><div class="wrap">
+    <h1>Trilogy lab</h1>
+    <p>Six ways to show how kinesiology, psychology and philosophy connect. Same thinkers, same ideas, six different worlds. Try each one, then pick your favourite.</p>
+    <div class="lab-tabs" role="tablist"><button type="button" role="tab" data-tab="body" aria-selected="true"><b>1</b>The body is the map</button><button type="button" role="tab" data-tab="river" aria-selected="false"><b>2</b>The timeline river</button><button type="button" role="tab" data-tab="tree" aria-selected="false"><b>3</b>The tree of knowledge</button><button type="button" role="tab" data-tab="machine" aria-selected="false"><b>4</b>The machine room</button><button type="button" role="tab" data-tab="neurons" aria-selected="false"><b>5</b>The neuron network</button><button type="button" role="tab" data-tab="problems" aria-selected="false"><b>6</b>Pick your problem</button></div>
+  </div></section>
+  <section class="lab-view" id="v-body" >
+    <div class="lab-grid"><div class="lab-stage"><canvas></canvas><div class="lab-labels"></div><span class="lab-hint">Drag to turn. Tap any point.</span></div><aside class="lab-panel" aria-live="polite"></aside></div>
+  </section>
+  <section class="lab-view" id="v-river" hidden>
+    <div class="lab-grid"><div class="lab-stage"><canvas></canvas><div class="lab-labels"></div><span class="lab-hint">Drag to turn. Tap any point.</span></div><aside class="lab-panel" aria-live="polite"></aside></div>
+  </section>
+  <section class="lab-view" id="v-tree" hidden>
+    <div class="lab-grid"><div class="lab-stage"><canvas></canvas><div class="lab-labels"></div><span class="lab-hint">Drag to turn. Tap any point.</span></div><aside class="lab-panel" aria-live="polite"></aside></div>
+  </section>
+  <section class="lab-view" id="v-machine" hidden>
+    <div class="lab-grid"><div class="lab-stage"><canvas></canvas><div class="lab-labels"></div><span class="lab-hint">Drag to turn. Tap any point.</span></div><aside class="lab-panel" aria-live="polite"></aside></div>
+  </section>
+  <section class="lab-view" id="v-neurons" hidden>
+    <div class="lab-grid"><div class="lab-stage"><canvas></canvas><div class="lab-labels"></div><span class="lab-hint">Drag to turn. Tap any point.</span></div><aside class="lab-panel" aria-live="polite"></aside></div>
+  </section>
+  <section class="lab-view" id="v-problems" hidden>
+    <div class="lab-prob"></div>
+  </section>
+</main>
+<script src="assets/js/trilogy-data.js"></script>
+<script type="module">
+  import * as V from './assets/js/lab/protos.js';
+  const make = { body: V.bodyMap, river: V.river, tree: V.tree, machine: V.machine, neurons: V.neurons, problems: V.problems };
+  const built = {}; let cur = null;
+  function open(k) {
+    document.querySelectorAll('.lab-tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === k));
+    document.querySelectorAll('.lab-view').forEach(v => v.hidden = v.id !== 'v-' + k);
+    if (cur && built[cur] && built[cur].stage) built[cur].stage.stop();
+    const v = document.getElementById('v-' + k);
+    if (!built[k]) built[k] = make[k](k === 'problems' ? v : v.querySelector('.lab-stage'), v.querySelector('.lab-panel'));
+    if (built[k].stage) { built[k].stage.start(); if (k === 'river') v.querySelector('.lab-hint').textContent = 'Drag sideways to travel through time. Tap any point.'; }
+    cur = k; history.replaceState(null, '', '#' + k);
+  }
+  document.querySelectorAll('.lab-tabs button').forEach(b => b.onclick = () => open(b.dataset.tab));
+  open(location.hash.slice(1) in make ? location.hash.slice(1) : 'body');
+</script>
+</body>
+</html>
