@@ -46,9 +46,8 @@
       <p class="ig-line">Kinesiology, psychology and philosophy with Yazan Jafari. Follow along on Instagram: <a href="https://www.instagram.com/yazanjaafari/" target="_blank" rel="noopener">@yazanjaafari</a></p>
     </div>
     <div class="hero-stage">
-      <div class="hero-fab" id="heroFab"></div>
-      <canvas id="heroBody" aria-label="Rotating 3D human body" hidden></canvas>
-      <p class="plate-cap"><b>Fig. 1, the machine</b><br>Every muscle, ready to turn. Open the body systems below to look inside.</p>
+      <canvas id="heroBody" aria-label="Rotating 3D human body"></canvas>
+      <p class="plate-cap"><b>Fig. 1, the machine</b><br>Drag to turn it. Open the body systems below to look inside.</p>
     </div>
   </section>
 
@@ -121,7 +120,7 @@
     <div class="wrap">
       <div class="sec-head">
         <h2>Look inside<br>the machine.</h2>
-        <p>All twelve body systems and seven regions from the anatomy atlas, each with a detailed 3D model you can turn and zoom. Pick a system, then tap any part to see what it does and why it matters for how you move, think and recover.</p>
+        <p>All twelve body systems and seven regions from the anatomy atlas, mapped onto the 3D body. Pick a system, then tap any part to see what it does and why it matters for how you move, think and recover.</p>
       </div>
       <div class="sys">
         <aside class="sys-side">
@@ -132,7 +131,6 @@
           <div class="sys-list" id="sysList"></div>
         </aside>
         <div class="sys-stage">
-          <div class="sys-fab" id="sysFab"></div>
           <canvas id="sysBody" aria-label="3D body showing the selected system"></canvas>
           <span class="hint" id="sysHint">Drag to turn. Scroll to zoom. Tap a structure.</span>
           <button class="sys-reset" type="button" id="sysReset">Full body</button>
@@ -230,14 +228,10 @@
 <script src="assets/js/exercises.js"></script>
 <script src="assets/js/anatomy.js"></script>
 <script src="assets/js/systems.js"></script>
-<script src="assets/js/fab.js"></script>
 <script src="assets/js/app.js"></script>
 <script type="module">
   import {createBody} from './assets/js/body3d.js';
-  const heroCv=document.getElementById('heroBody');
-  MTM_FAB.stage(document.getElementById('heroFab'),{label:'Rotating 3D model of the human muscles',autospin:0.18,
-    onFail:()=>{ document.getElementById('heroFab').hidden=true; document.querySelector('.plate-cap').innerHTML='<b>Fig. 1, the machine</b><br>Drag to turn it. Open the body systems below to look inside.'; heroCv.hidden=false; createBody(heroCv,{autoRotate:true,distance:4.9,target:[0,.9,.04],yaw:.5}); }
-  }).show('e402d3d541eb4b199c57d5410f5d3c57');
+  createBody(document.getElementById('heroBody'),{autoRotate:true,distance:4.9,target:[0,.9,.04],yaw:.5});
   const label=document.getElementById('pickLabel');
   window.__pickBody=createBody(document.getElementById('pickBody'),{
     theme:'dark', interactive:true, multi:true, autoRotate:false, distance:4.95, target:[0,.89,.05], yaw:0.25,
