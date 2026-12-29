@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tools | Master the Machine</title>
+<meta name="description" content="Free training calculators, a mobility self-test with exercises, and an interactive muscle map.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='%2315233F'/%3E%3Cg fill='%239DC183'%3E%3Crect x='12' y='7' width='8' height='3' rx='1'/%3E%3Crect x='11' y='12' width='10' height='3' rx='1'/%3E%3Crect x='11' y='17' width='10' height='3' rx='1'/%3E%3Crect x='12' y='22' width='8' height='3' rx='1'/%3E%3C/g%3E%3C/svg%3E">
+</head>
+<body class="">
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Master the Machine home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="#15233F" stroke-width="1.4"/><g fill="#5E8A4C"><rect x="12" y="7" width="8" height="3" rx="1"/><rect x="11" y="12" width="10" height="3" rx="1"/><rect x="11" y="17" width="10" height="3" rx="1"/><rect x="12" y="22" width="8" height="3" rx="1"/></g></svg><span>Master the Machine</span></a>
+    <nav><ul id="menu"><li><a href="index.html#trilogy">Trilogy</a></li><li><a href="index.html#finder">Injury finder</a></li><li><a href="index.html#systems">Body systems</a></li><li><a href="tools.html" aria-current="page">Tools</a></li><li><a href="learn.html">Learn</a></li><li><a href="plans.html">Plans</a></li><li><a href="about.html">About</a></li><li><a href="index.html#contact">Contact</a></li><li><a class="ig" href="https://www.instagram.com/yazanjaafari/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@yazanjaafari</a></li></ul></nav>
+    <button class="menu-btn" aria-label="Open menu" aria-controls="menu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" stroke="#15233F" stroke-width="1.6"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+    <button class="lang-btn" type="button" data-lang-toggle aria-label="العربية">ع</button>
+  </div>
+</header>
+<main id="top">
+
+<section class="sub-hero"><div class="wrap"><h1>Tools for the <em>machine.</em></h1><p>Calculators coaches actually use, a ten-minute mobility test with your own exercise plan, and a map of the muscles you can tap.</p>
+<div class="sub-jump"><a href="#calculators">Calculators</a><a href="#selftest">Mobility self-test</a><a href="#musclemap">Muscle map</a><a href="free-plan.html">Free 2-week rehab plan</a></div></div></section>
+<section id="calculators"><div class="wrap"><div class="sec-head"><h2>Calculators.</h2><p>Estimates based on published formulas. Each one tells you which formula it uses.</p></div>
+<div class="t-calc-tabs" role="tablist">
+  <button type="button" data-calc="orm" aria-selected="true">1-rep max</button><button type="button" data-calc="hr" aria-selected="false">Heart-rate zones</button>
+  <button type="button" data-calc="cal" aria-selected="false">Daily calories</button><button type="button" data-calc="pro" aria-selected="false">Protein</button><button type="button" data-calc="run" aria-selected="false">Return to running</button>
+</div>
+<form class="t-calc" data-calc="orm"><div class="t-fields"><label>Weight lifted<input id="ormW" type="number" inputmode="decimal" value="100" min="1"></label><label>Reps done<input id="ormR" type="number" inputmode="numeric" value="5" min="1" max="12"></label><label>Unit<select id="ormU"><option>kg</option><option>lb</option></select></label></div><div class="t-out" id="out-orm"></div></form>
+<form class="t-calc" data-calc="hr" hidden><div class="t-fields"><label>Age<input id="hrA" type="number" inputmode="numeric" value="22"></label><label>Resting heart rate (optional)<input id="hrR" type="number" inputmode="numeric" placeholder="e.g. 60"></label></div><div class="t-out" id="out-hr"></div></form>
+<form class="t-calc" data-calc="cal" hidden><div class="t-fields"><label>Sex<select id="calS"><option value="m">Male</option><option value="f">Female</option></select></label><label>Age<input id="calA" type="number" inputmode="numeric" value="22"></label><label>Height (cm)<input id="calH" type="number" inputmode="decimal" value="178"></label><label>Weight (kg)<input id="calW" type="number" inputmode="decimal" value="75"></label>
+<label>Activity<select id="calAct"><option value="1.2">Mostly sitting</option><option value="1.375">Light exercise 1–3 days</option><option value="1.55" selected>Moderate 3–5 days</option><option value="1.725">Hard 6–7 days</option><option value="1.9">Athlete, twice a day</option></select></label></div><div class="t-out" id="out-cal"></div></form>
+<form class="t-calc" data-calc="pro" hidden><div class="t-fields"><label>Weight (kg)<input id="proW" type="number" inputmode="decimal" value="75"></label><label>Goal<select id="proG"><option value="gen">General health</option><option value="train" selected>Training regularly</option><option value="cut">Losing fat, keeping muscle</option><option value="rehab">Recovering from injury</option></select></label></div><div class="t-out" id="out-pro"></div></form>
+<form class="t-calc" data-calc="run" hidden><div class="t-out" id="out-run"></div></form></div></section>
+<section id="selftest" class="dark"><div class="wrap"><div class="sec-head"><h2>Mobility self-test.</h2><p>Eight quick tests at home. Be honest, stop if anything hurts, and you'll get a score and exercises for the areas holding you back.</p></div><div id="stBox"></div></div></section>
+<section id="musclemap"><div class="wrap"><div class="sec-head"><h2>Muscle map.</h2><p>Tap a muscle to see what it does, how to train it, and the injuries that hit it most.</p></div>
+<div class="mm-wrap"><div class="mm-figs"><figure class="mm-front"></figure><figure class="mm-back"></figure><p class="mm-cap"><span>Front</span><span>Back</span></p></div><aside class="mm-info" id="mmInfo"></aside></div>
+<div class="mm-list" id="mmList"></div></div></section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <div><div class="big">Master the<br>machine.</div><p style="margin-top:16px">Kinesiology, psychology and philosophy for the body you live in.</p></div>
+      <div><h6>Learn</h6><a href="learn.html#videos">Videos</a><a href="learn.html#courses">Courses</a><a href="learn.html#blog">Research explained</a><a href="index.html#trilogy">Trilogy</a></div>
+      <div><h6>Tools</h6><a href="index.html#finder">Injury finder</a><a href="tools.html#calculators">Calculators</a><a href="tools.html#selftest">Mobility self-test</a><a href="tools.html#musclemap">Muscle map</a><a href="free-plan.html">Free 2-week plan</a></div>
+      <div><h6>Connect</h6><a href="https://www.instagram.com/yazanjaafari/" target="_blank" rel="noopener">Instagram @yazanjaafari</a><a href="about.html#book">Book a free call</a><a href="plans.html">Plans</a><a href="about.html">About</a></div>
+    </div>
+    <div class="bottom"><span>© <span id="yr"></span> Master the Machine, Yazan Jafari</span><span>Educational content only. Not medical advice.</span></div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/sketch.js"></script>
+<script src="assets/js/exercises.js"></script>
+<script src="assets/js/conditions-1.js"></script>
+<script src="assets/js/conditions-2.js"></script>
+<script src="assets/js/conditions-3.js"></script>
+<script src="assets/js/tools.js"></script>
+</body>
+</html>
