@@ -78,9 +78,17 @@
       <div class="tri-stage">
         <canvas aria-label="3D map connecting kinesiology, psychology and philosophy"></canvas>
         <div class="tri-labels" aria-hidden="true"></div>
+        <div class="tri-cover">
+          <div class="tri-cover-in">
+            <p>67 thinkers. 2,500 years. One story about the body, the mind and the big questions.</p>
+            <div class="tri-cover-btns"><button type="button" class="btn" data-tri-enter>Enter the Trilogy</button><a class="btn ghost" href="river.html">Sail the river of ideas</a></div>
+          </div>
+        </div>
+        <button type="button" class="tri-exit" data-tri-exit><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back to the site</span></button>
         <div class="tri-zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button></div>
         <span class="tri-hint">Drag to turn. Tap any point.</span>
       </div>
+      <button type="button" class="tri-grab" data-tri-sheet aria-label="Show more"></button>
       <aside class="tri-panel" aria-live="polite"></aside>
     </div>
     <div class="wrap">
@@ -256,6 +264,7 @@
 <script src="assets/js/anatomy.js"></script>
 <script src="assets/js/systems.js"></script>
 <script src="assets/js/trilogy-data.js"></script>
+<script src="assets/js/tri-full.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/site.js"></script>
