@@ -20,6 +20,11 @@ L['H'] = np.array([0.088, 0.925, 0.002])            # hip joint
 L['K'] = np.array([0.100, 0.505, 0.012])
 L['A'] = np.array([0.112, 0.088, -0.018])
 L['fa'] = fa
+# when the MakeHuman body has been built, fit the skeleton to its joints instead
+import os as _os, json as _json
+_jp = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'mh_joints.json')
+if _os.path.exists(_jp):
+    for _k, _v in _json.load(open(_jp)).items(): L[_k] = {a: np.array(b) for a, b in _v.items()} if _k == 'J' else np.array(_v)
 
 def side(sgn):
     """primitives for one side; sgn=+1 left, -1 right (mirror)"""

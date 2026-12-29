@@ -19,6 +19,13 @@ tri = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
 ymin = v[:, 1].min(); ymax = v[:, 1].max(); s = 1.78 / (ymax - ymin)
 def T(p): p = (np.asarray(p) - [0, ymin, 0]) * s; return p
 v = T(v); J = {k: T(p) for k, p in J.items()}
+# joint landmarks so the skeleton, nerves and vessels can be built inside this body
+import json
+_j = lambda k: J['joint-' + k]
+_fa = _j('l-finger-3-1') - _j('l-hand'); _fa = _fa / np.linalg.norm(_fa)
+json.dump({'S': _j('l-shoulder').tolist(), 'E': _j('l-elbow').tolist(), 'W': _j('l-hand').tolist(), 'H': _j('l-upper-leg').tolist(),
+           'K': _j('l-knee').tolist(), 'A': _j('l-ankle').tolist(), 'fa': _fa.tolist(),
+           'J': {k[6:]: J[k].tolist() for k in J if k.startswith('joint-') and not k.startswith('joint-r-')}}, open(os.path.join(HERE, 'mh_joints.json'), 'w'))
 m = trimesh.Trimesh(v, tri, process=True)
 m = m.subdivide_loop(1)
 v, tri = np.asarray(m.vertices, np.float64), np.asarray(m.faces)
