@@ -2,9 +2,9 @@
    Weights k/p/f place each thinker between the three fields (they sum to about 1). */
 window.TRILOGY = (() => {
   const FIELDS = {
-    k: { name: 'Kinesiology', color: '#9DC183', line: 'The body in motion: muscles, nerves, movement and recovery.' },
-    p: { name: 'Psychology', color: '#6F93D6', line: 'The mind at work: thought, emotion, habit and behaviour.' },
-    f: { name: 'Philosophy', color: '#A98BD3', line: 'The questions underneath: who we are, how to live, what it means.' },
+    k: { name: 'Kinesiology', color: '#AEE27F', line: 'The body in motion: muscles, nerves, movement and recovery.' },
+    p: { name: 'Psychology', color: '#6EA6FF', line: 'The mind at work: thought, emotion, habit and behaviour.' },
+    f: { name: 'Philosophy', color: '#B78DFF', line: 'The questions underneath: who we are, how to live, what it means.' },
   };
 
   // id: [title, fields it sits between, what it looks like in the body, the mind, and philosophy]

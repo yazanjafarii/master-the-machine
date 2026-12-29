@@ -107,3 +107,14 @@
   .rv-tools{position:absolute;left:12px;right:12px;top:calc(86px + env(safe-area-inset-top));flex-direction:row;align-items:center;justify-content:space-between}
   .rv-search{flex:1;min-width:0}.rv-search input{width:100%}
 }
+.rv-end{position:absolute;z-index:4;left:40px;bottom:110px;max-width:470px;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv-end.in{opacity:1;transform:none;pointer-events:auto}
+.rv-end h2{font-size:clamp(2rem,4vw,3.1rem);font-weight:300;line-height:1.02;letter-spacing:-.02em;color:#fff;margin:4px 0 14px;text-shadow:0 2px 24px rgba(5,9,19,.9)}
+.rv-end h2 em{color:#F2E9C9}
+.rv-end p{color:#DCE3EE;margin:0 0 18px;text-shadow:0 1px 12px rgba(5,9,19,.95)}
+.rv-end-btns{display:flex;gap:8px;flex-wrap:wrap}
+.rv-end .btn{border-color:#F2E9C9;background:#F2E9C9;color:#050913;font:inherit;cursor:pointer}
+.rv-end .btn.ghost{background:rgba(5,9,19,.55);color:#F2E9C9}
+.rv.has-sel .rv-end{opacity:0;pointer-events:none}
+@media (min-width:901px){.rv-end{right:auto}}
+@media (max-width:900px){.rv-end{left:16px;right:16px;bottom:calc(190px + env(safe-area-inset-bottom));max-width:none}.rv-end h2{font-size:1.9rem}.rv-end p{font-size:.92rem}}
