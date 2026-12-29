@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The river of ideas | Master the Machine</title>
+<meta name="description" content="Sail 2,500 years of ideas: the thinkers who connect the body, the mind and philosophy, from Hippocrates and Ibn Sina to Jung and Camus.">
+<meta name="theme-color" content="#050913">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/river.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='%2315233F'/%3E%3Cg fill='%239DC183'%3E%3Crect x='12' y='7' width='8' height='3' rx='1'/%3E%3Crect x='11' y='12' width='10' height='3' rx='1'/%3E%3Crect x='11' y='17' width='10' height='3' rx='1'/%3E%3Crect x='12' y='22' width='8' height='3' rx='1'/%3E%3C/g%3E%3C/svg%3E">
+</head>
+<body class="rv-body">
+<div class="rv" id="river">
+  <canvas aria-label="3D river of ideas from 500 BC to today"></canvas>
+  <div class="rv-labels" aria-hidden="true"></div>
+  <div class="rv-top">
+    <a class="rv-back" href="index.html#trilogy" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back to the site</span></a>
+    <div class="rv-hud"><p class="rv-year">500 BC</p><div class="rv-era-now"></div></div>
+    <div class="rv-tools">
+      <div class="rv-fields" role="group" aria-label="Highlight a stream">
+        <button type="button" data-field="k" aria-pressed="false" style="--c:#9DC183">Body</button><button type="button" data-field="p" aria-pressed="false" style="--c:#6F93D6">Mind</button><button type="button" data-field="f" aria-pressed="false" style="--c:#A98BD3">Meaning</button>
+      </div>
+      <label class="rv-search"><span class="sr">Find a thinker</span><input type="search" list="rvNames" placeholder="Find a thinker"><datalist id="rvNames"></datalist></label>
+    </div>
+  </div>
+  <aside class="rv-panel" aria-live="polite"></aside>
+  <div class="rv-bottom">
+    <button type="button" class="rv-play" data-play aria-label="Sail on its own" aria-pressed="false"></button>
+    <div class="rv-scrub"><div class="rv-track"></div><span class="rv-handle"></span></div>
+    <button type="button" class="rv-speed" data-speed aria-label="Speed">1×</button>
+  </div>
+  <div class="rv-intro" id="rvIntro">
+    <div class="rv-intro-card">
+      <p class="rv-k">Master the Machine · Trilogy</p>
+      <h1>The river of <em>ideas.</em></h1>
+      <p>2,500 years. Three streams: the body, the mind and the big questions. Sixty-seven thinkers floating where they lived, from Hippocrates and Ibn Sina to Jung and Camus.</p>
+      <ul class="rv-how"><li><b>Swipe up</b> or scroll to sail forward in time</li><li><b>Tap a lantern</b> to meet a thinker and see who they shaped</li><li><b>Follow a thread</b> and the river sails you through a story</li></ul>
+      <button type="button" class="btn" id="rvStart">Start sailing</button>
+    </div>
+  </div>
+</div>
+<script src="assets/js/trilogy-data.js"></script>
+<script src="assets/js/videos.js"></script>
+<script type="module">
+  import {createRiver} from './assets/js/river.js';
+  const root = document.getElementById('river'), rv = createRiver(root);
+  const intro = document.getElementById('rvIntro');
+  document.getElementById('rvStart').onclick = () => { intro.classList.add('gone'); setTimeout(() => intro.remove(), 700); rv.travelTo(60); };
+  // smooth way out: fade, then go back to where you came from
+  document.querySelectorAll('[data-back]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); document.body.classList.add('rv-leaving');
+    const ref = document.referrer && new URL(document.referrer).origin === location.origin;
+    setTimeout(() => { if (ref && history.length > 1) history.back(); else location.href = a.href; }, 420);
+  }));
+  addEventListener('pageshow', e => { if (e.persisted) document.body.classList.remove('rv-leaving'); });
+</script>
+</body>
+</html>
