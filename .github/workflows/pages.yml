@@ -1,0 +1,60 @@
+name: Build 3D models and deploy site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install model tools
+        run: |
+          pip install numpy scipy scikit-image fast-simplification
+          cd tools && npm install --no-audit --no-fund
+      - name: Build the sculpted body and anatomy
+        run: |
+          python model/build_body.py 0.0028 90000
+          python model/export_body.py model/body.bin
+          python model/anatomy_build.py
+          node tools/enc.mjs model/body.bin model/body.mo
+          node tools/enc.mjs model/anatomy.bin model/anat.mo
+          python tools/pack.py model/body.mo model/anat.mo assets/model
+          cp model/anatomy_paths.json assets/model/
+          mkdir -p assets/vendor
+          cp tools/node_modules/meshoptimizer/meshopt_decoder.module.js assets/vendor/
+      - name: Collect site
+        run: |
+          mkdir _site
+          cp -r index.html plans.html assets _site/
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
