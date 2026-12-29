@@ -1,5 +1,6 @@
 // The River of Ideas: 2,500 years of thinkers on three streams (body, mind, meaning). Full-screen journey.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import { loadBody } from './body3d.js';
 
 const T = window.TRILOGY, VIDS = window.MTM_VIDEOS || [];
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -27,7 +28,7 @@ const spr = (color, size, hard, op = 1) => { const s = new THREE.Sprite(new THRE
 /* ---------- time and space ---------- */
 const people = T.people.map(p => Object.assign({}, p, { year: yearOf(p) })).sort((a, b) => a.year - b.year);
 let acc = 40; people.forEach((p, i) => { if (i) acc += 7 + 5.5 * Math.log1p(Math.max(0, p.year - people[i - 1].year) / 8); p.s = acc; });
-const LEN = acc + 70;
+const END = acc, L0 = END + 60, LEN = END + 100, SMAX = L0 - 8;
 const S = y => { if (y <= people[0].year) return Math.max(8, people[0].s - (people[0].year - y) * .05); for (let i = 1; i < people.length; i++) { const a = people[i - 1], b = people[i]; if (y <= b.year) return b.year === a.year ? a.s : a.s + (y - a.year) / (b.year - a.year) * (b.s - a.s); } return Math.min(LEN - 10, people.at(-1).s + (y - people.at(-1).year) * .4); };
 const Y = s => { if (s <= people[0].s) return people[0].year - (people[0].s - s) / .05; for (let i = 1; i < people.length; i++) { const a = people[i - 1], b = people[i]; if (s <= b.s) return b.s === a.s ? a.year : a.year + (s - a.s) / (b.s - a.s) * (b.year - a.year); } return Math.min(2026, people.at(-1).year + (s - people.at(-1).s) / .4); };
 const ERAS = [
@@ -39,13 +40,15 @@ const ERAS = [
   { y: 1960, name: 'The modern mind and body', sub: 'Pain, stress and the brain' },
 ];
 ERAS.forEach(e => e.s = S(e.y));
+ERAS.push({ y: 2026, name: 'Where it all meets', sub: 'The body, the mind and the big questions, in you', s: END + 24 });
 const MEET = [{ y: 1000, name: 'The streams meet: medicine, mind and philosophy in one person' }, { y: 1885, name: 'The streams meet: psychology is born from physiology and philosophy' }, { y: 1985, name: 'The streams meet: pain, stress and the brain' }].map(m => Object.assign(m, { s: S(m.y) }));
 const C = s => new THREE.Vector3(26 * Math.sin(s * .0055) + 10 * Math.sin(s * .0165 + 1.2), 0, -s);
 const TAN = s => C(s + .5).sub(C(s - .5)).normalize();
 const NRM = s => { const t = TAN(s); return new THREE.Vector3(-t.z, 0, t.x); };
 const BASE = { k: -8, p: 0, f: 8 };
-const pinch = s => { let k = 1; for (const m of MEET) k -= .82 * Math.exp(-(((s - m.s) / 22) ** 2)); return Math.max(.12, k); };
-const OFF = (f, s) => BASE[f] * pinch(s) + 1.3 * Math.sin(s * .045 + BASE[f]);
+const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const pinch = s => { let k = 1; for (const m of MEET) k -= .82 * Math.exp(-(((s - m.s) / 22) ** 2)); return Math.max(.12, k) * (1 - sstep(END + 8, END + 44, s)); };
+const OFF = (f, s) => BASE[f] * pinch(s) + 1.3 * Math.sin(s * .045 + BASE[f]) * (1 - sstep(END + 8, END + 44, s));
 const P = (f, s) => C(s).add(NRM(s).multiplyScalar(OFF(f, s)));
 const lateral = p => { const w = p.w, t = w.k + w.p + w.f; return (OFF('k', p.s) * w.k + OFF('p', p.s) * w.p + OFF('f', p.s) * w.f) / t; };
 const topF = p => ['k', 'p', 'f'].sort((a, b) => p.w[b] - p.w[a])[0];
@@ -64,6 +67,20 @@ export function createRiver(root) {
     g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
     var sky = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.6, map: CORE, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, sizeAttenuation: true })); scene.add(sky); }
 
+  /* aurora: three curtains of light in the field colours, far over the horizon */
+  const auroraMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide,
+    uniforms: { t: { value: 0 }, a: { value: COL.k }, b: { value: COL.p }, c: { value: COL.f }, k: { value: 1 } },
+    vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `uniform float t; uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform float k; varying vec2 vU;
+      float n(float x){ return sin(x)*.5+sin(x*2.3+1.7)*.3+sin(x*5.1+.4)*.2; }
+      void main(){ float x=vU.x*14.; vec3 col=vec3(0.);
+        for(int i=0;i<3;i++){ float fi=float(i); float base=.28+fi*.13+n(x*.5+t*.05+fi*2.)*.08; float w=.16+.06*n(x+t*.2+fi);
+          float band=smoothstep(base-.02,base,vU.y)*exp(-(vU.y-base)/w*2.2); float rays=.55+.45*pow(.5+.5*sin(x*9.+n(x*3.+t*.3)*4.+fi),3.);
+          col+=(i==0?a:i==1?b:c)*band*rays*(.5+.5*n(x*.7-t*.12+fi*3.)); }
+        float edge=smoothstep(0.,.15,vU.x)*smoothstep(1.,.85,vU.x);
+        gl_FragColor=vec4(col*.45*edge*k,1.); }` });
+  const aurora = new THREE.Mesh(new THREE.CylinderGeometry(330, 330, 230, 96, 1, true, Math.PI * .55, Math.PI * .9), auroraMat); scene.add(aurora);
+
   /* ---------- the river bed, the three streams, the banks ---------- */
   const STEP = 1.5, NS = Math.ceil(LEN / STEP) + 1;
   function strip(fnL, fnR, segAcross, mat, colorFn) {
@@ -75,7 +92,7 @@ export function createRiver(root) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); if (col) g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
     mat.side = THREE.DoubleSide; const m = new THREE.Mesh(g, mat); scene.add(m); return m;
   }
-  const HALF = s => Math.max(Math.abs(OFF('k', s)), Math.abs(OFF('f', s))) + 6;
+  const HALF = s => Math.max(Math.abs(OFF('k', s)), Math.abs(OFF('f', s))) + 6 + 20 * Math.exp(-(((s - L0) / 20) ** 2));
   const bedMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, fogColor: { value: new THREE.Color('#060B17') } },
     vertexShader: 'varying vec2 vU; varying float vD; void main(){ vU=uv; vec4 mv=modelViewMatrix*vec4(position,1.); vD=-mv.z; gl_Position=projectionMatrix*mv; }',
     fragmentShader: `uniform float t; uniform vec3 fogColor; varying vec2 vU; varying float vD;
@@ -87,12 +104,12 @@ export function createRiver(root) {
   strip(s => C(s).add(NRM(s).multiplyScalar(-HALF(s))).setY(-.05), s => C(s).add(NRM(s).multiplyScalar(HALF(s))).setY(-.05), 24, bedMat);
   const streamMats = {};
   for (const f of ['k', 'p', 'f']) {
-    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, c: { value: COL[f] }, k: { value: 1 } },
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, c: { value: COL[f] }, k: { value: 1 }, e0: { value: END + 14 }, e1: { value: END + 44 }, l0: { value: L0 } },
       vertexShader: 'varying vec2 vU; varying float vD; void main(){ vU=uv; vec4 mv=modelViewMatrix*vec4(position,1.); vD=-mv.z; gl_Position=projectionMatrix*mv; }',
-      fragmentShader: `uniform float t; uniform vec3 c; uniform float k; varying vec2 vU; varying float vD;
+      fragmentShader: `uniform float t; uniform vec3 c; uniform float k; uniform float e0; uniform float e1; uniform float l0; varying vec2 vU; varying float vD;
         void main(){ float x=abs(vU.x*2.-1.); float core=pow(1.-x,2.2); float glow=pow(1.-x,.8)*.35;
           float flow=.55+.45*sin(vU.y*.5-t*3.2+sin(vU.y*.13+t*.4)*2.); float streak=pow(.5+.5*sin(vU.y*2.3-t*7.+vU.x*9.),8.)*.6;
-          float fade=exp(-vD*.005); gl_FragColor=vec4(c*(core*(1.1+flow*1.2)+glow*1.3+streak*core*1.4)*k*fade*.68,1.); }` });
+          float fade=exp(-vD*.005)*(1.-.62*smoothstep(e0,e1,vU.y))*(1.-smoothstep(l0-16.,l0-3.,vU.y)); gl_FragColor=vec4(c*(core*(1.1+flow*1.2)+glow*1.3+streak*core*1.4)*k*fade*.68,1.); }` });
     streamMats[f] = m;
     strip(s => P(f, s).add(NRM(s).multiplyScalar(-2.4)).setY(.04), s => P(f, s).add(NRM(s).multiplyScalar(2.4)).setY(.04), 6, m).renderOrder = 2;
   }
@@ -103,11 +120,53 @@ export function createRiver(root) {
       (s, u) => { const d = u * 120, h = Math.min(1, d / 14) ** 1.6 * (1.5 + noise(s * side, d) * 16 + (d > 50 ? (d - 50) * .35 * noise(d, s) : 0)); const k = .045 + Math.min(.07, h * .004); return [h - .3, [k * .7, k * .85, k * 1.6]]; });
   }
 
+  /* sparks of light swimming down each stream */
+  const SPK = TOUCH ? 150 : 300, spg = new THREE.BufferGeometry(), spp = new Float32Array(SPK * 3), spc = new Float32Array(SPK * 3), spd = [];
+  { const r = rng('spark'); for (let i = 0; i < SPK; i++) { const f = ['k', 'p', 'f'][i % 3]; spd.push(f, r() * 140 - 20, (r() - .5) * 3, .3 + r() * .7, r() * 6.28); const c = COL[f].clone().lerp(new THREE.Color('#fff'), .45); spc.set([c.r, c.g, c.b], i * 3); } }
+  spg.setAttribute('position', new THREE.BufferAttribute(spp, 3)); spg.setAttribute('color', new THREE.BufferAttribute(spc, 3));
+  const sparkMat = new THREE.PointsMaterial({ size: .5, map: CORE, vertexColors: true, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false });
+  scene.add(new THREE.Points(spg, sparkMat));
+  /* mist drifting low over the water */
+  const MIST = TOUCH ? 22 : 40, mists = [];
+  { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const tx = new THREE.CanvasTexture(c); const r = rng('mist');
+    for (let i = 0; i < MIST; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, color: new THREE.Color('#8FA2D8'), transparent: true, opacity: .07 + r() * .06, depthWrite: false })); m.scale.set(26 + r() * 20, 5 + r() * 4, 1); scene.add(m); mists.push({ m, o: r() * 160 - 20, lat: (r() - .5) * 22, ph: r() * 6.28 }); } }
+
   /* fireflies over the banks */
   const FF = TOUCH ? 260 : 520, ffg = new THREE.BufferGeometry(), ffp = new Float32Array(FF * 3), ffBase = [];
   { const r = rng('ff'); for (let i = 0; i < FF; i++) { const s = r() * LEN, side = r() < .5 ? -1 : 1, d = HALF(s) + 1 + r() * 14, b = C(s).add(NRM(s).multiplyScalar(side * d)); b.y = 1 + r() * 5; ffBase.push(b, r() * 6.28); } }
   ffg.setAttribute('position', new THREE.BufferAttribute(ffp, 3));
   scene.add(new THREE.Points(ffg, new THREE.PointsMaterial({ size: .38, map: CORE, color: '#F2E9C9', transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false })));
+
+  /* ---------- the ending: the streams pour into you ---------- */
+  const lakeC = C(L0), lakeMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, a: { value: COL.k }, b: { value: COL.p }, c: { value: COL.f } },
+    vertexShader: 'varying vec2 vP; void main(){ vP=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `uniform float t; uniform vec3 a; uniform vec3 b; uniform vec3 c; varying vec2 vP;
+      void main(){ float r=length(vP)/20.; float ang=atan(vP.y,vP.x); float sw=ang+r*5.-t*.35;
+        vec3 col=a*(.5+.5*sin(sw))+b*(.5+.5*sin(sw+2.094))+c*(.5+.5*sin(sw+4.188));
+        float ring=pow(.5+.5*sin(r*38.-t*1.8),6.)*.35; float g=exp(-r*r*3.)*.8+ring*(1.-r);
+        gl_FragColor=vec4(col*g*smoothstep(1.,.75,r)*.75,1.); }` });
+  const lake = new THREE.Mesh(new THREE.CircleGeometry(20, 96), lakeMat); lake.rotation.x = -Math.PI / 2; lake.position.copy(lakeC).setY(.08); lake.renderOrder = 3; scene.add(lake);
+  const you = new THREE.Group(); you.position.copy(lakeC); { const tg = TAN(L0); you.rotation.y = Math.atan2(-tg.x, -tg.z); } scene.add(you);
+  const youGlow = spr(new THREE.Color('#F2E9C9'), 26, false, .35); youGlow.position.y = 4; you.add(youGlow);
+  let holoMat = null;
+  loadBody().then(b => {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', b.geo.getAttribute('position')); g.setAttribute('normal', b.geo.getAttribute('normal')); g.setIndex(b.geo.getIndex());
+    holoMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      uniforms: { t: { value: 0 }, a: { value: COL.k }, b: { value: COL.p }, c: { value: COL.f }, k: { value: 0 } },
+      vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); vY=position.y; gl_Position=projectionMatrix*mv; }',
+      fragmentShader: `uniform float t; uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform float k; varying vec3 vN; varying vec3 vV; varying float vY;
+        void main(){ float f=pow(1.-abs(dot(vN,vV)),2.); float h=clamp(vY/1.78,0.,1.);
+          vec3 col=mix(h<.5?mix(a,c,h*2.):mix(c,b,(h-.5)*2.),vec3(1.),.25);
+          float scan=smoothstep(.0,.02,abs(fract(vY*14.-t*.6)-.5)-.44); float rise=smoothstep(h-.02,h+.02,k*1.05);
+          float sweep=exp(-pow((h-fract(t*.12))*18.,2.));
+          gl_FragColor=vec4(col*(f*2.6+.2+scan*.4+sweep*1.2)*rise*.9,1.); }` });
+    const m = new THREE.Mesh(g, holoMat); m.scale.setScalar(7 / 1.78); you.add(m);
+  }).catch(() => {});
+  const SW = TOUCH ? 260 : 480, swg = new THREE.BufferGeometry(), swp = new Float32Array(SW * 3), swc = new Float32Array(SW * 3), swd = [];
+  { const r = rng('swirl'); for (let i = 0; i < SW; i++) { const f = ['k', 'p', 'f'][i % 3]; swd.push(r() * 6.28, r(), 2 + r() * 5); swc.set([COL[f].r, COL[f].g, COL[f].b], i * 3); } }
+  swg.setAttribute('position', new THREE.BufferAttribute(swp, 3)); swg.setAttribute('color', new THREE.BufferAttribute(swc, 3));
+  const swMat = new THREE.PointsMaterial({ size: .45, map: CORE, vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  const swirl = new THREE.Points(swg, swMat); swirl.position.copy(lakeC); scene.add(swirl);
 
   /* ---------- eras: gates on the banks ---------- */
   const nodes = [];
@@ -156,7 +215,7 @@ export function createRiver(root) {
 
   /* ---------- state + camera ---------- */
   const st = { s: 0, ts: 22, yaw: 0, tyaw: 0, play: false, speed: 1, sel: null, filter: null, thread: null, step: 0, threadT: 0, lift: 0, tlift: 0 };
-  const clampS = v => Math.max(4, Math.min(LEN - 30, v));
+  const clampS = v => Math.max(4, Math.min(SMAX, v));
   function travelTo(s) { st.ts = clampS(s); }
   /* ---------- panel ---------- */
   const panel = $('.rv-panel', root), FN = { k: 'Kinesiology', p: 'Psychology', f: 'Philosophy' };
@@ -202,10 +261,10 @@ export function createRiver(root) {
 
   /* ---------- controls ---------- */
   const scrub = $('.rv-scrub', root), track = $('.rv-track', scrub), handle = $('.rv-handle', scrub);
-  track.innerHTML = ERAS.map((e, i) => { const a = e.s / LEN * 100, b = ((ERAS[i + 1] || { s: LEN }).s) / LEN * 100; return `<span class="rv-era" style="left:${a}%;width:${b - a}%"><em>${esc(e.name.replace('The ', ''))}</em></span>`; }).join('') +
-    people.map(p => `<i class="rv-dot" style="left:${p.s / LEN * 100}%;--c:${T.FIELDS[topF(p)].color}" title="${esc(p.name)}"></i>`).join('');
+  track.innerHTML = ERAS.map((e, i) => { const a = e.s / SMAX * 100, b = ((ERAS[i + 1] || { s: SMAX }).s) / SMAX * 100; return `<span class="rv-era" style="left:${a}%;width:${b - a}%"><em>${esc(e.name.replace('The ', ''))}</em></span>`; }).join('') +
+    people.map(p => `<i class="rv-dot" style="left:${p.s / SMAX * 100}%;--c:${T.FIELDS[topF(p)].color}" title="${esc(p.name)}"></i>`).join('');
   let dragScrub = false;
-  const scrubTo = e => { const r = track.getBoundingClientRect(), x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); travelTo(x * LEN); };
+  const scrubTo = e => { const r = track.getBoundingClientRect(), x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); travelTo(x * SMAX); };
   track.addEventListener('pointerdown', e => { dragScrub = true; track.setPointerCapture(e.pointerId); st.play = false; syncPlay(); scrubTo(e); });
   track.addEventListener('pointermove', e => { if (dragScrub) scrubTo(e); });
   track.addEventListener('pointerup', () => dragScrub = false);
@@ -241,7 +300,8 @@ export function createRiver(root) {
   let hov = null; function hover(e) { if (TOUCH) return; const n = pick(e.clientX, e.clientY); hov = n && n.id; canvas.style.cursor = n ? 'pointer' : 'grab'; }
 
   /* ---------- HUD ---------- */
-  const eraEl = $('.rv-era-now', root), yearEl = $('.rv-year', root);
+  const eraEl = $('.rv-era-now', root), yearEl = $('.rv-year', root), endEl = $('.rv-end', root);
+  endEl.querySelector('[data-again]').onclick = () => { endEl.classList.remove('in'); st.play = false; syncPlay(); travelTo(30); };
   let lastEra = -1;
 
   /* ---------- loop ---------- */
@@ -250,15 +310,26 @@ export function createRiver(root) {
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000), t = now / 1000; last = now; resize();
-    if (st.play) { st.ts = clampS(st.ts + dt * 14 * st.speed); if (st.ts >= LEN - 31) { st.play = false; syncPlay(); } }
+    if (st.play) { st.ts = clampS(st.ts + dt * 14 * st.speed); if (st.ts >= SMAX - 1) { st.play = false; syncPlay(); } }
     if (st.thread && st.tauto && !st.play) { st.threadT += dt; if (st.threadT > 6.5) { if (st.step < st.thread.stops.length - 1) gotoStep(st.step + 1); else { st.tauto = false; renderPanel(); } } }
     st.s += (st.ts - st.s) * Math.min(1, dt * 2.6); st.yaw += (st.tyaw - st.yaw) * .06; st.lift += (st.tlift - st.lift) * .05;
     if (!ptr.size && !st.sel) st.tyaw *= .985;
-    const s = st.s, back = 17 - st.lift * 2.2, c = C(s - back), n = NRM(s - back), ahead = C(s + 12);
-    cam.position.copy(c).add(n.multiplyScalar(st.yaw * 14)); cam.position.y = 7.5 + st.lift * .6 + Math.sin(t * .5) * .15;
-    const look = st.sel ? lanterns[st.sel].pos.clone().lerp(ahead.setY(1.5), .35) : ahead.setY(1.8); cam.lookAt(look);
+    const s = st.s, endC = sstep(END + 30, SMAX, s), back = 17 - st.lift * 2.2 + endC * (canvas.clientWidth < 600 ? 14 : 6), c = C(s - back), n = NRM(s - back), ahead = C(s + 12);
+    cam.position.copy(c).add(n.multiplyScalar(st.yaw * 14)); cam.position.y = 7.5 + st.lift * .6 + endC * 1.5 + Math.sin(t * .5) * .15;
+    const look = st.sel ? lanterns[st.sel].pos.clone().lerp(ahead.setY(1.5), .35) : ahead.setY(1.8).lerp(lakeC.clone().setY(3.6), endC); cam.lookAt(look);
     sky.position.set(cam.position.x, 0, cam.position.z);
-    bedMat.uniforms.t.value = t;
+    bedMat.uniforms.t.value = t; lakeMat.uniforms.t.value = t; auroraMat.uniforms.t.value = t;
+    aurora.position.set(cam.position.x, 62, cam.position.z); { const F = TAN(s); aurora.rotation.y = Math.atan2(-F.x, -F.z); }
+    { const base = Math.floor(s / 160) * 160; for (let i = 0; i < SPK; i++) { const f = spd[i * 5], o = spd[i * 5 + 1], lat = spd[i * 5 + 2], v = spd[i * 5 + 3], ph = spd[i * 5 + 4];
+        let ss = s - 20 + ((o + t * 6 * v + 2000) % 160); if (ss > SMAX + 6) ss = -999; const q = ss < 0 ? null : P(f, ss).add(NRM(ss).multiplyScalar(lat * pinch(ss)));
+        if (q) spp.set([q.x, .25 + Math.abs(Math.sin(t * 2 * v + ph)) * .5, q.z], i * 3); else spp.set([0, -50, 0], i * 3); } spg.attributes.position.needsUpdate = true; }
+    for (const q of mists) { const ss = s - 20 + ((q.o + t * .8 + 2000) % 160); const c0 = C(ss).add(NRM(ss).multiplyScalar(q.lat * Math.min(1, HALF(ss) / 14) + Math.sin(t * .2 + q.ph) * 2)); q.m.position.set(c0.x, 1.4, c0.z); }
+    const endK = sstep(END + 18, SMAX - 2, s);
+    if (holoMat) { holoMat.uniforms.t.value = t; holoMat.uniforms.k.value += (endK * 1.1 - holoMat.uniforms.k.value) * Math.min(1, dt * 1.4); }
+    youGlow.material.opacity = .08 + endK * .3; swMat.opacity = endK * .9;
+    for (let i = 0; i < SW; i++) { const a0 = swd[i * 3], ph = swd[i * 3 + 1], rad = swd[i * 3 + 2], u = (ph + t * .08) % 1, ang = a0 + t * .6 + u * 6, rr = rad * (1 - u * .75) + 1.2;
+      swp.set([Math.cos(ang) * rr, u * 8, Math.sin(ang) * rr], i * 3); } swg.attributes.position.needsUpdate = true;
+    endEl.classList.toggle('in', s > SMAX - 6 && !st.sel);
     for (const f in streamMats) { const m = streamMats[f]; m.uniforms.t.value = t; m.uniforms.k.value += (((!st.filter || st.filter === f) ? 1 : .18) - m.uniforms.k.value) * .08; }
     // fireflies
     for (let i = 0; i < FF; i++) { const b = ffBase[i * 2], ph = ffBase[i * 2 + 1]; ffp.set([b.x + Math.sin(t * .4 + ph) * 1.2, b.y + Math.sin(t * .7 + ph * 2) * .8, b.z + Math.cos(t * .35 + ph) * 1.2], i * 3); } ffg.attributes.position.needsUpdate = true;
@@ -294,10 +365,10 @@ export function createRiver(root) {
       el.style.opacity = (nd.id === st.sel ? 1 : far).toFixed(2); el.style.pointerEvents = nd.kind === 'person' ? 'auto' : 'none'; el.classList.toggle('on', nd.id === st.sel || (linked && linked.has(nd.id))); el._v = 1;
     }
     // HUD
-    const y = Y(s + 4); yearEl.textContent = fmtYear(Math.min(2026, y));
+    const y = Y(s + 4); yearEl.textContent = s > END + 16 ? 'Today' : fmtYear(Math.min(2026, y));
     let ei = 0; ERAS.forEach((e, i) => { if (s + 18 >= e.s) ei = i; });
     if (ei !== lastEra) { lastEra = ei; eraEl.classList.remove('in'); void eraEl.offsetWidth; eraEl.innerHTML = `<b>${esc(ERAS[ei].name)}</b><span>${esc(ERAS[ei].sub)}</span>`; eraEl.classList.add('in'); }
-    handle.style.left = (s / LEN * 100) + '%';
+    handle.style.left = (s / SMAX * 100) + '%';
   }
   renderPanel(); syncPlay(); requestAnimationFrame(frame);
   const deep = new URLSearchParams(location.search).get('t'); if (deep && lanterns[deep]) setTimeout(() => select(deep), 600);
