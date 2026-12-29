@@ -770,3 +770,39 @@ footer .bottom{border-top:1px solid #222A36;margin-top:46px;padding-top:20px;fon
 .rehab-btns{display:flex;gap:10px;flex-wrap:wrap}
 .nav .wrap{gap:14px}
 @media (max-width:1180px) and (min-width:981px){.nav ul{gap:16px}.nav ul a{font-size:.86rem}}
+
+/* ---------- Arabic, right to left ---------- */
+[dir="rtl"] body{font-family:"IBM Plex Sans Arabic",var(--sans)}
+[dir="rtl"] h1,[dir="rtl"] h2,[dir="rtl"] h3,[dir="rtl"] h4,[dir="rtl"] .brand span,[dir="rtl"] .t-big,[dir="rtl"] .daily blockquote,[dir="rtl"] footer .big,[dir="rtl"] .tri-lab.hub,[dir="rtl"] .tri-big,[dir="rtl"] .lab-big{font-family:"Noto Naskh Arabic",var(--serif);letter-spacing:0!important}
+[dir="rtl"] *{letter-spacing:0!important}
+[dir="rtl"] em{font-style:normal}
+[dir="rtl"] .hero h1{line-height:1.15}
+[dir="rtl"] .plate-cap{right:auto;left:28px;text-align:left}
+[dir="rtl"] .body-pick .hint,[dir="rtl"] .sys-stage .hint,[dir="rtl"] .tri-hint{left:auto;right:14px}
+[dir="rtl"] .sys-reset{right:auto;left:14px}
+[dir="rtl"] .tri-zoom{right:auto;left:14px}
+[dir="rtl"] .drawer .panel{right:auto;left:0}
+[dir="rtl"] .drawer .close{right:auto;left:22px}
+[dir="rtl"] .lesson{border-left:0;border-right:1px solid var(--line);padding-left:0;padding-right:20px}
+[dir="rtl"] .sys-card .fact,[dir="rtl"] .tri-three div,[dir="rtl"] .lab-note,[dir="rtl"] .st-pass,[dir="rtl"] .t-warn{border-left:0;border-right:3px solid var(--c,var(--pist));padding-left:0;padding-right:12px}
+[dir="rtl"] .sys-info,[dir="rtl"] .tri-panel,[dir="rtl"] .lab-panel{border-left:0;border-right:1px solid var(--line)}
+[dir="rtl"] .tri-panel,[dir="rtl"] .lab-panel{border-right-color:#1B2744}
+[dir="rtl"] .sys-side{border-right:0;border-left:1px solid var(--line)}
+[dir="rtl"] .offer:nth-child(odd){border-right:0;border-left:1px solid var(--ink)}
+[dir="rtl"] .offer:nth-child(even){padding-left:0;padding-right:34px}
+[dir="rtl"] .offer{padding:34px 0 34px 34px}
+[dir="rtl"] .plan{border-right:0;border-left:1px solid var(--ink)}
+[dir="rtl"] .rplan{border-right:0;border-left:1px solid var(--navy)}
+[dir="rtl"] .offer li,[dir="rtl"] .rplan li{padding-left:0;padding-right:26px}
+[dir="rtl"] .offer li::before,[dir="rtl"] .rplan li::before{left:auto;right:0}
+[dir="rtl"] .detail ul,[dir="rtl"] .detail ol,[dir="rtl"] .ex ul,[dir="rtl"] .post-body ul{padding-left:0;padding-right:1.15em}
+[dir="rtl"] .space-row .open-lbl{justify-self:start}
+[dir="rtl"] .lessons{margin-left:0;margin-right:148px}
+[dir="rtl"] .vid time{right:auto;left:16px}
+[dir="rtl"] .lang-btn{margin-left:0;margin-right:6px;font-family:var(--sans)}
+[dir="rtl"] .t-big small{margin-left:0;margin-right:8px}
+.ar-note{background:var(--navy);color:#DCE3EE;font-size:.88rem;text-align:center;padding:8px 16px}
+@media (max-width:900px){[dir="rtl"] .lessons{margin-right:0}}
+[dir="rtl"] .hero-copy{padding:60px max(28px,calc((100vw - var(--maxw))/2 + 28px)) 60px 0}
+@media (max-width:900px){[dir="rtl"] .hero-copy{padding:48px 28px 10px}}
+@media (max-width:640px){[dir="rtl"] .hero-copy{padding:40px 20px 6px}}
