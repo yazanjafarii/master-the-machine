@@ -1,17 +1,23 @@
 # Master the Machine
 
-Website for Master the Machine by Yazan Jafari: kinesiology, psychology and philosophy, plus an injury finder covering 120 conditions with research references from PubMed.
+Website for Master the Machine by Yazan Jafari ([@yazanjaafari](https://www.instagram.com/yazanjaafari/)): kinesiology, psychology and philosophy, an injury finder with 120 conditions, exercise sketches and research references, a body systems explorer and rehab plans.
 
-Instagram: [@yazanjaafari](https://www.instagram.com/yazanjaafari/)
+Live site: https://yazanjafarii.github.io/master-the-machine/
 
-Open `index.html` or visit the GitHub Pages site.
+## How it's built
+- `index.html`, `plans.html`: pages
+- `assets/css/style.css`: styles (pistachio, navy, blue, plum, white, black)
+- `assets/js/app.js`: spaces, injury finder, exercises, systems explorer, contact
+- `assets/js/finder-lex.js`: turns plain-language descriptions into body spots and symptom patterns
+- `assets/js/conditions-*.js`: condition database with PubMed references
+- `assets/js/sketch.js`, `assets/js/exercises.js`: exercise sketch engine and library
+- `assets/js/body3d.js`: three.js viewer for the sculpted body and anatomy
+- `assets/js/systems.js`: body systems and regions content
+- `model/`: Python scripts that sculpt the 3D body, skeleton and organs from signed distance fields
+- `tools/`: compresses the meshes (meshoptimizer + gzip) into small chunks
+- `.github/workflows/pages.yml`: builds the 3D models and deploys the site on every push
 
-## Structure
-- `index.html` page layout
-- `assets/css/style.css` styles
-- `assets/js/app.js` spaces, injury finder, library, atlas, contact
-- `assets/js/body3d.js` 3D point-cloud body (three.js)
-- `assets/js/conditions-*.js` condition database
-- `assets/js/anatomy.js` anatomy atlas and field notes
+## Payments
+Paste Stripe Payment Link URLs into `window.MTM_PAY` near the bottom of `plans.html` to switch on card checkout.
 
 Educational content only. Not medical advice.
