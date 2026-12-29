@@ -194,16 +194,57 @@ export function createRiver(root) {
     const pillar = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, y - .6, 0), new THREE.Vector3(0, .05, 0)]), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .4, blending: THREE.AdditiveBlending }));
     const ring = new THREE.Mesh(new THREE.RingGeometry(.9, 1.02, 48), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = .08;
     g.add(halo, core, refl, pillar, ring);
-    const L = { kind: 'person', id: p.id, p, s: p.s, g, halo, core, ring, refl, col, y, phase: r() * 6.28, pos: base.clone().setY(y), html: `<b>${esc(p.name)}</b><span>${esc(p.years)}</span>` };
+    const L = { kind: 'person', id: p.id, p, s: p.s, g, base: base.clone(), pillar, halo, core, ring, refl, col, y, phase: r() * 6.28, pos: base.clone().setY(y), html: `<b>${esc(p.name)}</b><span>${esc(p.years)}</span>` };
     lanterns[p.id] = L; nodes.push(L);
   }
+
+  /* ---------- the atom: every thinker bursts out of you and finds their place ---------- */
+  const AR = 11 * 1.15, atomG = new THREE.Group(); atomG.position.copy(lakeC).setY(8.4); atomG.rotation.y = you.rotation.y; scene.add(atomG);
+  const AHUB = { p: new THREE.Vector3(0, AR, 0), k: new THREE.Vector3(-AR * .866, -AR * .5, 0), f: new THREE.Vector3(AR * .866, -AR * .5, 0) };
+  const bodyC = lakeC.clone().setY(4);
+  for (const p of people) { const r = rng(p.id + 'atom'), w = p.w, sm = w.k + w.p + w.f;
+    const v = new THREE.Vector3().addScaledVector(AHUB.k, w.k / sm).addScaledVector(AHUB.p, w.p / sm).addScaledVector(AHUB.f, w.f / sm).multiplyScalar(.9);
+    v.x += (r() - .5) * 4; v.y += (r() - .5) * 4; v.z = (r() - .5) * 15;
+    const fl = Math.hypot(v.x, v.y + 1.5); if (fl < 5 && Math.abs(v.z) < 3.5) { const k = 5 / Math.max(fl, .01); v.x *= k; v.y = (v.y + 1.5) * k - 1.5; }
+    const L = lanterns[p.id]; L.atomLocal = v; L.delay = r() * .38; L.atomWorld = new THREE.Vector3(); }
+  const atomEdges = [];
+  { const seen = new Set(), add = (a, b, ca, cb) => { const key = a < b ? a + b : b + a; if (seen.has(key)) return; seen.add(key); atomEdges.push([a, b, ca, cb]); };
+    for (const p of people) { for (const l of p.links) if (lanterns[l]) add(p.id, l); const sm = p.w.k + p.w.p + p.w.f; for (const f of ['k', 'p', 'f']) if (p.w[f] / sm >= .3) add(p.id, 'hub-' + f); } }
+  const aPos = id => id.startsWith('hub-') ? AHUB[id.slice(4)] : lanterns[id].atomLocal;
+  const aCol = id => id.startsWith('hub-') ? COL[id.slice(4)] : lanterns[id].col;
+  const ASEG = 12, aLp = new Float32Array(atomEdges.length * ASEG * 6), aLc = new Float32Array(atomEdges.length * ASEG * 6), aCurves = [];
+  atomEdges.forEach(([a, b], i) => { const pa = aPos(a), pb = aPos(b), m = pa.clone().add(pb).multiplyScalar(.5); m.add(m.clone().normalize().multiplyScalar(pa.distanceTo(pb) * .07)); const cv = new THREE.QuadraticBezierCurve3(pa, m, pb), pts = cv.getPoints(ASEG); aCurves.push({ c: cv, a, b });
+    const hub = a.startsWith('hub') || b.startsWith('hub'), al = hub ? .16 : .42, tmp = new THREE.Color();
+    for (let j = 0; j < ASEG; j++) { const o = (i * ASEG + j) * 6; aLp.set([pts[j].x, pts[j].y, pts[j].z, pts[j + 1].x, pts[j + 1].y, pts[j + 1].z], o);
+      tmp.copy(aCol(a)).lerp(aCol(b), j / ASEG).multiplyScalar(al); aLc.set([tmp.r, tmp.g, tmp.b], o); tmp.copy(aCol(a)).lerp(aCol(b), (j + 1) / ASEG).multiplyScalar(al); aLc.set([tmp.r, tmp.g, tmp.b], o + 3); } });
+  const aLg = new THREE.BufferGeometry(); aLg.setAttribute('position', new THREE.BufferAttribute(aLp, 3)); aLg.setAttribute('color', new THREE.BufferAttribute(aLc, 3));
+  const aLineMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  atomG.add(new THREE.LineSegments(aLg, aLineMat));
+  const aPulses = []; for (let i = 0; i < (TOUCH ? 50 : 90); i++) { const sp = spr('#ffffff', .4, true, 0); atomG.add(sp); aPulses.push({ s: sp, c: null, t: Math.random(), v: .2 + Math.random() * .3 }); }
+  const fresM = col => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { c: { value: col }, k: { value: 0 } },
+    vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }',
+    fragmentShader: 'uniform vec3 c; uniform float k; varying vec3 vN; varying vec3 vV; void main(){ float f=pow(1.-abs(dot(vN,vV)),2.2); gl_FragColor=vec4(c*(0.25+f*1.6)*k,1.); }' });
+  const aHubs = [];
+  for (const f of ['k', 'p', 'f']) { const g = new THREE.Group(); g.position.copy(AHUB[f]); atomG.add(g);
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(1.25, 48, 32), fresM(COL[f].clone())); g.add(orb);
+    const heart = spr(COL[f].clone().lerp(new THREE.Color('#fff'), .7), 1.6, true, 0), cor = spr(COL[f], 11, false, 0); g.add(heart, cor);
+    const rs = []; for (let i = 0; i < 2; i++) { const ring = new THREE.Mesh(new THREE.TorusGeometry(2 + i * .65, .022, 8, 120), new THREE.MeshBasicMaterial({ color: COL[f], transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); ring.rotation.set(1.1 + i * .6, i * .8, 0); ring.userData.spin = (i ? -1 : 1) * (.55 + i * .3);
+      const el = spr(COL[f].clone().lerp(new THREE.Color('#fff'), .55), .42, true, 0); el.position.set(2 + i * .65, 0, 0); ring.add(el); g.add(ring); rs.push(ring); }
+    aHubs.push({ f, g, orb, heart, cor, rs }); nodes.push({ kind: 'hub', id: 'hub-' + f, s: SMAX, pos: new THREE.Vector3(), html: `<b style="color:${T.FIELDS[f].color}">${esc(T.FIELDS[f].name)}</b>` }); }
+  const aOrbits = [];
+  [['k', 19, [1.25, .2, 0]], ['p', 20.5, [.35, 1.15, .4]], ['f', 22, [-.9, -.5, .9]]].forEach(([f, R, rot], i) => { const g = new THREE.Group(); g.position.set(0, -1, 0); g.rotation.set(rot[0], rot[1], rot[2]); atomG.add(g);
+    const pts = []; for (let a = 0; a <= 256; a++) { const th = a / 256 * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(th) * R, Math.sin(th) * R * .62, 0)); }
+    const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: COL[f], transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); g.add(ln);
+    const tail = []; for (let j = 0; j < 16; j++) { const sp = spr(j ? COL[f] : COL[f].clone().lerp(new THREE.Color('#fff'), .6), j ? 1.3 * (1 - j / 20) : .6, !j, 0); sp.userData.o = j ? .5 * (1 - j / 16) : 1; g.add(sp); tail.push(sp); }
+    aOrbits.push({ g, R, ln, tail, ph: i * 2.1, v: .16 + i * .03, spin: (i % 2 ? -1 : 1) * .025 }); });
+  const easeO = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
 
   /* ---------- influence arcs (shown on selection) ---------- */
   const arcGroup = new THREE.Group(); scene.add(arcGroup); let arcs = [];
   const pulses = []; for (let i = 0; i < 24; i++) { const s = spr('#ffffff', .9, true, 0); scene.add(s); pulses.push({ s, a: null, t: 1 }); }
   function drawArcs(id, extraPath) {
     arcGroup.clear(); arcs = [];
-    const add = (a, b, color, op) => { const pa = a.pos.clone(), pb = b.pos.clone(), d = pa.distanceTo(pb), m = pa.clone().lerp(pb, .5); m.y += Math.min(40, 4 + d * .28);
+    const add = (a, b, color, op) => { const pa = a.pos.clone(), pb = b.pos.clone(), d = pa.distanceTo(pb), m = pa.clone().lerp(pb, .5); m.y += st.ph > .5 ? d * .1 : Math.min(40, 4 + d * .28);
       const c = new THREE.QuadraticBezierCurve3(pa, m, pb), line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(60)), new THREE.LineBasicMaterial({ color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false }));
       arcGroup.add(line); arcs.push({ c, color }); };
     if (extraPath) for (let i = 0; i < extraPath.length - 1; i++) add(lanterns[extraPath[i]], lanterns[extraPath[i + 1]], new THREE.Color('#F2E9C9'), .9);
@@ -214,9 +255,11 @@ export function createRiver(root) {
   for (const n of nodes) { const el = document.createElement('button'); el.type = 'button'; el.className = 'rv-lab ' + n.kind; el.tabIndex = -1; el.innerHTML = n.html; if (n.kind === 'person') el.onclick = ev => { ev.stopPropagation(); select(n.id); }; labels.appendChild(el); n.el = el; }
 
   /* ---------- state + camera ---------- */
-  const st = { s: 0, ts: 22, yaw: 0, tyaw: 0, play: false, speed: 1, sel: null, filter: null, thread: null, step: 0, threadT: 0, lift: 0, tlift: 0 };
+  const st = { ph: 0, tph: 0, oy: 0, toy: 0, s: 0, ts: 22, yaw: 0, tyaw: 0, play: false, speed: 1, sel: null, filter: null, thread: null, step: 0, threadT: 0, lift: 0, tlift: 0 };
   const clampS = v => Math.max(4, Math.min(SMAX, v));
-  function travelTo(s) { st.ts = clampS(s); }
+  function travelTo(s) { st.ts = clampS(s); if (st.ts < SMAX - .5) st.tph = 0; }
+  function scrollBy(d) { if ((d > 0 && st.ts >= SMAX - .5) || st.tph > 0) { const n = st.tph + d / 80; if (n < 0) { st.tph = 0; travelTo(st.ts + n * 80); } else { st.tph = Math.min(1, n); st.ts = SMAX; } } else travelTo(st.ts + d); }
+  function toAtom() { st.ts = SMAX; st.tph = 1; st.play = false; syncPlay(); }
   /* ---------- panel ---------- */
   const panel = $('.rv-panel', root), FN = { k: 'Kinesiology', p: 'Psychology', f: 'Philosophy' };
   function card(p) {
@@ -251,7 +294,7 @@ export function createRiver(root) {
   function select(id, keepThread) {
     if (!keepThread && st.thread) endThread(true);
     st.sel = id; st.play = false; syncPlay();
-    if (id) { travelTo(lanterns[id].s - 4); st.tlift = innerWidth <= 900 ? 1 : 3; drawArcs(id, st.thread && st.thread.stops); }
+    if (id) { if (st.ph < .5) travelTo(lanterns[id].s - 4); st.tlift = innerWidth <= 900 ? 1 : 3; drawArcs(id, st.thread && st.thread.stops); }
     else { st.tlift = 0; drawArcs(null, st.thread && st.thread.stops); }
     renderPanel();
   }
@@ -264,7 +307,7 @@ export function createRiver(root) {
   track.innerHTML = ERAS.map((e, i) => { const a = e.s / SMAX * 100, b = ((ERAS[i + 1] || { s: SMAX }).s) / SMAX * 100; return `<span class="rv-era" style="left:${a}%;width:${b - a}%"><em>${esc(e.name.replace('The ', ''))}</em></span>`; }).join('') +
     people.map(p => `<i class="rv-dot" style="left:${p.s / SMAX * 100}%;--c:${T.FIELDS[topF(p)].color}" title="${esc(p.name)}"></i>`).join('');
   let dragScrub = false;
-  const scrubTo = e => { const r = track.getBoundingClientRect(), x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); travelTo(x * SMAX); };
+  const scrubTo = e => { const r = track.getBoundingClientRect(), x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); if (x > .985) toAtom(); else travelTo(x * SMAX); };
   track.addEventListener('pointerdown', e => { dragScrub = true; track.setPointerCapture(e.pointerId); st.play = false; syncPlay(); scrubTo(e); });
   track.addEventListener('pointermove', e => { if (dragScrub) scrubTo(e); });
   track.addEventListener('pointerup', () => dragScrub = false);
@@ -284,14 +327,14 @@ export function createRiver(root) {
     if (!ptr.has(e.pointerId)) { hover(e); return; }
     const p = ptr.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
     if (moved > 6) { st.play = false; syncPlay(); }
-    travelTo(st.ts - dy * (TOUCH ? .5 : .35)); st.tyaw = Math.max(-1, Math.min(1, st.tyaw - dx * .004));
+    scrollBy(-dy * (TOUCH ? .5 : .35)); if (st.ph > .3) st.toy -= dx * .006; else st.tyaw = Math.max(-1, Math.min(1, st.tyaw - dx * .004));
   });
   const up = e => { if (!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId); if (moved < 8 && down) { const n = pick(down.x, down.y); if (n) select(n.id); else if (st.sel) select(null); } down = null; };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  root.addEventListener('wheel', e => { if (e.target.closest('.rv-panel')) return; e.preventDefault(); travelTo(st.ts + e.deltaY * .12); st.play = false; syncPlay(); }, { passive: false });
+  root.addEventListener('wheel', e => { if (e.target.closest('.rv-panel')) return; e.preventDefault(); scrollBy(e.deltaY * .12); st.play = false; syncPlay(); }, { passive: false });
   addEventListener('keydown', e => { if (e.target.closest('input')) return;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') { travelTo(st.ts + 25); e.preventDefault(); }
-    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') { travelTo(st.ts - 25); e.preventDefault(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') { scrollBy(25); e.preventDefault(); }
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') { scrollBy(-25); e.preventDefault(); }
     else if (e.key === ' ') { st.play = !st.play; syncPlay(); e.preventDefault(); }
     else if (e.key === 'Escape' && st.sel) select(null); });
   const proj = new THREE.Vector3();
@@ -300,7 +343,8 @@ export function createRiver(root) {
   let hov = null; function hover(e) { if (TOUCH) return; const n = pick(e.clientX, e.clientY); hov = n && n.id; canvas.style.cursor = n ? 'pointer' : 'grab'; }
 
   /* ---------- HUD ---------- */
-  const eraEl = $('.rv-era-now', root), yearEl = $('.rv-year', root), endEl = $('.rv-end', root);
+  const eraEl = $('.rv-era-now', root), yearEl = $('.rv-year', root), endEl = $('.rv-end', root), hintEl = $('.rv-atom-hint', root);
+  endEl.querySelector('[data-connect]').onclick = toAtom; hintEl.querySelector('[data-back-river]').onclick = () => { st.tph = 0; st.toy = 0; };
   endEl.querySelector('[data-again]').onclick = () => { endEl.classList.remove('in'); st.play = false; syncPlay(); travelTo(30); };
   let lastEra = -1;
 
@@ -310,13 +354,18 @@ export function createRiver(root) {
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000), t = now / 1000; last = now; resize();
-    if (st.play) { st.ts = clampS(st.ts + dt * 14 * st.speed); if (st.ts >= SMAX - 1) { st.play = false; syncPlay(); } }
+    if (st.play) { if (st.ts < SMAX - .5) st.ts = clampS(st.ts + dt * 14 * st.speed); else { st.ts = SMAX; st.tph = Math.min(1, st.tph + dt * .12 * st.speed); if (st.tph >= 1) { st.play = false; syncPlay(); } } }
     if (st.thread && st.tauto && !st.play) { st.threadT += dt; if (st.threadT > 6.5) { if (st.step < st.thread.stops.length - 1) gotoStep(st.step + 1); else { st.tauto = false; renderPanel(); } } }
-    st.s += (st.ts - st.s) * Math.min(1, dt * 2.6); st.yaw += (st.tyaw - st.yaw) * .06; st.lift += (st.tlift - st.lift) * .05;
+    st.s += (st.ts - st.s) * Math.min(1, dt * 2.6); st.ph += (st.tph - st.ph) * Math.min(1, dt * 2.2); st.oy += (st.toy - st.oy) * .06; if (st.ph > .9 && !ptr.size && !st.sel) st.toy += dt * .05; st.yaw += (st.tyaw - st.yaw) * .06; st.lift += (st.tlift - st.lift) * .05;
     if (!ptr.size && !st.sel) st.tyaw *= .985;
     const s = st.s, endC = sstep(END + 30, SMAX, s), back = 17 - st.lift * 2.2 + endC * (canvas.clientWidth < 600 ? 14 : 6), c = C(s - back), n = NRM(s - back), ahead = C(s + 12);
     cam.position.copy(c).add(n.multiplyScalar(st.yaw * 14)); cam.position.y = 7.5 + st.lift * .6 + endC * 1.5 + Math.sin(t * .5) * .15;
-    const look = st.sel ? lanterns[st.sel].pos.clone().lerp(ahead.setY(1.5), .35) : ahead.setY(1.8).lerp(lakeC.clone().setY(3.6), endC); cam.lookAt(look);
+    let look = st.sel && st.ph < .5 ? lanterns[st.sel].pos.clone().lerp(ahead.setY(1.5), .35) : ahead.setY(1.8).lerp(lakeC.clone().setY(3.6), endC);
+    if (st.ph > .001) { const e = st.ph * st.ph * (3 - 2 * st.ph), A0 = atomG.position, d0 = cam.position.clone().sub(A0).setY(0).normalize(), cy = Math.cos(st.oy), sy = Math.sin(st.oy);
+      const dir = new THREE.Vector3(d0.x * cy + d0.z * sy, 0, -d0.x * sy + d0.z * cy), asp = canvas.clientWidth / Math.max(1, canvas.clientHeight), dist = asp < .8 ? 78 : asp < 1.2 ? 62 : 48;
+      const ac = A0.clone().addScaledVector(dir, dist).add(new THREE.Vector3(0, 5, 0)); cam.position.lerp(ac, e);
+      const al = st.sel ? lanterns[st.sel].pos.clone().lerp(A0, .55) : A0.clone(); look = look.lerp(al, e); }
+    cam.lookAt(look);
     sky.position.set(cam.position.x, 0, cam.position.z);
     bedMat.uniforms.t.value = t; lakeMat.uniforms.t.value = t; auroraMat.uniforms.t.value = t;
     aurora.position.set(cam.position.x, 62, cam.position.z); { const F = TAN(s); aurora.rotation.y = Math.atan2(-F.x, -F.z); }
@@ -329,48 +378,68 @@ export function createRiver(root) {
     youGlow.material.opacity = .08 + endK * .3; swMat.opacity = endK * .9;
     for (let i = 0; i < SW; i++) { const a0 = swd[i * 3], ph = swd[i * 3 + 1], rad = swd[i * 3 + 2], u = (ph + t * .08) % 1, ang = a0 + t * .6 + u * 6, rr = rad * (1 - u * .75) + 1.2;
       swp.set([Math.cos(ang) * rr, u * 8, Math.sin(ang) * rr], i * 3); } swg.attributes.position.needsUpdate = true;
-    endEl.classList.toggle('in', s > SMAX - 6 && !st.sel);
+    endEl.classList.toggle('in', s > SMAX - 6 && !st.sel && st.ph < .04); hintEl.classList.toggle('in', st.ph > .92 && !st.sel && !st.thread);
     for (const f in streamMats) { const m = streamMats[f]; m.uniforms.t.value = t; m.uniforms.k.value += (((!st.filter || st.filter === f) ? 1 : .18) - m.uniforms.k.value) * .08; }
     // fireflies
     for (let i = 0; i < FF; i++) { const b = ffBase[i * 2], ph = ffBase[i * 2 + 1]; ffp.set([b.x + Math.sin(t * .4 + ph) * 1.2, b.y + Math.sin(t * .7 + ph * 2) * .8, b.z + Math.cos(t * .35 + ph) * 1.2], i * 3); } ffg.attributes.position.needsUpdate = true;
+    // the atom
+    { const P0 = st.ph, e = P0 * P0 * (3 - 2 * P0), dimA = st.sel || st.filter || st.thread ? .35 : 1;
+      atomG.visible = P0 > .002; aLineMat.opacity = Math.max(0, (P0 - .45) / .55) * .9 * dimA;
+      atomG.updateMatrixWorld();
+      for (const h of aHubs) { const k = easeO((P0 - .15) / .6), on = !st.filter || st.filter === h.f; h.g.scale.setScalar(Math.max(.001, k)); h.orb.material.uniforms.k.value = k * (on ? 1 : .3); h.heart.material.opacity = k * (on ? 1 : .3); h.cor.material.opacity = k * .45 * (on ? 1 : .3);
+        h.heart.scale.setScalar(1.6 * (1 + Math.sin(t * 1.4) * .12)); h.rs.forEach(r => { r.rotation.z += dt * r.userData.spin; r.material.opacity = k * .55; r.children[0].material.opacity = k; }); }
+      nodes.forEach(nd => { if (nd.kind === 'hub') nd.pos.copy(AHUB[nd.id.slice(4)]).applyMatrix4(atomG.matrixWorld); });
+      for (const o of aOrbits) { const k = Math.max(0, (P0 - .35) / .65); o.g.rotation.z += dt * o.spin; o.ln.material.opacity = k * .3 * dimA; o.tail.forEach((sp, j) => { const th = o.ph + t * o.v - j * .022; sp.position.set(Math.cos(th) * o.R, Math.sin(th) * o.R * .62, 0); sp.material.opacity = k * sp.userData.o; }); }
+      for (const q of aPulses) { if (P0 < .5) { q.s.material.opacity = 0; continue; } if (!q.c || q.t >= 1) { q.c = aCurves[Math.floor(Math.random() * aCurves.length)]; q.t = 0; q.v = .2 + Math.random() * .3; q.s.material.color.copy(aCol(q.c.a)); }
+        q.t += dt * q.v; q.s.position.copy(q.c.c.getPoint(Math.min(1, q.t))); const hot = st.sel && (q.c.a === st.sel || q.c.b === st.sel); q.s.material.opacity = Math.sin(Math.PI * Math.min(1, q.t)) * ((P0 - .5) * 2) * (st.sel ? (hot ? 1 : .08) : .7); }
+      for (const id in lanterns) { const L = lanterns[id], li = (P0 - L.delay) / (1 - .38), k = easeO(li); L.li = Math.max(0, Math.min(1, li));
+        if (P0 > .002) { L.atomWorld.copy(L.atomLocal).applyMatrix4(atomG.matrixWorld); if (li > 0) L.g.position.copy(bodyC).lerp(L.atomWorld, k); else L.g.position.copy(L.base); }
+        else L.g.position.copy(L.base);
+        const water = P0 < .02; L.pillar.visible = L.ring.visible = L.refl.visible = water; } }
     // lanterns
     const linked = st.sel ? new Set([...byId[st.sel].links, ...T.people.filter(q => q.links.includes(st.sel)).map(q => q.id)]) : null;
     for (const id in lanterns) {
       const L = lanterns[id], on = !st.filter || topF(L.p) === st.filter || L.p.w[st.filter] / (L.p.w.k + L.p.w.p + L.p.w.f) >= .35;
       const sel = st.sel === id, lit = sel || (linked && linked.has(id)) || hov === id, dim = (st.sel && !lit) || !on;
-      const bob = Math.sin(t * 1.1 + L.phase) * .25; L.halo.position.y = L.core.position.y = L.y + bob; L.pos.y = L.y + bob;
+      const bob = Math.sin(t * 1.1 + L.phase) * .25, ly = st.ph > .002 && L.li > 0 ? bob * .4 : L.y + bob; L.halo.position.y = L.core.position.y = ly; L.pos.copy(L.g.position); L.pos.y += ly;
+      const grow = st.ph > .002 && L.li > 0 ? .25 + .75 * L.li : 1;
       const k = sel ? 1.7 : lit ? 1.25 : 1;
-      L.halo.scale.setScalar(3.2 * k * (1 + Math.sin(t * 2 + L.phase) * .06)); L.core.scale.setScalar(1.05 * k);
+      L.halo.scale.setScalar(3.2 * k * grow * (1 + Math.sin(t * 2 + L.phase) * .06)); L.core.scale.setScalar(1.05 * k * grow);
       L.halo.material.opacity += ((dim ? .12 : .78) - L.halo.material.opacity) * .1; L.core.material.opacity += ((dim ? .25 : 1) - L.core.material.opacity) * .1; L.refl.material.opacity = L.core.material.opacity * .2;
       const rp = (t * .45 + L.phase) % 1; L.ring.scale.setScalar(1 + rp * (sel ? 3.5 : 1.8)); L.ring.material.opacity = (1 - rp) * (dim ? .1 : sel ? .9 : .45);
     }
     // pulses along arcs
     for (const q of pulses) { if (!arcs.length) { q.s.material.opacity = 0; continue; } if (q.t >= 1) { q.a = arcs[Math.floor(Math.random() * arcs.length)]; q.t = Math.random() * -.6; q.s.material.color.copy(q.a.color); } q.t += dt * .55; const tt = Math.max(0, Math.min(1, q.t)); q.s.position.copy(q.a.c.getPoint(tt)); q.s.material.opacity = q.t < 0 ? 0 : Math.sin(Math.PI * tt); }
-    { const want = (st.sel && canvas.clientWidth <= 900) ? canvas.clientHeight * .2 : 0; st.vo = (st.vo || 0) + (want - (st.vo || 0)) * .08;
-      if (Math.abs(st.vo) > .5) cam.setViewOffset(canvas.clientWidth, canvas.clientHeight, 0, st.vo, canvas.clientWidth, canvas.clientHeight); else if (cam.view) cam.clearViewOffset(); }
+    { const W0 = canvas.clientWidth, H0 = canvas.clientHeight, e = st.ph * st.ph * (3 - 2 * st.ph);
+      const want = W0 <= 900 ? (st.sel ? H0 * .2 : H0 * .1 * e) : 0, wantX = W0 > 900 ? 195 * e : 0;
+      st.vo = (st.vo || 0) + (want - (st.vo || 0)) * .08; st.vx = (st.vx || 0) + (wantX - (st.vx || 0)) * .2;
+      if (Math.abs(st.vo) > .5 || Math.abs(st.vx) > .5) cam.setViewOffset(W0, H0, st.vx, st.vo, W0, H0); else if (cam.view) cam.clearViewOffset(); }
     renderer.render(scene, cam);
     // labels near the camera
     const W = canvas.clientWidth, H = canvas.clientHeight, boxes = [];
-    const order = nodes.slice().sort((a, b) => (a.id === st.sel ? -1 : 0) - (b.id === st.sel ? -1 : 0) || (a.kind === 'era' ? -1 : 0) - (b.kind === 'era' ? -1 : 0));
+    const order = nodes.slice().sort((a, b) => (a.id === st.sel ? -1 : 0) - (b.id === st.sel ? -1 : 0) || (a.kind === 'hub' ? -1 : 0) - (b.kind === 'hub' ? -1 : 0) || (a.kind === 'era' ? -1 : 0) - (b.kind === 'era' ? -1 : 0));
     for (const nd of order) {
       const el = nd.el, ds = nd.s - s, sp = scr(nd.pos);
-      let vis = ds > -14 && ds < (nd.kind === 'era' ? 150 : nd.kind === 'meet' ? 60 : 95) && sp.z < 1 && sp.x > -60 && sp.x < W + 60 && sp.y > -40 && sp.y < H + 20;
-      if (nd.kind === 'person' && st.sel && nd.id !== st.sel && !(linked && linked.has(nd.id))) vis = vis && ds < 30;
-      if (vis && nd.id !== st.sel && (W < 520 ? sp.y < 190 : (sp.y < 215 && Math.abs(sp.x - W / 2) < 330))) vis = false;
+      const AT = st.ph > .55, onScr = sp.z < 1 && sp.x > -60 && sp.x < W + 60 && sp.y > -40 && sp.y < H + 20;
+      let vis = AT ? onScr && (nd.kind === 'hub' || (nd.kind === 'person' && (st.names || !st.sel || nd.id === st.sel || (linked && linked.has(nd.id))))) : nd.kind !== 'hub' && ds > -14 && ds < (nd.kind === 'era' ? 150 : nd.kind === 'meet' ? 60 : 95) && onScr;
+      if (st.ph > .05 && (nd.kind === 'era' || nd.kind === 'meet')) vis = false;
+      if (!AT && nd.kind === 'person' && st.sel && nd.id !== st.sel && !(linked && linked.has(nd.id))) vis = vis && ds < 30;
+      if (vis && nd.kind !== 'hub' && nd.id !== st.sel && (W < 520 ? sp.y < 190 : (sp.y < 215 && Math.abs(sp.x - W / 2) < 330))) vis = false;
       if (vis) { if (!el._w) { el._w = el.offsetWidth || 150; el._h = el.offsetHeight || 40; } const lw = el._w, lh = el._h, oy = nd.kind === 'person' ? 22 : 0, bx = sp.x - lw / 2, by = sp.y - oy - lh;
         if (nd.id !== st.sel && boxes.some(b => bx < b[2] && bx + lw > b[0] && by < b[3] && by + lh > b[1])) vis = false; else boxes.push([bx - 4, by - 2, bx + lw + 4, by + lh + 2]); }
       if (!vis) { if (el._v) { el.style.opacity = 0; el.style.pointerEvents = 'none'; el._v = 0; } continue; }
-      const far = nd.kind === 'era' ? 1 : Math.max(.25, Math.min(1, 1.25 - ds / 90));
+      const far = nd.kind === 'era' || nd.kind === 'hub' ? 1 : st.ph > .55 ? Math.max(.45, Math.min(1, 1.6 - cam.position.distanceTo(nd.pos) / 70)) : Math.max(.25, Math.min(1, 1.25 - ds / 90));
       el.style.transform = `translate(${sp.x.toFixed(1)}px,${(sp.y - (nd.kind === 'person' ? 22 : 0)).toFixed(1)}px) translate(-50%,-100%) scale(${(nd.kind === 'person' ? .82 + far * .25 : 1).toFixed(3)})`;
       el.style.opacity = (nd.id === st.sel ? 1 : far).toFixed(2); el.style.pointerEvents = nd.kind === 'person' ? 'auto' : 'none'; el.classList.toggle('on', nd.id === st.sel || (linked && linked.has(nd.id))); el._v = 1;
     }
     // HUD
     const y = Y(s + 4); yearEl.textContent = s > END + 16 ? 'Today' : fmtYear(Math.min(2026, y));
-    let ei = 0; ERAS.forEach((e, i) => { if (s + 18 >= e.s) ei = i; });
-    if (ei !== lastEra) { lastEra = ei; eraEl.classList.remove('in'); void eraEl.offsetWidth; eraEl.innerHTML = `<b>${esc(ERAS[ei].name)}</b><span>${esc(ERAS[ei].sub)}</span>`; eraEl.classList.add('in'); }
-    handle.style.left = (s / SMAX * 100) + '%';
+    let ei = 0; ERAS.forEach((e, i) => { if (s + 18 >= e.s) ei = i; }); if (st.ph > .5) ei = ERAS.length;
+    if (ei !== lastEra) { lastEra = ei; eraEl.classList.remove('in'); void eraEl.offsetWidth; const E = ERAS[ei] || { name: 'Everything, connected', sub: '67 thinkers, three fields, one machine' }; eraEl.innerHTML = `<b>${esc(E.name)}</b><span>${esc(E.sub)}</span>`; eraEl.classList.add('in'); }
+    handle.style.left = Math.min(100, s / SMAX * 100 + st.ph * 1.5) + '%';
   }
   renderPanel(); syncPlay(); requestAnimationFrame(frame);
+  if (new URLSearchParams(location.search).get('view') === 'atom') { st.s = st.ts = SMAX; st.tph = 1; }
   const deep = new URLSearchParams(location.search).get('t'); if (deep && lanterns[deep]) setTimeout(() => select(deep), 600);
-  return { select, travelTo };
+  return { select, travelTo, toAtom, get atom() { return st.tph > 0; } };
 }
