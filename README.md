@@ -11,9 +11,11 @@ Live site: https://yazanjafarii.github.io/master-the-machine/
 - `assets/js/finder-lex.js`: turns plain-language descriptions into body spots and symptom patterns
 - `assets/js/conditions-*.js`: condition database with PubMed references
 - `assets/js/sketch.js`, `assets/js/exercises.js`: exercise sketch engine and library
-- `assets/js/body3d.js`: three.js viewer for the sculpted body and anatomy
+- `assets/js/body3d.js`: three.js viewer for the injury-finder body and x-ray anatomy
+- `assets/js/fab.js`: loads the Sketchfab anatomy models for the hero and body systems, with the site's own body as a fallback
 - `assets/js/systems.js`: body systems and regions content
-- `model/`: Python scripts that sculpt the 3D body, skeleton and organs from signed distance fields
+- `model/build_mh.py`: builds the realistic body from the MakeHuman base mesh (CC0), labels the ten pain regions and bakes the shading
+- `model/`: other Python scripts sculpt the skeleton and organs from signed distance fields
 - `tools/`: compresses the meshes (meshoptimizer + gzip) into small chunks
 - `.github/workflows/pages.yml`: builds the 3D models and deploys the site on every push
 

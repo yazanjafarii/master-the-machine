@@ -60,10 +60,10 @@ const COLORS = {
   'salivary-glands': '#E2C08D', pituitary: '#9A86B8', hypothalamus: '#9A86B8', pineal: '#9A86B8', parathyroid: '#9A86B8', 'pancreatic-islets': '#9A86B8', gonads: '#C48FB0',
 };
 const FOCUS = {
-  full: { t: [0, 0.93, 0], d: 4.6, yaw: null }, head: { t: [0, 1.62, 0.02], d: 1.35, yaw: 0.5 }, neck: { t: [0, 1.5, 0.02], d: 1.15, yaw: 0.4 },
-  chest: { t: [0, 1.3, 0.02], d: 1.55, yaw: 0.25 }, abdomen: { t: [0, 1.08, 0.02], d: 1.5, yaw: 0.25 }, pelvis: { t: [0, 0.93, 0.02], d: 1.45, yaw: 0.25 },
-  arm: { t: [0.25, 1.18, 0], d: 1.6, yaw: 0.7 }, hand: { t: [0.37, 0.86, 0.04], d: 0.9, yaw: 0.9 }, leg: { t: [0.08, 0.5, 0], d: 2.4, yaw: 0.35 },
-  knee: { t: [0.1, 0.5, 0.02], d: 1.05, yaw: 0.45 }, foot: { t: [0.1, 0.08, 0.04], d: 0.9, yaw: 0.7 }, spine: { t: [0, 1.22, -0.03], d: 2.1, yaw: Math.PI * 0.85 },
+  full: { t: [0, 0.9, 0.04], d: 4.7, yaw: null }, head: { t: [0, 1.64, 0.06], d: 1.2, yaw: 0.5 }, neck: { t: [0, 1.52, 0.03], d: 1.05, yaw: 0.4 },
+  chest: { t: [0, 1.3, 0.04], d: 1.5, yaw: 0.25 }, abdomen: { t: [0, 1.08, 0.04], d: 1.45, yaw: 0.25 }, pelvis: { t: [0, 0.92, 0.03], d: 1.45, yaw: 0.25 },
+  arm: { t: [0.3, 1.22, 0.06], d: 1.75, yaw: 0.75 }, hand: { t: [0.5, 1.03, 0.26], d: 0.85, yaw: 0.95 }, leg: { t: [0.12, 0.48, 0.02], d: 2.4, yaw: 0.35 },
+  knee: { t: [0.15, 0.52, 0.02], d: 1.0, yaw: 0.45 }, foot: { t: [0.2, 0.07, 0.1], d: 0.85, yaw: 0.7 }, spine: { t: [0, 1.2, -0.02], d: 2.1, yaw: Math.PI * 0.85 },
 };
 const REGION_FOCUS = ['head', 'arm', 'arm', 'hand', 'chest', 'abdomen', 'pelvis', 'knee', 'leg', 'foot'];
 
@@ -77,6 +77,19 @@ const ghostMat = (col, op) => new THREE.ShaderMaterial({
   vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }',
   fragmentShader: 'uniform vec3 c; uniform float op; varying vec3 vN; varying vec3 vV; void main(){ float f=pow(1.-abs(dot(vN,vV)),2.4); gl_FragColor=vec4(c, f*op+0.03); }'
 });
+
+
+// Porcelain-statue skin: soft sheen, lilac shadow tint and a pistachio rim light.
+function skinMat(dark) {
+  const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.52, metalness: 0, sheen: 0.55, sheenRoughness: 0.6, sheenColor: new THREE.Color(dark ? '#C9B8E6' : '#D9CCEB'), clearcoat: 0.12, clearcoatRoughness: 0.5 });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.rimC = { value: new THREE.Color(dark ? '#9DC183' : '#557E44') };
+    sh.uniforms.rimK = { value: dark ? 0.55 : 0.22 };
+    sh.fragmentShader = 'uniform vec3 rimC; uniform float rimK;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n float rimF = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);\n totalEmissiveRadiance += rimC * rimF * rimK;');
+  };
+  return m;
+}
 
 export function createBody(canvas, opts = {}) {
   const o = Object.assign({ theme: 'light', autoRotate: true, interactive: false, multi: true, distance: 4.6, target: [0, 0.93, 0], yaw: 0.35 }, opts);
@@ -92,12 +105,12 @@ export function createBody(canvas, opts = {}) {
   const key = new THREE.DirectionalLight(0xffffff, dark ? 2.0 : 2.2); key.position.set(2.2, 3.2, 3.0); scene.add(key);
   const rim = new THREE.DirectionalLight(dark ? 0xb9d79a : 0x9fb6e0, dark ? 1.6 : 1.1); rim.position.set(-2.6, 1.8, -2.4); scene.add(rim);
   const fill = new THREE.DirectionalLight(dark ? 0x8e7bb8 : 0xd6cbe6, 0.55); fill.position.set(-2.5, 0.6, 2.0); scene.add(fill);
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ map: shadowTex(), transparent: true, depthWrite: false }));
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.5), new THREE.MeshBasicMaterial({ map: shadowTex(), transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.001; rig.add(shadow);
 
   const st = { sel: new Set(), hint: new Set(), hover: -1, ready: false, system: null, sysColor: '#9DC183', focusKeys: null };
   const view = { yaw: o.yaw, vYaw: 0, t: new THREE.Vector3(...o.target), d: o.distance, tt: new THREE.Vector3(...o.target), td: o.distance, tyaw: null };
-  let body = null, bodyMesh = null, solidMat = null, ghost = null, baseCol = new THREE.Color(dark ? '#EEF1F4' : '#F3F2EC');
+  let body = null, bodyMesh = null, solidMat = null, ghost = null, baseCol = new THREE.Color(dark ? '#D9B59B' : '#DDBBA2');
   const SEL = new THREE.Color('#9DC183'), HOV = new THREE.Color('#B9A8D6'), HINT = new THREE.Color('#C7DBB4');
   let anat = null; const parts = {};          // name -> [Object3D]
 
@@ -108,7 +121,7 @@ export function createBody(canvas, opts = {}) {
     for (let i = 0; i < body.n; i++) {
       const r = body.reg[i]; let c = bc;
       if (!st.system) { if (st.sel.has(r)) c = SEL; else if (r === st.hover) c = HOV; else if (st.hint.has(r)) c = HINT; }
-      const ao = body.ao[i] / 255; const k = 0.38 + 0.62 * ao;
+      const ao = body.ao[i] / 255; const k = 0.2 + 0.8 * ao;
       a[i * 3] = c.r * k; a[i * 3 + 1] = c.g * k; a[i * 3 + 2] = c.b * k;
     }
     col.needsUpdate = true;
@@ -119,7 +132,7 @@ export function createBody(canvas, opts = {}) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', b.geo.getAttribute('position')); g.setAttribute('normal', b.geo.getAttribute('normal')); g.setIndex(b.geo.getIndex());
     g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(b.n * 3), 3));
-    solidMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.48, metalness: 0.0 });
+    solidMat = skinMat(dark);
     bodyMesh = new THREE.Mesh(g, solidMat); rig.add(bodyMesh);
     ghost = ghostMat(dark ? '#AFC4E6' : '#3F63A8', dark ? 0.75 : 0.55);
     paint(); st.ready = true; canvas.classList.add('ready'); o.onReady && o.onReady();

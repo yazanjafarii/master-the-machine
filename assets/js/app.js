@@ -192,6 +192,20 @@
   const SYS = window.SYSTEMS, AREG = window.ATLAS_REGIONS, IT = window.ATLAS_ITEMS, AD = window.ANATOMY_DETAIL;
   const sx = { mode: 'system', cur: null, item: null };
   const REG_STRUCT = { head: ['brain', 'cerebellum', 'brainstem', 'skeleton', 'nasal-cavity', 'oral-cavity', 'salivary-glands', 'pituitary', 'hypothalamus', 'pineal', 'cranial-nerves', 'tonsils', 'thyroid', 'larynx'], chest: ['heart', 'lung_l', 'lung_r', 'trachea', 'bronchi', 'esophagus', 'thymus', 'diaphragm', 'skeleton', 'arteries', 'veins'], abdomen: ['stomach', 'liver', 'gallbladder', 'pancreas', 'spleen', 'small-intestine', 'large-intestine', 'kidney_l', 'kidney_r', 'adrenal_l', 'adrenal_r'], pelvis: ['bladder', 'reproductive', 'gonads', 'large-intestine', 'skeleton', 'urethra'], arm: ['skeleton', 'peripheral-nerves', 'arteries', 'veins'], leg: ['skeleton', 'peripheral-nerves', 'arteries', 'veins'], spine: ['skeleton', 'spinal-cord', 'autonomic'] };
+  // Detailed Sketchfab model for each system; the rest use the site's own x-ray body.
+  const FAB_SYS = { skeletal: '4de7b96a351a4a35b1b6e5415277ff07', muscular: 'a45f140fc8d241e89e613a7ad742f919', integumentary: '09ad62cdfd544ac9b74c96624ff23a28',
+    respiratory: '1cd55d26c1254ab7a5d0845fb9a207fe', digestive: '8c4c69035f4f4773813533d7ca56e516', urinary: '17e3f54d85f34fafa53c752a9bc88b8d',
+    nervous: 'b4c0239fe0a34bbb92606f8a5248d0fa', cardiovascular: 'a70c0c47fe4b4bbfabfc8f445365d5a4', lymphatic: '00d877fa9fbc44218237dbc0a4cc96e1', immune: 'cc6896de8309441aabcefecb2d3f9b50' };
+  const fabFailed = new Set(); let sysFab = null;
+  const stageEl = $('.sys-stage');
+  function useFab(uid) {
+    const on = !!uid && !fabFailed.has(uid) && window.MTM_FAB;
+    stageEl.classList.toggle('on-fab', !!on);
+    $('#sysHint').textContent = on ? (window.MTM_FAB.touch ? 'Tap the model, then drag to turn and pinch to zoom.' : 'Drag to turn. Scroll to zoom. Double-click a spot to look closer.') : (window.MTM_FAB && window.MTM_FAB.touch ? 'Drag sideways to turn. Tap a structure.' : 'Drag to turn. Scroll to zoom. Tap a structure.');
+    if (!on) return false;
+    sysFab = sysFab || window.MTM_FAB.stage($('#sysFab'), { label: '3D model of the selected body system', onFail: () => { fabFailed.add(sysFab.uid); if (sx.cur) pickGroup(sx.cur.id); } });
+    sysFab.show(uid); return true;
+  }
   function sysTabs() {
     $$('.sys-mode button').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === sx.mode));
     const list = sx.mode === 'system' ? SYS : AREG;
@@ -202,7 +216,9 @@
     const list = sx.mode === 'system' ? SYS : AREG; const g = list.find(x => x.id === id); sx.cur = g; sx.item = null;
     $$('#sysList button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
     const body = window.__sysBody;
-    if (sx.mode === 'system') { body && await body.setSystem({ id: g.id, st: g.st, ghostSkeleton: !['skeletal', 'muscular', 'integumentary'].includes(g.id) }); body && body.focusItem(null, 'full'); }
+    const fab = useFab(sx.mode === 'system' ? FAB_SYS[g.id] : null);
+    if (fab) { /* Sketchfab model shows this system */ }
+    else if (sx.mode === 'system') { body && await body.setSystem({ id: g.id, st: g.st, ghostSkeleton: !['skeletal', 'muscular', 'integumentary'].includes(g.id) }); body && body.focusItem(null, 'full'); }
     else { body && await body.setSystem({ id: 'region-' + g.id, st: REG_STRUCT[g.id] || ['skeleton'], ghostSkeleton: true }); body && body.focusItem(null, g.id === 'arm' ? 'arm' : g.id); }
     $('#sysInfo').innerHTML = `<p class="kicker">${sx.mode === 'system' ? 'Body system' : 'Body region'}</p><h3>${esc(g.title)}</h3><p class="muted">${esc(g.desc)}. Tap a part to see what it does and why it matters.</p>
       <div class="sys-items">${g.items.map(i => `<button type="button" data-i="${i}">${esc(IT[i].name)}</button>`).join('')}</div><div id="sysItem"></div>`;
@@ -211,7 +227,7 @@
   function pickItem(i) {
     const it = IT[i]; sx.item = i;
     $$('#sysInfo .sys-items button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i === i));
-    window.__sysBody && window.__sysBody.focusItem(it.st.includes('body') ? null : it.st, it.focus);
+    if (!stageEl.classList.contains('on-fab')) window.__sysBody && window.__sysBody.focusItem(it.st.includes('body') ? null : it.st, it.focus);
     const deep = AD && AD[i] ? `<button class="link" type="button" id="sysDeep">Read the full page</button>` : '';
     $('#sysItem').innerHTML = `<div class="sys-card"><h4>${esc(it.name)}</h4><dl><dt>What it is</dt><dd>${esc(it.what)}</dd><dt>What it does</dt><dd>${esc(it.does)}</dd><dt>Why it matters for you</dt><dd>${esc(it.matters)}</dd></dl><p class="fact">${esc(it.fact)}</p>${deep}</div>`;
     const d = $('#sysDeep'); if (d) d.onclick = () => openAnat(i);
@@ -234,7 +250,6 @@
   function closeDrawer() { const d = $('#drawer'); d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); setTimeout(() => d.style.display = '', 300); }
   $$('[data-close]').forEach(e => e.addEventListener('click', closeDrawer));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
-  const ls = $('#loadSketch'); if (ls) ls.onclick = () => { $('#sketchFrame').innerHTML = '<iframe title="Human anatomy 3D model" src="https://sketchfab.com/models/99ed50c60bbe424a8133f42408f58b56/embed?autospin=0&autostart=1&ui_theme=dark&ui_infos=0&ui_watermark=0" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe>'; };
 
   /* ---------- contact ---------- */
   $$('[data-topic]').forEach(a => a.addEventListener('click', () => { $('#topicSel').value = a.dataset.topic; }));
