@@ -146,7 +146,7 @@ export function createRiver(root) {
   const bankMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0, flatShading: true });
   for (const side of [-1, 1]) {
     strip(s => C(s).add(NRM(s).multiplyScalar(side * HALF(s))), s => C(s).add(NRM(s).multiplyScalar(side * (HALF(s) + 120))), 34, bankMat,
-      (s, u) => { const d = u * 120, h = Math.min(1, d / 14) ** 1.6 * (1.5 + noise(s * side, d) * 16 + (d > 50 ? (d - 50) * .35 * noise(d, s) : 0)); const k = .045 + Math.min(.07, h * .004); return [h - .3, [k * .7, k * .85, k * 1.6]]; });
+      (s, u) => { const d = u * 120, h = (1 - .88 * Math.exp(-(((s - L0) / 75) ** 2))) * Math.min(1, d / 14) ** 1.6 * (1.5 + noise(s * side, d) * 16 + (d > 50 ? (d - 50) * .35 * noise(d, s) : 0)); const k = .045 + Math.min(.07, h * .004); return [h - .3, [k * .7, k * .85, k * 1.6]]; });
   }
 
   /* sparks of light swimming down each stream */
@@ -356,7 +356,7 @@ export function createRiver(root) {
     if (!ptr.has(e.pointerId)) { hover(e); return; }
     const p = ptr.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
     if (moved > 6) { st.play = false; syncPlay(); }
-    scrollBy(-dy * (TOUCH ? .5 : .35)); if (st.ph > .3) st.toy -= dx * .006; else st.tyaw = Math.max(-1, Math.min(1, st.tyaw - dx * .004));
+    scrollBy(-dy * (TOUCH ? .5 : .35)); if (st.ph > .3) st.toy = Math.max(-.8, Math.min(.8, st.toy - dx * .006)); else st.tyaw = Math.max(-1, Math.min(1, st.tyaw - dx * .004));
   });
   const up = e => { if (!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId); if (moved < 8 && down) { const n = pick(down.x, down.y); if (n) select(n.id); else if (st.sel) select(null); } down = null; };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
@@ -385,14 +385,14 @@ export function createRiver(root) {
     const dt = Math.min(.05, (now - last) / 1000), t = now / 1000; last = now; resize();
     if (st.play) { if (st.ts < SMAX - .5) st.ts = clampS(st.ts + dt * 14 * st.speed); else { st.ts = SMAX; st.tph = Math.min(1, st.tph + dt * .12 * st.speed); if (st.tph >= 1) { st.play = false; syncPlay(); } } }
     if (st.thread && st.tauto && !st.play) { st.threadT += dt; if (st.threadT > 6.5) { if (st.step < st.thread.stops.length - 1) gotoStep(st.step + 1); else { st.tauto = false; renderPanel(); } } }
-    st.s += (st.ts - st.s) * Math.min(1, dt * 2.6); st.ph += (st.tph - st.ph) * Math.min(1, dt * 2.2); st.oy += (st.toy - st.oy) * .06; if (st.ph > .9 && !ptr.size && !st.sel) st.toy += dt * .05; st.yaw += (st.tyaw - st.yaw) * .06; st.lift += (st.tlift - st.lift) * .05;
+    st.s += (st.ts - st.s) * Math.min(1, dt * 2.6); st.ph += (st.tph - st.ph) * Math.min(1, dt * 2.2); st.oy += (st.toy - st.oy) * .06; if (st.ph > .9 && !ptr.size && !st.sel) { st.idleT = (st.idleT || 0) + dt; st.toy += (Math.sin(st.idleT * .18) * .35 - st.toy) * Math.min(1, dt * .4); } else st.idleT = st.idleT || 0; st.yaw += (st.tyaw - st.yaw) * .06; st.lift += (st.tlift - st.lift) * .05;
     if (!ptr.size && !st.sel) st.tyaw *= .985;
     const s = st.s, endC = sstep(END + 30, SMAX, s), back = 17 - st.lift * 2.2 + endC * (canvas.clientWidth < 600 ? 14 : 6), c = C(s - back), n = NRM(s - back), ahead = C(s + 12);
     cam.position.copy(c).add(n.multiplyScalar(st.yaw * 14)); cam.position.y = 7.5 + st.lift * .6 + endC * 1.5 + Math.sin(t * .5) * .15;
     let look = st.sel && st.ph < .5 ? lanterns[st.sel].pos.clone().lerp(ahead.setY(1.5), .35) : ahead.setY(1.8).lerp(lakeC.clone().setY(3.6), endC);
     if (st.ph > .001) { const e = st.ph * st.ph * (3 - 2 * st.ph), A0 = atomG.position, d0 = cam.position.clone().sub(A0).setY(0).normalize(), cy = Math.cos(st.oy), sy = Math.sin(st.oy);
       const dir = new THREE.Vector3(d0.x * cy + d0.z * sy, 0, -d0.x * sy + d0.z * cy), asp = canvas.clientWidth / Math.max(1, canvas.clientHeight), dist = asp < .8 ? 78 : asp < 1.2 ? 62 : 48;
-      const ac = A0.clone().addScaledVector(dir, dist).add(new THREE.Vector3(0, 5, 0)); cam.position.lerp(ac, e);
+      const ac = A0.clone().addScaledVector(dir, dist).add(new THREE.Vector3(0, 9, 0)); cam.position.lerp(ac, e);
       const al = st.sel ? lanterns[st.sel].pos.clone().lerp(A0, .55) : A0.clone(); look = look.lerp(al, e); }
     cam.lookAt(look);
     sky.position.set(cam.position.x, 0, cam.position.z);
