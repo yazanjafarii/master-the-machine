@@ -1,6 +1,7 @@
 // The River of Ideas: 2,500 years of thinkers on three streams (body, mind, meaning). Full-screen journey.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 import { loadBody } from './body3d.js';
+import { buildNature, SUN } from './river-nature.js';
 
 const T = window.TRILOGY, VIDS = window.MTM_VIDEOS || [];
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -56,10 +57,10 @@ const topF = p => ['k', 'p', 'f'].sort((a, b) => p.w[b] - p.w[a])[0];
 export function createRiver(root) {
   const canvas = $('canvas', root), labels = $('.rv-labels', root);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.75 : 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor('#050913');
-  const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#060B17', .0105);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.75 : 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor('#6a4660');
+  const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#8a5a68', .0062);
   const cam = new THREE.PerspectiveCamera(52, 1, .1, 900);
-  scene.add(new THREE.HemisphereLight('#7f95c9', '#0a0f1e', .9)); const moon = new THREE.DirectionalLight('#c9d6ff', 1.1); moon.position.set(-40, 60, 30); scene.add(moon);
+  scene.add(new THREE.HemisphereLight('#b8a8e0', '#4a3326', 1.05)); const moon = new THREE.DirectionalLight('#ffb27a', 2.6); moon.position.copy(SUN).multiplyScalar(100); scene.add(moon); scene.add(moon.target);
 
   /* sky: stars + a soft aurora band */
   { const n = TOUCH ? 1800 : 3200, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), c = new Float32Array(n * 3), r = rng('sky');
@@ -79,7 +80,7 @@ export function createRiver(root) {
           col+=(i==0?a:i==1?b:c)*band*rays*(.5+.5*n(x*.7-t*.12+fi*3.)); }
         float edge=smoothstep(0.,.15,vU.x)*smoothstep(1.,.85,vU.x);
         gl_FragColor=vec4(col*.45*edge*k,1.); }` });
-  const aurora = new THREE.Mesh(new THREE.CylinderGeometry(330, 330, 230, 96, 1, true, Math.PI * .55, Math.PI * .9), auroraMat); scene.add(aurora);
+  const aurora = new THREE.Mesh(new THREE.CylinderGeometry(330, 330, 230, 96, 1, true, Math.PI * .55, Math.PI * .9), auroraMat); aurora.visible = false;
 
   /* ---------- the river bed, the three streams, the banks ---------- */
   const STEP = 1.5, NS = Math.ceil(LEN / STEP) + 1;
@@ -93,41 +94,40 @@ export function createRiver(root) {
     mat.side = THREE.DoubleSide; const m = new THREE.Mesh(g, mat); scene.add(m); return m;
   }
   const HALF = s => Math.max(Math.abs(OFF('k', s)), Math.abs(OFF('f', s))) + 6 + 20 * Math.exp(-(((s - L0) / 20) ** 2));
-  const bedMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, fogColor: { value: new THREE.Color('#060B17') }, a: { value: COL.k }, b: { value: COL.p }, c: { value: COL.f }, moon: { value: new THREE.Vector3(-40, 60, 30).normalize() } },
+  const bedMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, fogColor: { value: new THREE.Color('#8a5a68') }, a: { value: COL.k }, b: { value: COL.p }, c: { value: COL.f }, moon: { value: SUN } },
     vertexShader: `uniform float t; varying vec2 vU; varying float vD; varying vec3 vW;
       void main(){ vU=uv; vec4 w=modelMatrix*vec4(position,1.);
         float e=smoothstep(0.,.1,uv.x)*smoothstep(1.,.9,uv.x);
-        w.y+=e*(sin(w.x*.55+t*1.3)*.04+sin(w.z*.42-t*1.7+w.x*.2)*.05+sin((uv.y-t*2.)*.9+uv.x*7.)*.03);
+        w.y+=e*(sin((uv.y-t*1.2)*.6+uv.x*4.)*.025+sin(w.x*.3+t*.6)*.02);
         vW=w.xyz; vec4 mv=viewMatrix*w; vD=-mv.z; gl_Position=projectionMatrix*mv; }`,
     fragmentShader: `uniform float t; uniform vec3 fogColor; uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform vec3 moon; varying vec2 vU; varying float vD; varying vec3 vW;
       float hs(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
       float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y); }
-      vec3 wav(vec2 q){ vec3 r=vec3(0.); float k=1.3, A=.12, an=.3;
-        for(int i=0;i<11;i++){ vec2 D=vec2(sin(an),cos(an)); float ph=dot(D,q)*k-t*(1.1+sqrt(k)*1.3)+float(i)*1.7;
-          float sn=sin(ph), cs=cos(ph); r.x+=A*sn; r.yz+=A*k*cs*D; k*=1.27; A*=.8; an+=2.39996; }
+      vec3 wav(vec2 q){ vec3 r=vec3(0.); float k=1.5, A=.07;
+        for(int i=0;i<9;i++){ float an=(fract(float(i)*.618034)-.5)*1.05; vec2 D=vec2(sin(an),cos(an));
+          float ph=dot(D,q)*k-t*(.45+.3*sqrt(k))+float(i)*2.31; float sn=sin(ph), cs=cos(ph); r.x+=A*sn; r.yz+=A*k*cs*D; k*=1.33; A*=.74; }
         return r; }
+      vec3 skyc(vec3 d){ float y=d.y, sd=max(dot(d,moon),0.);
+        vec3 c=mix(vec3(1.,.56,.28),vec3(.9,.43,.38),smoothstep(-.02,.08,y)); c=mix(c,vec3(.55,.33,.52),smoothstep(.05,.2,y)); c=mix(c,vec3(.2,.2,.45),smoothstep(.16,.42,y));
+        return c+vec3(1.,.55,.25)*pow(sd,6.)*.55+vec3(1.,.75,.45)*pow(sd,48.)*.9; }
       void main(){
         float e=smoothstep(0.,.1,vU.x)*smoothstep(1.,.9,vU.x);
-        vec2 q=vec2(vU.x*26., (vU.y-t*1.9)*.7)*.9;           // flows downstream
-        q+=vec2(sin(vU.y*.07+t*.2)*1.5, 0.);              // slow meander of the currents
+        vec2 q=vec2(vU.x*26., (vU.y-t*1.15)*.8)*.85;           // the current carries the ripples downstream
+        q+=vec2(sin(vU.y*.05+t*.1)*1.2, 0.);
         vec3 W0=wav(q); float h0=W0.x*2.+.5;
-        float str=(.55+.35*e)*(.55+exp(-vD*.05)*.9);
-        vec3 N=normalize(vec3(-W0.y*str, 1., -W0.z*str*1.15));
+        float str=(.32+.22*e)*(.5+exp(-vD*.05)*.7);
+        vec3 N=normalize(vec3(-W0.y*str, 1., -W0.z*str*1.1));
         vec3 V=normalize(cameraPosition-vW);
         float fr=.02+.98*pow(1.-max(dot(N,V),0.),5.);
-        vec3 R=reflect(-V,N);
-        float el=R.y;
-        vec3 sky=mix(vec3(.075,.095,.22),vec3(.014,.02,.05),smoothstep(-.05,.7,el));
-        float ang=atan(R.x,R.z);
-        float band=exp(-pow((el-.2-.05*sin(ang*3.+t*.1))/.16,2.));
-        vec3 aur=(a*(.5+.5*sin(ang*4.+t*.15))+b*(.5+.5*sin(ang*4.+2.1+t*.15))+c*(.5+.5*sin(ang*4.+4.2+t*.15)))*band*.55;
-        vec3 refl=sky+aur;
-        float spec=pow(max(dot(R,moon),0.),220.)*3.5+pow(max(dot(R,moon),0.),28.)*.18;
-        float glint=step(.985,hs(floor(q*26.+vec2(0.,t*4.))))*pow(max(dot(N,normalize(V+moon)),0.),40.)*.9*exp(-vD*.02);
-        vec3 deep=mix(vec3(.01,.025,.06),vec3(.02,.05,.09),h0);
-        vec3 col=mix(deep,refl,clamp(fr*1.1+.05,0.,.92))+(spec+glint)*vec3(.85,.9,1.)*e;
-        float foam=(1.-e)*smoothstep(.15,.4,wav(q*2.3+3.).x)*.22;
-        col+=foam*vec3(.55,.65,.85);
+        vec3 R=reflect(-V,N); R.y=abs(R.y);
+        vec3 refl=skyc(R);
+        float sp=max(dot(R,moon),0.);
+        float spec=pow(sp,380.)*7.+pow(sp,60.)*.55+pow(sp,12.)*.08;
+        float glint=step(.975,hs(floor(q*22.+vec2(0.,t*3.))))*pow(max(dot(N,normalize(V+moon)),0.),90.)*2.2*exp(-vD*.01);
+        vec3 deep=mix(vec3(.12,.08,.13),vec3(.2,.13,.17),h0);
+        vec3 col=mix(deep,refl,clamp(fr*1.15+.18,0.,.95))+(spec+glint)*vec3(1.,.78,.5)*e;
+        float foam=(1.-e)*smoothstep(.12,.3,wav(q*2.3+3.).x)*.18;
+        col+=foam*vec3(.95,.82,.75);
         float f=1.-exp(-vD*vD*.00011);
         gl_FragColor=vec4(mix(col,fogColor,f),1.); }` });
   strip(s => C(s).add(NRM(s).multiplyScalar(-HALF(s))).setY(-.3), s => C(s).add(NRM(s).multiplyScalar(HALF(s))).setY(-.3), 40, bedMat);
@@ -143,11 +143,19 @@ export function createRiver(root) {
     strip(s => P(f, s).add(NRM(s).multiplyScalar(-2.4)).setY(.04), s => P(f, s).add(NRM(s).multiplyScalar(2.4)).setY(.04), 6, m).renderOrder = 2;
   }
   const noise = (a, b) => { const v = Math.sin(a * .071 + Math.sin(b * .13) * 2.1) * Math.cos(b * .09 + a * .021) + Math.sin(a * .23 + b * .31) * .35; return v * .5 + .5; };
-  const bankMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0, flatShading: true });
+  const bankMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0 });
+  const bankH = (s, d, side) => (1 - .88 * Math.exp(-(((s - L0) / 75) ** 2))) * Math.min(1, d / 14) ** 1.6 * (1.5 + noise(s * side, d) * 16 + (d > 50 ? (d - 50) * .35 * noise(d, s) : 0));
+  const _g1 = new THREE.Color('#4f7a32'), _g2 = new THREE.Color('#2f5a2a'), _rk = new THREE.Color('#6b5a58'), _sn = new THREE.Color('#e8d6d2'), _mud = new THREE.Color('#5a4a38'), _bc = new THREE.Color();
   for (const side of [-1, 1]) {
     strip(s => C(s).add(NRM(s).multiplyScalar(side * HALF(s))), s => C(s).add(NRM(s).multiplyScalar(side * (HALF(s) + 120))), 34, bankMat,
-      (s, u) => { const d = u * 120, h = (1 - .88 * Math.exp(-(((s - L0) / 75) ** 2))) * Math.min(1, d / 14) ** 1.6 * (1.5 + noise(s * side, d) * 16 + (d > 50 ? (d - 50) * .35 * noise(d, s) : 0)); const k = .045 + Math.min(.07, h * .004); return [h - .3, [k * .7, k * .85, k * 1.6]]; });
+      (s, u) => { const d = u * 120, h = bankH(s, d, side), v = noise(s * 2.3 + 7, d * 1.9);
+        _bc.copy(_g1).lerp(_g2, v * .7 + Math.min(1, h / 10) * .3); if (d < 1.2) _bc.lerp(_mud, 1 - d / 1.2);
+        _bc.lerp(_rk, Math.min(1, Math.max(0, (h - 12) / 10))); if (h > 24) _bc.lerp(_sn, Math.min(1, (h - 24) / 8) * (.5 + v * .5));
+        return [h - .3, [_bc.r, _bc.g, _bc.b]]; });
   }
+
+  const nature = buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMAX, bankH });
+  sky.visible = false; if (location.search.includes('dbg')) window.__nature = nature;
 
   /* sparks of light swimming down each stream */
   const SPK = TOUCH ? 150 : 300, spg = new THREE.BufferGeometry(), spp = new Float32Array(SPK * 3), spc = new Float32Array(SPK * 3), spd = [];
@@ -158,13 +166,13 @@ export function createRiver(root) {
   /* mist drifting low over the water */
   const MIST = TOUCH ? 22 : 40, mists = [];
   { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const tx = new THREE.CanvasTexture(c); const r = rng('mist');
-    for (let i = 0; i < MIST; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, color: new THREE.Color('#8FA2D8'), transparent: true, opacity: .07 + r() * .06, depthWrite: false })); m.scale.set(26 + r() * 20, 5 + r() * 4, 1); scene.add(m); mists.push({ m, o: r() * 160 - 20, lat: (r() - .5) * 22, ph: r() * 6.28 }); } }
+    for (let i = 0; i < MIST; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, color: new THREE.Color('#f0b8a8'), transparent: true, opacity: .05 + r() * .05, depthWrite: false })); m.scale.set(26 + r() * 20, 5 + r() * 4, 1); scene.add(m); mists.push({ m, o: r() * 160 - 20, lat: (r() - .5) * 22, ph: r() * 6.28 }); } }
 
   /* fireflies over the banks */
   const FF = TOUCH ? 260 : 520, ffg = new THREE.BufferGeometry(), ffp = new Float32Array(FF * 3), ffBase = [];
   { const r = rng('ff'); for (let i = 0; i < FF; i++) { const s = r() * LEN, side = r() < .5 ? -1 : 1, d = HALF(s) + 1 + r() * 14, b = C(s).add(NRM(s).multiplyScalar(side * d)); b.y = 1 + r() * 5; ffBase.push(b, r() * 6.28); } }
   ffg.setAttribute('position', new THREE.BufferAttribute(ffp, 3));
-  scene.add(new THREE.Points(ffg, new THREE.PointsMaterial({ size: .38, map: CORE, color: '#F2E9C9', transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false })));
+  scene.add(new THREE.Points(ffg, new THREE.PointsMaterial({ size: .38, map: CORE, color: '#ffe2a8', transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false })));
 
   /* ---------- the ending: the streams pour into you ---------- */
   const lakeC = C(L0), lakeMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, a: { value: COL.k }, b: { value: COL.p }, c: { value: COL.f } },
@@ -395,7 +403,7 @@ export function createRiver(root) {
       const ac = A0.clone().addScaledVector(dir, dist).add(new THREE.Vector3(0, 9, 0)); cam.position.lerp(ac, e);
       const al = st.sel ? lanterns[st.sel].pos.clone().lerp(A0, .55) : A0.clone(); look = look.lerp(al, e); }
     cam.lookAt(look);
-    sky.position.set(cam.position.x, 0, cam.position.z);
+    sky.position.set(cam.position.x, 0, cam.position.z); nature.update(t, dt, cam, s);
     bedMat.uniforms.t.value = t; lakeMat.uniforms.t.value = t; auroraMat.uniforms.t.value = t;
     aurora.position.set(cam.position.x, 62, cam.position.z); { const F = TAN(s); aurora.rotation.y = Math.atan2(-F.x, -F.z); }
     { const base = Math.floor(s / 160) * 160; for (let i = 0; i < SPK; i++) { const f = spd[i * 5], o = spd[i * 5 + 1], lat = spd[i * 5 + 2], v = spd[i * 5 + 3], ph = spd[i * 5 + 4];
