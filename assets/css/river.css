@@ -157,3 +157,13 @@
 @media (max-width:520px){.rv-hud{padding:6px 14px 8px;margin:0 56px;border-radius:14px}}
 
 .rv-lab{transition:none}
+/* top controls: one tidy row, equal heights, clear gap under the year */
+.rv-fields button,.rv-speed{height:38px;padding:0 1em;display:inline-flex;align-items:center}
+.rv-search input{height:38px;padding:0 1.05em;box-sizing:border-box;border:1px solid rgba(255,255,255,.18)}
+@media (max-width:520px){
+  .rv-tools{top:calc(112px + env(safe-area-inset-top));left:12px;right:12px;gap:8px;display:flex;flex-direction:row;align-items:center}
+  .rv-fields{gap:6px;flex:none}
+  .rv-fields button{height:36px;padding:0 .8em;font-size:.8rem}
+  .rv-search{flex:1;min-width:0}
+  .rv-search input{height:36px;width:100%;font-size:16px;padding:0 .9em}
+}
