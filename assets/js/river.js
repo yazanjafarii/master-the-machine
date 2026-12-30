@@ -1,8 +1,6 @@
 // The River of Ideas: 2,500 years of thinkers on three streams (body, mind, meaning). Full-screen journey.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 import { loadBody } from './body3d.js';
-import { Water } from './water.js';
-import { buildNature } from './river-sky.js';
 
 const T = window.TRILOGY, VIDS = window.MTM_VIDEOS || [];
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -63,7 +61,12 @@ export function createRiver(root) {
   const cam = new THREE.PerspectiveCamera(52, 1, .1, 900);
   scene.add(new THREE.HemisphereLight('#7f95c9', '#0a0f1e', .9)); const moon = new THREE.DirectionalLight('#c9d6ff', 1.1); moon.position.set(-40, 60, 30); scene.add(moon);
 
-  const { skyG, domeMat, starMat, planets, meteors, ranges, LDIR } = buildNature({ scene, COL, rng, GLOW, CORE, TOUCH });
+  /* sky: stars + a soft aurora band */
+  { const n = TOUCH ? 1800 : 3200, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), c = new Float32Array(n * 3), r = rng('sky');
+    for (let i = 0; i < n; i++) { const th = r() * 6.283, ph = Math.acos(r() * .9 + .05), rad = 420; p.set([Math.cos(th) * Math.sin(ph) * rad, Math.cos(ph) * rad * .9 + 20, Math.sin(th) * Math.sin(ph) * rad], i * 3); const k = .35 + r() * .65; c.set([k, k, k * 1.08], i * 3); }
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    var sky = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.6, map: CORE, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, sizeAttenuation: true })); scene.add(sky); }
+
   /* aurora: three curtains of light in the field colours, far over the horizon */
   const auroraMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide,
     uniforms: { t: { value: 0 }, a: { value: COL.k }, b: { value: COL.p }, c: { value: COL.f }, k: { value: 1 } },
@@ -90,33 +93,44 @@ export function createRiver(root) {
     mat.side = THREE.DoubleSide; const m = new THREE.Mesh(g, mat); scene.add(m); return m;
   }
   const HALF = s => Math.max(Math.abs(OFF('k', s)), Math.abs(OFF('f', s))) + 6 + 20 * Math.exp(-(((s - L0) / 20) ** 2));
-  const bedMat = new THREE.MeshBasicMaterial(); bedMat.uniforms = { t: { value: 0 } };
-  // real water: a mirror surface with moving waves that reflects the lanterns, streams, sky and hills
-  const water = (() => {
-    const tmp = strip(s => C(s).add(NRM(s).multiplyScalar(-HALF(s) - 1)), s => C(s).add(NRM(s).multiplyScalar(HALF(s) + 1)), 8, bedMat); scene.remove(tmp);
-    const g = tmp.geometry, P0 = g.getAttribute('position');
-    for (let i = 0; i < P0.count; i++) P0.setXYZ(i, P0.getX(i), -P0.getZ(i), 0);
-    g.computeVertexNormals(); g.computeBoundingSphere();
-    // our own tileable wave normal map, generated here: hundreds of overlapping wave trains
-    const nt = (() => { const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d'), im = x.createImageData(N, N), h = new Float32Array(N * N), r = rng('waves');
-      const W = []; for (let i = 0; i < 150; i++) { const a = r() * 6.2832, k = 2 + Math.pow(r(), 1.6) * 34, kx = Math.round(k * Math.cos(a)), ky = Math.round(k * Math.sin(a)), kk = Math.hypot(kx, ky); if (kk < 2) continue; W.push([kx, ky, Math.pow(kk, -1.8) * (.6 + .8 * r()), r() * 6.2832]); }
-      const TP = 6.2832 / N; let mx = 0;
-      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let v = 0; for (const w of W) v += w[2] * Math.sin((w[0] * i + w[1] * j) * TP + w[3]); h[j * N + i] = v; mx = Math.max(mx, Math.abs(v)); }
-      const S = N / 70 / mx;
-      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const gx = h[j * N + (i + 1) % N] - h[j * N + (i + N - 1) % N], gy = h[((j + 1) % N) * N + i] - h[((j + N - 1) % N) * N + i];
-        let nx = -gx * S * 4, ny = -gy * S * 4, nz = 1; const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l; const o = (j * N + i) * 4;
-        im.data[o] = (nx * .5 + .5) * 255; im.data[o + 1] = (ny * .5 + .5) * 255; im.data[o + 2] = (nz * .5 + .5) * 255; im.data[o + 3] = 255; }
-      x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
-    const w = new Water(g, { textureWidth: TOUCH ? 512 : 1024, textureHeight: TOUCH ? 512 : 1024, waterNormals: nt, sunDirection: new THREE.Vector3(-40, 60, 30).normalize(), sunColor: 0xc4d0ff, waterColor: 0x0a2a4c, distortionScale: 3.0, fog: true, alpha: 1 });
-    w.material.side = THREE.DoubleSide; w.rotation.x = -Math.PI / 2; w.position.y = -.02; w.material.uniforms.size.value = 4.2; scene.add(w); return w;
-  })();
-  // a low moon ahead of you, so its light lays a glittering path across the water
-  const moonG = new THREE.Group(); scene.add(moonG);
-  { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-    const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(255,250,235,1)'); g.addColorStop(.17, 'rgba(255,246,225,1)'); g.addColorStop(.2, 'rgba(230,235,255,.35)'); g.addColorStop(.45, 'rgba(160,180,255,.08)'); g.addColorStop(1, 'rgba(120,140,255,0)');
-    x.fillStyle = g; x.fillRect(0, 0, 256, 256); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
-    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, fog: false })); m.scale.setScalar(70); moonG.add(m); }
-  const moonDir = new THREE.Vector3();
+  const bedMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, fogColor: { value: new THREE.Color('#060B17') }, a: { value: COL.k }, b: { value: COL.p }, c: { value: COL.f }, moon: { value: new THREE.Vector3(-40, 60, 30).normalize() } },
+    vertexShader: `uniform float t; varying vec2 vU; varying float vD; varying vec3 vW;
+      void main(){ vU=uv; vec4 w=modelMatrix*vec4(position,1.);
+        float e=smoothstep(0.,.1,uv.x)*smoothstep(1.,.9,uv.x);
+        w.y+=e*(sin(w.x*.55+t*1.3)*.04+sin(w.z*.42-t*1.7+w.x*.2)*.05+sin((uv.y-t*2.)*.9+uv.x*7.)*.03);
+        vW=w.xyz; vec4 mv=viewMatrix*w; vD=-mv.z; gl_Position=projectionMatrix*mv; }`,
+    fragmentShader: `uniform float t; uniform vec3 fogColor; uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform vec3 moon; varying vec2 vU; varying float vD; varying vec3 vW;
+      float hs(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+      float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y); }
+      vec3 wav(vec2 q){ vec3 r=vec3(0.); float k=1.3, A=.12, an=.3;
+        for(int i=0;i<11;i++){ vec2 D=vec2(sin(an),cos(an)); float ph=dot(D,q)*k-t*(1.1+sqrt(k)*1.3)+float(i)*1.7;
+          float sn=sin(ph), cs=cos(ph); r.x+=A*sn; r.yz+=A*k*cs*D; k*=1.27; A*=.8; an+=2.39996; }
+        return r; }
+      void main(){
+        float e=smoothstep(0.,.1,vU.x)*smoothstep(1.,.9,vU.x);
+        vec2 q=vec2(vU.x*26., (vU.y-t*1.9)*.7)*.9;           // flows downstream
+        q+=vec2(sin(vU.y*.07+t*.2)*1.5, 0.);              // slow meander of the currents
+        vec3 W0=wav(q); float h0=W0.x*2.+.5;
+        float str=(.55+.35*e)*(.55+exp(-vD*.05)*.9);
+        vec3 N=normalize(vec3(-W0.y*str, 1., -W0.z*str*1.15));
+        vec3 V=normalize(cameraPosition-vW);
+        float fr=.02+.98*pow(1.-max(dot(N,V),0.),5.);
+        vec3 R=reflect(-V,N);
+        float el=R.y;
+        vec3 sky=mix(vec3(.075,.095,.22),vec3(.014,.02,.05),smoothstep(-.05,.7,el));
+        float ang=atan(R.x,R.z);
+        float band=exp(-pow((el-.2-.05*sin(ang*3.+t*.1))/.16,2.));
+        vec3 aur=(a*(.5+.5*sin(ang*4.+t*.15))+b*(.5+.5*sin(ang*4.+2.1+t*.15))+c*(.5+.5*sin(ang*4.+4.2+t*.15)))*band*.55;
+        vec3 refl=sky+aur;
+        float spec=pow(max(dot(R,moon),0.),220.)*3.5+pow(max(dot(R,moon),0.),28.)*.18;
+        float glint=step(.985,hs(floor(q*26.+vec2(0.,t*4.))))*pow(max(dot(N,normalize(V+moon)),0.),40.)*.9*exp(-vD*.02);
+        vec3 deep=mix(vec3(.01,.025,.06),vec3(.02,.05,.09),h0);
+        vec3 col=mix(deep,refl,clamp(fr*1.1+.05,0.,.92))+(spec+glint)*vec3(.85,.9,1.)*e;
+        float foam=(1.-e)*smoothstep(.15,.4,wav(q*2.3+3.).x)*.22;
+        col+=foam*vec3(.55,.65,.85);
+        float f=1.-exp(-vD*vD*.00011);
+        gl_FragColor=vec4(mix(col,fogColor,f),1.); }` });
+  strip(s => C(s).add(NRM(s).multiplyScalar(-HALF(s))).setY(-.3), s => C(s).add(NRM(s).multiplyScalar(HALF(s))).setY(-.3), 40, bedMat);
   const streamMats = {};
   for (const f of ['k', 'p', 'f']) {
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, c: { value: COL[f] }, k: { value: 1 }, e0: { value: END + 14 }, e1: { value: END + 44 }, l0: { value: L0 } },
@@ -129,26 +143,11 @@ export function createRiver(root) {
     strip(s => P(f, s).add(NRM(s).multiplyScalar(-2.4)).setY(.04), s => P(f, s).add(NRM(s).multiplyScalar(2.4)).setY(.04), 6, m).renderOrder = 2;
   }
   const noise = (a, b) => { const v = Math.sin(a * .071 + Math.sin(b * .13) * 2.1) * Math.cos(b * .09 + a * .021) + Math.sin(a * .23 + b * .31) * .35; return v * .5 + .5; };
-  const bankMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, metalness: 0, flatShading: true });
-  const crag = (a, b) => { const x = Math.sin(a * .61 + Math.sin(b * .47) * 1.3) * Math.sin(b * .53 - a * .17), y = Math.sin(a * 1.37 + b * 1.11) * .5; return 1 - Math.abs(x + y * .5); };
-  function bankH(s, d, side) { return Math.min(1, d / 14) ** 1.6 * (1.5 + noise(s * side, d) * 16 + (d > 50 ? (d - 50) * .38 * noise(d, s) : 0)) + Math.min(1, d / 22) * crag(s * side * .9, d) ** 3 * 4.5; }
-  const _bc = new THREE.Color(), MOSS = new THREE.Color('#0b2423'), ROCK = new THREE.Color('#2a3556'), ROCK2 = new THREE.Color('#46507a'), SNOW = new THREE.Color('#b9c2ea');
-  function bankCol(h, s, d) { const v = noise(s * 1.7 + 3, d * 1.3); _bc.copy(MOSS).lerp(ROCK, Math.min(1, Math.max(0, (h - 1.2) / 7))).lerp(ROCK2, Math.min(1, Math.max(0, (h - 9) / 16)) * (.5 + v * .5));
-    if (h > 20) _bc.lerp(SNOW, Math.min(1, (h - 20) / 10) * (.6 + v * .4)); return _bc.clone().multiplyScalar(.55 + v * .25); }
+  const bankMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0, flatShading: true });
   for (const side of [-1, 1]) {
     strip(s => C(s).add(NRM(s).multiplyScalar(side * HALF(s))), s => C(s).add(NRM(s).multiplyScalar(side * (HALF(s) + 120))), 34, bankMat,
-      (s, u) => { const d = u * 120, h = bankH(s, d, side), c = bankCol(h, s, d); return [h - .3, [c.r, c.g, c.b]]; });
+      (s, u) => { const d = u * 120, h = Math.min(1, d / 14) ** 1.6 * (1.5 + noise(s * side, d) * 16 + (d > 50 ? (d - 50) * .35 * noise(d, s) : 0)); const k = .045 + Math.min(.07, h * .004); return [h - .3, [k * .7, k * .85, k * 1.6]]; });
   }
-
-  /* pine forests along the banks */
-  { const N = TOUCH ? 1400 : 3200, geo = new THREE.ConeGeometry(.8, 3.4, 6, 1); geo.translate(0, 1.7, 0);
-    const mat = new THREE.MeshStandardMaterial({ color: '#0d2226', roughness: 1, flatShading: true });
-    const im = new THREE.InstancedMesh(geo, mat, N), r = rng('pines'), M = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), cc = new THREE.Color(); let k = 0;
-    for (let i = 0; i < N * 3 && k < N; i++) { const ss = r() * LEN, side = r() < .5 ? -1 : 1, d = 2.4 + Math.pow(r(), 1.5) * 36, h = bankH(ss, d, side); if (h > 13 || Math.abs(ss - L0) < 24) continue;
-      const p = C(ss).add(NRM(ss).multiplyScalar(side * (HALF(ss) + d))); p.y = h - .45; const z = .42 + r() * .7;
-      q.setFromAxisAngle(new THREE.Vector3((r() - .5) * .2, 1, (r() - .5) * .2).normalize(), r() * 6.28); sc.set(z * (.8 + r() * .4), z * (.9 + r() * .7), z); M.compose(p, q, sc); im.setMatrixAt(k, M);
-      cc.setHSL(.5 + r() * .06, .35 + r() * .2, .06 + r() * .05); im.setColorAt(k, cc); k++; }
-    im.count = k; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; scene.add(im); }
 
   /* sparks of light swimming down each stream */
   const SPK = TOUCH ? 150 : 300, spg = new THREE.BufferGeometry(), spp = new Float32Array(SPK * 3), spc = new Float32Array(SPK * 3), spd = [];
@@ -220,7 +219,7 @@ export function createRiver(root) {
     const r = rng(p.id), lat = lateral(p) + (r() - .5) * 2.2, base = C(p.s).add(NRM(p.s).multiplyScalar(lat)), y = 2.6 + r() * 1.6;
     const col = new THREE.Color(COL.k.r * p.w.k + COL.p.r * p.w.p + COL.f.r * p.w.f, COL.k.g * p.w.k + COL.p.g * p.w.p + COL.f.g * p.w.f, COL.k.b * p.w.k + COL.p.b * p.w.p + COL.f.b * p.w.f).multiplyScalar(1 / (p.w.k + p.w.p + p.w.f)).lerp(new THREE.Color('#fff'), .3);
     const g = new THREE.Group(); g.position.copy(base); scene.add(g);
-    const halo = spr(col, 3.2, false, .75), core = spr(col, 1.05, true), refl = spr(col, 2.4, false, .22); halo.position.y = core.position.y = y; refl.material.visible = false;
+    const halo = spr(col, 3.2, false, .75), core = spr(col, 1.05, true), refl = spr(col, 2.4, false, .22); halo.position.y = core.position.y = y; refl.position.y = -2.2; refl.scale.set(1.6, 5.5, 1); refl.material.depthTest = false; refl.renderOrder = 3;
     const pillar = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, y - .6, 0), new THREE.Vector3(0, .05, 0)]), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .4, blending: THREE.AdditiveBlending }));
     const ring = new THREE.Mesh(new THREE.RingGeometry(.9, 1.02, 48), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = .08;
     g.add(halo, core, refl, pillar, ring);
@@ -396,13 +395,8 @@ export function createRiver(root) {
       const ac = A0.clone().addScaledVector(dir, dist).add(new THREE.Vector3(0, 5, 0)); cam.position.lerp(ac, e);
       const al = st.sel ? lanterns[st.sel].pos.clone().lerp(A0, .55) : A0.clone(); look = look.lerp(al, e); }
     cam.lookAt(look);
-    skyG.position.copy(cam.position); ranges.position.set(cam.position.x, 0, cam.position.z);
-    domeMat.uniforms.t.value = t; starMat.uniforms.t.value = t; starMat.uniforms.pr.value = renderer.getPixelRatio();
-    planets.children.forEach(o => { if (o.material && o.material.uniforms && o.material.uniforms.t) o.material.uniforms.t.value = t; });
-    for (const q of meteors) { q.t += dt; if (q.t > 1.1) { if (Math.random() < dt * .18) { q.t = 0; const az = Math.random() * 6.28; q.a.set(Math.cos(az) * 380, 140 + Math.random() * 140, Math.sin(az) * 380); q.d.set(-Math.sin(az) * 160, -70 - Math.random() * 40, Math.cos(az) * 160); } q.l.material.opacity = 0; continue; }
-      const u = q.t / 1.1, hd = q.a.clone().addScaledVector(q.d, u), tl = hd.clone().addScaledVector(q.d, -.28); q.l.geometry.attributes.position.array.set([hd.x, hd.y, hd.z, tl.x, tl.y, tl.z]); q.l.geometry.attributes.position.needsUpdate = true; q.l.material.opacity = Math.sin(Math.PI * u); }
-    bedMat.uniforms.t.value = t; water.material.uniforms.time.value = t * .55;
-    { const F = TAN(s + 30), ca = Math.cos(.42), sa = Math.sin(.42); moonDir.set((F.x * ca - F.z * sa) * .98, .15, (F.x * sa + F.z * ca) * .98).normalize(); moonG.position.copy(cam.position).addScaledVector(moonDir, 380); water.material.uniforms.sunDirection.value.copy(moonDir); } lakeMat.uniforms.t.value = t; auroraMat.uniforms.t.value = t;
+    sky.position.set(cam.position.x, 0, cam.position.z);
+    bedMat.uniforms.t.value = t; lakeMat.uniforms.t.value = t; auroraMat.uniforms.t.value = t;
     aurora.position.set(cam.position.x, 62, cam.position.z); { const F = TAN(s); aurora.rotation.y = Math.atan2(-F.x, -F.z); }
     { const base = Math.floor(s / 160) * 160; for (let i = 0; i < SPK; i++) { const f = spd[i * 5], o = spd[i * 5 + 1], lat = spd[i * 5 + 2], v = spd[i * 5 + 3], ph = spd[i * 5 + 4];
         let ss = s - 20 + ((o + t * 6 * v + 2000) % 160); if (ss > SMAX + 6) ss = -999; const q = ss < 0 ? null : P(f, ss).add(NRM(ss).multiplyScalar(lat * pinch(ss)));
