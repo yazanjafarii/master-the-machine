@@ -144,10 +144,37 @@ export function createRiver(root) {
   }
   const noise = (a, b) => { const v = Math.sin(a * .071 + Math.sin(b * .13) * 2.1) * Math.cos(b * .09 + a * .021) + Math.sin(a * .23 + b * .31) * .35; return v * .5 + .5; };
   const bankMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0 });
-  const bankH = (s, d, side) => (1 - .88 * Math.exp(-(((s - L0) / 75) ** 2))) * Math.min(1, d / 14) ** 1.6 * (1.5 + noise(s * side, d) * 16 + (d > 50 ? (d - 50) * .35 * noise(d, s) : 0));
+  const ridge = (a, b) => 1 - Math.abs(Math.sin(a * .37 + Math.sin(b * .29) * 1.6) * Math.cos(b * .41 - a * .13));
+  bankMat.onBeforeCompile = sh => {
+    sh.vertexShader = 'varying vec3 vWp; varying vec3 vWn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.fragmentShader = `varying vec3 vWp; varying vec3 vWn;
+      float bh(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+      float bn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(bh(i),bh(i+vec2(1,0)),f.x),mix(bh(i+vec2(0,1)),bh(i+vec2(1,1)),f.x),f.y); }
+      float bf(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*bn(p); p=p*2.07+vec2(5.3,1.9); a*=.5; } return v; }
+      ` + sh.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float slope = 1. - clamp(vWn.y, 0., 1.);
+        float g1 = bf(vWp.xz * .55), g2 = bf(vWp.xz * 2.3 + 7.), g3 = bn(vWp.xz * 9.);
+        vec3 tint = diffuseColor.rgb * (.78 + .36 * g1) * (.9 + .2 * g3);
+        tint = mix(tint, tint * vec3(1.12, 1.08, .78), smoothstep(.55, .8, g2) * (1. - slope) * .6);       // dry, sunlit patches
+        float strata = .5 + .5 * sin(vWp.y * 2.6 + g1 * 5.);
+        vec3 rock = vec3(.42, .36, .36) * (.7 + .5 * g2) * (.8 + .25 * strata);
+        tint = mix(tint, rock, smoothstep(.42, .7, slope + (g2 - .5) * .25));
+        tint *= .78 + .22 * smoothstep(.2, .7, g1 + g3 * .3);                                              // hollows and crevices
+        diffuseColor.rgb = tint;`)
+      .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
+        { float e = .35; vec2 q = vWp.xz;
+          float h0 = bf(q * .9), hx = bf((q + vec2(e, 0.)) * .9), hz = bf((q + vec2(0., e)) * .9);
+          float f0 = bn(q * 4.), fx = bn((q + vec2(e * .3, 0.)) * 4.), fz = bn((q + vec2(0., e * .3)) * 4.);
+          vec3 pw = vec3((h0 - hx) / e * 1.5 + (f0 - fx) / (e * .3) * .12, 0., (h0 - hz) / e * 1.5 + (f0 - fz) / (e * .3) * .12);
+          normal = normalize(normal + (viewMatrix * vec4(pw, 0.)).xyz * .55); }`);
+  };
+  const bankH = (s, d, side) => { const base = Math.min(1, d / 14) ** 1.6 * (1.5 + noise(s * side, d) * 16 + (d > 50 ? (d - 50) * .35 * noise(d, s) : 0)), k = Math.min(1, d / 18);
+    const det = k * (ridge(s * side * .9, d) ** 2 * 2.6 * (.4 + base * .05) + Math.sin(s * .53 + d * .71 + side) * Math.sin(d * .47 - s * .31) * .9 + Math.sin(s * 1.37 + d * 1.13) * .25);
+    return (1 - .88 * Math.exp(-(((s - L0) / 75) ** 2))) * (base + det); };
   const _g1 = new THREE.Color('#4f7a32'), _g2 = new THREE.Color('#2f5a2a'), _rk = new THREE.Color('#6b5a58'), _sn = new THREE.Color('#e8d6d2'), _mud = new THREE.Color('#5a4a38'), _bc = new THREE.Color();
   for (const side of [-1, 1]) {
-    strip(s => C(s).add(NRM(s).multiplyScalar(side * HALF(s))), s => C(s).add(NRM(s).multiplyScalar(side * (HALF(s) + 120))), 34, bankMat,
+    strip(s => C(s).add(NRM(s).multiplyScalar(side * HALF(s))), s => C(s).add(NRM(s).multiplyScalar(side * (HALF(s) + 120))), 64, bankMat,
       (s, u) => { const d = u * 120, h = bankH(s, d, side), v = noise(s * 2.3 + 7, d * 1.9);
         _bc.copy(_g1).lerp(_g2, v * .7 + Math.min(1, h / 10) * .3); if (d < 1.2) _bc.lerp(_mud, 1 - d / 1.2);
         _bc.lerp(_rk, Math.min(1, Math.max(0, (h - 12) / 10))); if (h > 24) _bc.lerp(_sn, Math.min(1, (h - 24) / 8) * (.5 + v * .5));
