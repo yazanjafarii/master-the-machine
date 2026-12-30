@@ -481,7 +481,9 @@ export function createRiver(root) {
     renderer.render(scene, cam);
     // labels near the camera
     const W = canvas.clientWidth, H = canvas.clientHeight, boxes = [];
-    const order = nodes.slice().sort((a, b) => (a.id === st.sel ? -1 : 0) - (b.id === st.sel ? -1 : 0) || (a.kind === 'hub' ? -1 : 0) - (b.kind === 'hub' ? -1 : 0) || (a.kind === 'era' ? -1 : 0) - (b.kind === 'era' ? -1 : 0));
+    // labels fade smoothly: shown labels keep priority, nearer labels win collisions, nothing pops on and off
+    const order = nodes.slice().sort((a, b) => (a.id === st.sel ? -1 : 0) - (b.id === st.sel ? -1 : 0) || (a.kind === 'hub' ? -1 : 0) - (b.kind === 'hub' ? -1 : 0) || (a.kind === 'era' ? -1 : 0) - (b.kind === 'era' ? -1 : 0) || ((b.el._a || 0) > .5) - ((a.el._a || 0) > .5) || Math.abs(a.s - s) - Math.abs(b.s - s));
+    const fade = Math.min(1, dt * 5);
     for (const nd of order) {
       const el = nd.el, ds = nd.s - s, sp = scr(nd.pos);
       const AT = st.ph > .55, onScr = sp.z < 1 && sp.x > -60 && sp.x < W + 60 && sp.y > -40 && sp.y < H + 20;
@@ -490,11 +492,14 @@ export function createRiver(root) {
       if (!AT && nd.kind === 'person' && st.sel && nd.id !== st.sel && !(linked && linked.has(nd.id))) vis = vis && ds < 30;
       if (vis && nd.kind !== 'hub' && nd.id !== st.sel && (W < 520 ? sp.y < 190 : (sp.y < 215 && Math.abs(sp.x - W / 2) < 330))) vis = false;
       if (vis) { if (!el._w) { el._w = el.offsetWidth || 150; el._h = el.offsetHeight || 40; } const lw = el._w, lh = el._h, oy = nd.kind === 'person' ? 22 : 0, bx = sp.x - lw / 2, by = sp.y - oy - lh;
-        if (nd.id !== st.sel && boxes.some(b => bx < b[2] && bx + lw > b[0] && by < b[3] && by + lh > b[1])) vis = false; else boxes.push([bx - 4, by - 2, bx + lw + 4, by + lh + 2]); }
-      if (!vis) { if (el._v) { el.style.opacity = 0; el.style.pointerEvents = 'none'; el._v = 0; } continue; }
+        const hit = nd.id !== st.sel && boxes.some(b => bx < b[2] && bx + lw > b[0] && by < b[3] && by + lh > b[1]);
+        if (hit) { el._hit = (el._hit || 0) + dt; if (el._hit > .35 || (el._a || 0) < .5) vis = false; } else el._hit = 0;
+        if (vis) boxes.push([bx - 6, by - 4, bx + lw + 6, by + lh + 4]); }
+      el._a = (el._a || 0) + ((vis ? 1 : 0) - (el._a || 0)) * fade;
+      if (el._a < .01 && !vis) { if (el._v) { el.style.opacity = 0; el.style.pointerEvents = 'none'; el._v = 0; } el._a = 0; continue; }
       const far = nd.kind === 'era' || nd.kind === 'hub' ? 1 : st.ph > .55 ? Math.max(.45, Math.min(1, 1.6 - cam.position.distanceTo(nd.pos) / 70)) : Math.max(.25, Math.min(1, 1.25 - ds / 90));
       el.style.transform = `translate(${sp.x.toFixed(1)}px,${(sp.y - (nd.kind === 'person' ? 22 : 0)).toFixed(1)}px) translate(-50%,-100%) scale(${(nd.kind === 'person' ? .82 + far * .25 : 1).toFixed(3)})`;
-      el.style.opacity = (nd.id === st.sel ? 1 : far).toFixed(2); el.style.pointerEvents = nd.kind === 'person' ? 'auto' : 'none'; el.classList.toggle('on', nd.id === st.sel || (linked && linked.has(nd.id))); el._v = 1;
+      el.style.opacity = ((nd.id === st.sel ? 1 : far) * el._a).toFixed(3); el.style.pointerEvents = nd.kind === 'person' && el._a > .5 ? 'auto' : 'none'; el.classList.toggle('on', nd.id === st.sel || (linked && linked.has(nd.id))); el._v = 1;
     }
     // HUD
     const y = Y(s + 4); yearEl.textContent = s > END + 16 ? 'Today' : fmtYear(Math.min(2026, y));
