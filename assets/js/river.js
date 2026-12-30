@@ -93,21 +93,50 @@ export function createRiver(root) {
     mat.side = THREE.DoubleSide; const m = new THREE.Mesh(g, mat); scene.add(m); return m;
   }
   const HALF = s => Math.max(Math.abs(OFF('k', s)), Math.abs(OFF('f', s))) + 6 + 20 * Math.exp(-(((s - L0) / 20) ** 2));
-  const bedMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, fogColor: { value: new THREE.Color('#060B17') } },
-    vertexShader: 'varying vec2 vU; varying float vD; void main(){ vU=uv; vec4 mv=modelViewMatrix*vec4(position,1.); vD=-mv.z; gl_Position=projectionMatrix*mv; }',
-    fragmentShader: `uniform float t; uniform vec3 fogColor; varying vec2 vU; varying float vD;
-      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
-      void main(){ float e=smoothstep(0.,.12,vU.x)*smoothstep(1.,.88,vU.x);
-        float rip=sin(vU.y*.9-t*1.6+sin(vU.x*18.)*.8)*.5+.5; float sp=pow(max(0.,sin(vU.y*3.1-t*2.2+vU.x*40.)*sin(vU.x*83.+vU.y*.7)),24.);
-        vec3 c=mix(vec3(.02,.035,.08),vec3(.045,.08,.16),rip*.6)+sp*.12*e; float f=1.-exp(-vD*vD*.00011);
-        gl_FragColor=vec4(mix(c,fogColor,f),1.); }` });
-  strip(s => C(s).add(NRM(s).multiplyScalar(-HALF(s))).setY(-.05), s => C(s).add(NRM(s).multiplyScalar(HALF(s))).setY(-.05), 24, bedMat);
+  const bedMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, fogColor: { value: new THREE.Color('#060B17') }, a: { value: COL.k }, b: { value: COL.p }, c: { value: COL.f }, moon: { value: new THREE.Vector3(-40, 60, 30).normalize() } },
+    vertexShader: `uniform float t; varying vec2 vU; varying float vD; varying vec3 vW;
+      void main(){ vU=uv; vec4 w=modelMatrix*vec4(position,1.);
+        float e=smoothstep(0.,.1,uv.x)*smoothstep(1.,.9,uv.x);
+        w.y+=e*(sin(w.x*.55+t*1.3)*.04+sin(w.z*.42-t*1.7+w.x*.2)*.05+sin((uv.y-t*2.)*.9+uv.x*7.)*.03);
+        vW=w.xyz; vec4 mv=viewMatrix*w; vD=-mv.z; gl_Position=projectionMatrix*mv; }`,
+    fragmentShader: `uniform float t; uniform vec3 fogColor; uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform vec3 moon; varying vec2 vU; varying float vD; varying vec3 vW;
+      float hs(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+      float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y); }
+      vec3 wav(vec2 q){ vec3 r=vec3(0.); float k=1.3, A=.12, an=.3;
+        for(int i=0;i<11;i++){ vec2 D=vec2(sin(an),cos(an)); float ph=dot(D,q)*k-t*(1.1+sqrt(k)*1.3)+float(i)*1.7;
+          float sn=sin(ph), cs=cos(ph); r.x+=A*sn; r.yz+=A*k*cs*D; k*=1.27; A*=.8; an+=2.39996; }
+        return r; }
+      void main(){
+        float e=smoothstep(0.,.1,vU.x)*smoothstep(1.,.9,vU.x);
+        vec2 q=vec2(vU.x*26., (vU.y-t*1.9)*.7)*.9;           // flows downstream
+        q+=vec2(sin(vU.y*.07+t*.2)*1.5, 0.);              // slow meander of the currents
+        vec3 W0=wav(q); float h0=W0.x*2.+.5;
+        float str=(.55+.35*e)*(.55+exp(-vD*.05)*.9);
+        vec3 N=normalize(vec3(-W0.y*str, 1., -W0.z*str*1.15));
+        vec3 V=normalize(cameraPosition-vW);
+        float fr=.02+.98*pow(1.-max(dot(N,V),0.),5.);
+        vec3 R=reflect(-V,N);
+        float el=R.y;
+        vec3 sky=mix(vec3(.075,.095,.22),vec3(.014,.02,.05),smoothstep(-.05,.7,el));
+        float ang=atan(R.x,R.z);
+        float band=exp(-pow((el-.2-.05*sin(ang*3.+t*.1))/.16,2.));
+        vec3 aur=(a*(.5+.5*sin(ang*4.+t*.15))+b*(.5+.5*sin(ang*4.+2.1+t*.15))+c*(.5+.5*sin(ang*4.+4.2+t*.15)))*band*.55;
+        vec3 refl=sky+aur;
+        float spec=pow(max(dot(R,moon),0.),220.)*3.5+pow(max(dot(R,moon),0.),28.)*.18;
+        float glint=step(.985,hs(floor(q*26.+vec2(0.,t*4.))))*pow(max(dot(N,normalize(V+moon)),0.),40.)*.9*exp(-vD*.02);
+        vec3 deep=mix(vec3(.01,.025,.06),vec3(.02,.05,.09),h0);
+        vec3 col=mix(deep,refl,clamp(fr*1.1+.05,0.,.92))+(spec+glint)*vec3(.85,.9,1.)*e;
+        float foam=(1.-e)*smoothstep(.15,.4,wav(q*2.3+3.).x)*.22;
+        col+=foam*vec3(.55,.65,.85);
+        float f=1.-exp(-vD*vD*.00011);
+        gl_FragColor=vec4(mix(col,fogColor,f),1.); }` });
+  strip(s => C(s).add(NRM(s).multiplyScalar(-HALF(s))).setY(-.3), s => C(s).add(NRM(s).multiplyScalar(HALF(s))).setY(-.3), 40, bedMat);
   const streamMats = {};
   for (const f of ['k', 'p', 'f']) {
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, c: { value: COL[f] }, k: { value: 1 }, e0: { value: END + 14 }, e1: { value: END + 44 }, l0: { value: L0 } },
       vertexShader: 'varying vec2 vU; varying float vD; void main(){ vU=uv; vec4 mv=modelViewMatrix*vec4(position,1.); vD=-mv.z; gl_Position=projectionMatrix*mv; }',
       fragmentShader: `uniform float t; uniform vec3 c; uniform float k; uniform float e0; uniform float e1; uniform float l0; varying vec2 vU; varying float vD;
-        void main(){ float x=abs(vU.x*2.-1.); float core=pow(1.-x,2.2); float glow=pow(1.-x,.8)*.35;
+        void main(){ float wob=sin(vU.y*1.7-t*2.6+vU.x*6.)*.07+sin(vU.y*4.3-t*4.1)*.04; float x=clamp(abs(vU.x*2.-1.+wob),0.,1.); float caus=.75+.5*pow(.5+.5*sin(vU.y*5.1-t*3.3+sin(vU.x*11.+t)*1.6)*(.5+.5*sin(vU.y*3.7+t*2.1-vU.x*7.)),.6); float core=pow(1.-x,2.2)*caus; float glow=pow(1.-x,.8)*.35;
           float flow=.55+.45*sin(vU.y*.5-t*3.2+sin(vU.y*.13+t*.4)*2.); float streak=pow(.5+.5*sin(vU.y*2.3-t*7.+vU.x*9.),8.)*.6;
           float fade=exp(-vD*.005)*(1.-.62*smoothstep(e0,e1,vU.y))*(1.-smoothstep(l0-16.,l0-3.,vU.y)); gl_FragColor=vec4(c*(core*(1.1+flow*1.2)+glow*1.3+streak*core*1.4)*k*fade*.68,1.); }` });
     streamMats[f] = m;
@@ -190,7 +219,7 @@ export function createRiver(root) {
     const r = rng(p.id), lat = lateral(p) + (r() - .5) * 2.2, base = C(p.s).add(NRM(p.s).multiplyScalar(lat)), y = 2.6 + r() * 1.6;
     const col = new THREE.Color(COL.k.r * p.w.k + COL.p.r * p.w.p + COL.f.r * p.w.f, COL.k.g * p.w.k + COL.p.g * p.w.p + COL.f.g * p.w.f, COL.k.b * p.w.k + COL.p.b * p.w.p + COL.f.b * p.w.f).multiplyScalar(1 / (p.w.k + p.w.p + p.w.f)).lerp(new THREE.Color('#fff'), .3);
     const g = new THREE.Group(); g.position.copy(base); scene.add(g);
-    const halo = spr(col, 3.2, false, .75), core = spr(col, 1.05, true), refl = spr(col, 2.4, false, .22); halo.position.y = core.position.y = y; refl.position.y = -y * .6;
+    const halo = spr(col, 3.2, false, .75), core = spr(col, 1.05, true), refl = spr(col, 2.4, false, .22); halo.position.y = core.position.y = y; refl.position.y = -2.2; refl.scale.set(1.6, 5.5, 1); refl.material.depthTest = false; refl.renderOrder = 3;
     const pillar = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, y - .6, 0), new THREE.Vector3(0, .05, 0)]), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .4, blending: THREE.AdditiveBlending }));
     const ring = new THREE.Mesh(new THREE.RingGeometry(.9, 1.02, 48), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = .08;
     g.add(halo, core, refl, pillar, ring);
@@ -405,7 +434,7 @@ export function createRiver(root) {
       const grow = st.ph > .002 && L.li > 0 ? .25 + .75 * L.li : 1;
       const k = sel ? 1.7 : lit ? 1.25 : 1;
       L.halo.scale.setScalar(3.2 * k * grow * (1 + Math.sin(t * 2 + L.phase) * .06)); L.core.scale.setScalar(1.05 * k * grow);
-      L.halo.material.opacity += ((dim ? .12 : .78) - L.halo.material.opacity) * .1; L.core.material.opacity += ((dim ? .25 : 1) - L.core.material.opacity) * .1; L.refl.material.opacity = L.core.material.opacity * .2;
+      L.halo.material.opacity += ((dim ? .12 : .78) - L.halo.material.opacity) * .1; L.core.material.opacity += ((dim ? .25 : 1) - L.core.material.opacity) * .1; L.refl.material.opacity = L.core.material.opacity * (.22 + .1 * Math.sin(t * 7 + L.phase * 3)); L.refl.position.x = Math.sin(t * 2.3 + L.phase) * .18; L.refl.scale.set(1.3 + .4 * Math.sin(t * 5.1 + L.phase), 5.5 + Math.sin(t * 3 + L.phase) * .7, 1);
       const rp = (t * .45 + L.phase) % 1; L.ring.scale.setScalar(1 + rp * (sel ? 3.5 : 1.8)); L.ring.material.opacity = (1 - rp) * (dim ? .1 : sel ? .9 : .45);
     }
     // pulses along arcs
