@@ -1,4 +1,4 @@
-// The River of Ideas: 2,500 years of thinkers on three streams (body, mind, meaning). Full-screen journey.
+// The River of Knowledge: 2,500 years of thinkers on three streams (body, mind, meaning). Full-screen journey.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 import { loadBody } from './body3d.js';
 import { buildNature, SUN } from './river-nature.js';
@@ -337,7 +337,7 @@ export function createRiver(root) {
       ${linked.length ? `<p class="rv-k" style="margin-top:16px">Travel the connection</p><div class="rv-links">${linked.map(q => `<button type="button" data-go="${q.id}"><i>${q.year < p.year ? '↑ upstream' : '↓ downstream'}</i>${esc(q.name)}<small>${esc(q.years)}</small></button>`).join('')}</div>` : ''}`;
   }
   function intro() {
-    return `<p class="rv-k">How to sail it</p><h3>The river of ideas.</h3><p>Three streams flow from 500 BC to today: <b style="color:${T.FIELDS.k.color}">the body</b>, <b style="color:${T.FIELDS.p.color}">the mind</b> and <b style="color:${T.FIELDS.f.color}">the big questions</b>. Every lantern is a thinker, floating where they lived and leaning toward the fields they shaped. Where the streams braid together, the fields met.</p>
+    return `<p class="rv-k">How to sail it</p><h3>The river of knowledge.</h3><p>Three streams flow from 500 BC to today: <b style="color:${T.FIELDS.k.color}">the body</b>, <b style="color:${T.FIELDS.p.color}">the mind</b> and <b style="color:${T.FIELDS.f.color}">the big questions</b>. Every lantern is a thinker, floating where they lived and leaning toward the fields they shaped. Where the streams braid together, the fields met.</p>
       <p class="rv-k" style="margin-top:16px">Follow a thread</p><div class="rv-threads">${T.threads.map(t => `<button type="button" data-thread="${t.id}"><b>${esc(t.title)}</b><small>${esc(t.line)}</small></button>`).join('')}</div>`;
   }
   panel.addEventListener('click', e => { if (innerWidth <= 900 && !root.classList.contains('has-sel') && !root.classList.contains('sheet') && !e.target.closest('button')) root.classList.add('sheet'); });
