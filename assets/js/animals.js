@@ -118,3 +118,61 @@ export function makeRabbit() {
   const bones = skeletonFrom(RAB_BONES), sk = new THREE.Skeleton(bones), m = new THREE.SkinnedMesh(RAB_GEO, DEER_MAT); m.add(bones[0]); m.updateMatrixWorld(true); m.bind(sk); m.frustumCulled = false;
   const g = new THREE.Group(); g.add(m); return { g, body: bones[1], head: bones[2], ears: bones[3] };
 }
+
+// ---------------- fox (same skeleton layout as the deer, smaller and lower) ----------------
+const FOX_BONES = [
+  { name: 'root', at: [0, 0, 0], parent: -1 }, { name: 'spine', at: [0, .42, 0], parent: 0 },
+  { name: 'neck', at: [.24, .48, 0], parent: 1 }, { name: 'head', at: [.4, .58, 0], parent: 2 }, { name: 'tail', at: [-.3, .44, 0], parent: 1 },
+  { name: 'fl1', at: [.2, .4, .07], parent: 1 }, { name: 'fl2', at: [.21, .2, .07], parent: 5 },
+  { name: 'fr1', at: [.2, .4, -.07], parent: 1 }, { name: 'fr2', at: [.21, .2, -.07], parent: 7 },
+  { name: 'bl1', at: [-.2, .42, .07], parent: 1 }, { name: 'bl2', at: [-.18, .2, .07], parent: 9 },
+  { name: 'br1', at: [-.2, .42, -.07], parent: 1 }, { name: 'br2', at: [-.18, .2, -.07], parent: 11 }];
+let FOX_GEO = null;
+export function makeFox() {
+  if (!FOX_GEO) { const P = [], add = (o, b, k) => { o.bone = b; if (k) o.k = k; P.push(o); };
+    add(ellipsoid(new V(0, .43, 0), new V(.3, .12, .1)), 1); add(ellipsoid(new V(.17, .46, 0), new V(.14, .14, .1)), 1); add(ellipsoid(new V(-.17, .44, 0), new V(.14, .13, .1)), 1);
+    add(capsule(new V(.24, .48, 0), new V(.37, .58, 0), .085, .065), 2, .06);
+    add(ellipsoid(new V(.42, .6, 0), new V(.09, .075, .075)), 3, .05); add(capsule(new V(.46, .58, 0), new V(.6, .54, 0), .045, .016), 3, .04);
+    [-1, 1].forEach(s => { add(capsule(new V(.39, .65, s * .045), new V(.37, .75, s * .06), .03, .008), 3, .02); });
+    [[.2, .07, 5, 6], [.2, -.07, 7, 8]].forEach(([x, z, b1, b2]) => { add(capsule(new V(x, .42, z), new V(x + .01, .2, z), .04, .026), b1, .05); add(capsule(new V(x + .01, .2, z), new V(x + .01, .02, z), .022, .018), b2, .025); add(ellipsoid(new V(x + .03, .015, z), new V(.03, .016, .02)), b2, .02); });
+    [[-.2, .07, 9, 10], [-.2, -.07, 11, 12]].forEach(([x, z, b1, b2]) => { add(capsule(new V(x, .45, z), new V(x + .03, .22, z), .07, .03), b1, .06); add(capsule(new V(x + .03, .22, z), new V(x - .04, .1, z), .024, .02), b2, .025); add(capsule(new V(x - .04, .1, z), new V(x - .03, .02, z), .018, .016), b2, .02); });
+    add(capsule(new V(-.3, .45, 0), new V(-.5, .36, 0), .05, .085), 4, .06); add(capsule(new V(-.5, .36, 0), new V(-.68, .3, 0), .085, .045), 4, .05);
+    const OR = c3('#c8652b'), ORD = c3('#9a4518'), WH = c3('#f4eee6'), BK = c3('#1d1410');
+    FOX_GEO = creature(P, FOX_BONES, .06, new V(-.82, -.02, -.16), new V(.66, .82, .16), .011, (x, y, z) => {
+      let c = lerp3(OR, ORD, sm(.45, .56, y) * .5);
+      c = lerp3(c, WH, sm(.4, .33, y) * sm(.32, .1, Math.abs(x - .05)) * (x > -.2 ? 1 : 0));               // white chest and belly
+      c = lerp3(c, WH, sm(.04, 0, Math.hypot(x - .5, y - .54) - .04) * .9);                                 // white muzzle
+      c = lerp3(c, WH, sm(-.6, -.66, x));                                                                    // white tail tip
+      c = lerp3(c, BK, sm(.2, .1, y) * (y < .35 ? 1 : 0)); c = lerp3(c, BK, sm(.71, .74, y));               // black socks, ear tips
+      c = lerp3(c, BK, sm(.02, 0, Math.hypot(x - .6, y - .54)));
+      const k = .9 + nz(x * 2, y * 2, z * 2) * .2; return [c[0] * k, c[1] * k, c[2] * k]; }); }
+  const bones = skeletonFrom(FOX_BONES), sk = new THREE.Skeleton(bones), m = new THREE.SkinnedMesh(FOX_GEO, DEER_MAT); m.add(bones[0]); m.updateMatrixWorld(true); m.bind(sk); m.frustumCulled = false;
+  const g = new THREE.Group(); g.add(m); const B = n => bones[FOX_BONES.findIndex(b => b.name === n)];
+  return { g, baseY: .42, body: B('spine'), neck: B('neck'), head: B('head'), tail: B('tail'),
+    legs: [[B('fl1'), B('fl2'), 0], [B('fr1'), B('fr2'), Math.PI], [B('bl1'), B('bl2'), Math.PI * .5], [B('br1'), B('br2'), Math.PI * 1.5]].map(([up, lo, ph]) => ({ up, lo, ph })) };
+}
+
+// ---------------- water birds: mallards with ducklings, swans ----------------
+const BIRD_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7 });
+function smoothMesh(parts, K, lo, hi, step, colorFn) {
+  const F = (x, y, z) => { let d = 1e9; for (const p of parts) d = smin(d, p.f(x, y, z), p.k || K); return d; };
+  const geo = surfaceNet(F, lo, hi, step), P = geo.attributes.position, col = new Float32Array(P.count * 3);
+  for (let v = 0; v < P.count; v++) col.set(colorFn(P.getX(v), P.getY(v), P.getZ(v)), v * 3);
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); return geo; }
+let DUCK_GEO = null, SWAN_GEO = null;
+export function makeDuck(male) {
+  DUCK_GEO = DUCK_GEO || {}; const key = male ? 'm' : 'f';
+  if (!DUCK_GEO[key]) { const P = [ellipsoid(new V(0, .1, 0), new V(.24, .1, .12)), ellipsoid(new V(-.18, .14, 0), new V(.1, .06, .07)), capsule(new V(.15, .14, 0), new V(.2, .3, 0), .06, .05), ellipsoid(new V(.23, .33, 0), new V(.07, .06, .055)), capsule(new V(.27, .32, 0), new V(.36, .3, 0), .025, .018)];
+    P[4].k = .02; const GR = c3('#1f5a3a'), BR = c3('#7a4a2e'), GY = c3('#a9a49c'), WH = c3('#efece6'), YL = c3('#e8b23a'), FB = c3('#8a6a48'), FD = c3('#5e4630');
+    DUCK_GEO[key] = smoothMesh(P, .06, new V(-.32, -.02, -.15), new V(.4, .42, .15), .01, (x, y, z) => {
+      if (x > .27 && y < .34) return YL;
+      if (!male) { const k = .85 + nz(x * 4, y * 4, z * 4) * .3; return lerp3(FB, FD, sm(.12, .2, y) * .5 + (x < -.1 ? .3 : 0)).map(v => v * k); }
+      let c = GY; c = lerp3(c, BR, sm(.04, .12, x) * sm(.02, .07, y)); c = lerp3(c, c3('#2a2a2a'), sm(-.08, -.17, x)); c = lerp3(c, WH, sm(.225, .24, y) * (1 - sm(.25, .262, y)) * sm(.1, .14, x)); c = lerp3(c, GR, sm(.245, .27, y)); const k = .9 + nz(x * 4, y * 4, z * 4) * .2; return c.map(v => v * k); }); }
+  const m = new THREE.Mesh(DUCK_GEO[key], BIRD_MAT); const g = new THREE.Group(); g.add(m); return { g, m };
+}
+export function makeSwan() {
+  if (!SWAN_GEO) { const P = [ellipsoid(new V(0, .16, 0), new V(.42, .16, .2)), ellipsoid(new V(-.3, .24, 0), new V(.16, .1, .14)), capsule(new V(.3, .2, 0), new V(.36, .5, 0), .07, .045), capsule(new V(.36, .5, 0), new V(.3, .78, 0), .045, .04), ellipsoid(new V(.34, .82, 0), new V(.08, .055, .05)), capsule(new V(.4, .8, 0), new V(.52, .74, 0), .028, .016)];
+    P[5].k = .02; const WH = c3('#f4f1ec'), OR = c3('#e2662a'), BK = c3('#1a1714');
+    SWAN_GEO = smoothMesh(P, .08, new V(-.5, -.02, -.24), new V(.6, .9, .24), .014, (x, y, z) => { if (x > .43 && y < .82) return OR; if (x > .37 && y > .74 && x < .45) return BK; const k = .93 + nz(x * 3, y * 3, z * 3) * .1; return WH.map(v => v * k); }); }
+  const m = new THREE.Mesh(SWAN_GEO, BIRD_MAT); const g = new THREE.Group(); g.add(m); return { g, m };
+}
