@@ -100,7 +100,8 @@ export function createRiver(root) {
         float e=smoothstep(0.,.1,uv.x)*smoothstep(1.,.9,uv.x);
         w.y+=e*(sin((uv.y-t*1.2)*.6+uv.x*4.)*.025+sin(w.x*.3+t*.6)*.02);
         vW=w.xyz; vec4 mv=viewMatrix*w; vD=-mv.z; gl_Position=projectionMatrix*mv; }`,
-    fragmentShader: `uniform float t; uniform vec3 fogColor; uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform vec3 moon; varying vec2 vU; varying float vD; varying vec3 vW;
+    fragmentShader: `#define LAKE0 ${L0.toFixed(1)}
+      uniform float t; uniform vec3 fogColor; uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform vec3 moon; varying vec2 vU; varying float vD; varying vec3 vW;
       float hs(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
       float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y); }
       vec3 wav(vec2 q){ vec3 r=vec3(0.); float k=1.5, A=.07;
@@ -124,8 +125,8 @@ export function createRiver(root) {
         float sp=max(dot(R,moon),0.);
         float spec=pow(sp,380.)*7.+pow(sp,60.)*.55+pow(sp,12.)*.08;
         float glint=step(.975,hs(floor(q*22.+vec2(0.,t*3.))))*pow(max(dot(N,normalize(V+moon)),0.),90.)*2.2*exp(-vD*.01);
-        vec3 deep=mix(vec3(.12,.08,.13),vec3(.2,.13,.17),h0);
-        vec3 col=mix(deep,refl,clamp(fr*1.15+.18,0.,.95))+(spec+glint)*vec3(1.,.78,.5)*e;
+        vec3 deep=mix(vec3(.12,.08,.13),vec3(.2,.13,.17),h0); float lk=smoothstep(LAKE0-75.,LAKE0-30.,vU.y); deep=mix(deep,mix(vec3(.04,.36,.38),vec3(.1,.55,.52),h0),lk);
+        vec3 col=mix(deep,refl,clamp(fr*(1.15-.55*lk)+.18*(1.-lk)+.04,0.,.95))+(spec+glint)*vec3(1.,.78,.5)*e;
         float foam=(1.-e)*smoothstep(.12,.3,wav(q*2.3+3.).x)*.18;
         col+=foam*vec3(.95,.82,.75);
         float f=1.-exp(-vD*vD*.00011);
@@ -171,7 +172,8 @@ export function createRiver(root) {
   };
   const bankH = (s, d, side) => { const base = Math.min(1, d / 14) ** 1.6 * (1.5 + noise(s * side, d) * 16 + (d > 50 ? (d - 50) * .35 * noise(d, s) : 0)), k = Math.min(1, d / 18);
     const det = k * (ridge(s * side * .9, d) ** 2 * 2.6 * (.4 + base * .05) + Math.sin(s * .53 + d * .71 + side) * Math.sin(d * .47 - s * .31) * .9 + Math.sin(s * 1.37 + d * 1.13) * .25);
-    return (1 - .88 * Math.exp(-(((s - L0) / 75) ** 2))) * (base + det); };
+    const lakeSide = Math.max(0, Math.min(1, (s - (L0 - 12)) / 22)), wall = lakeSide * Math.max(0, Math.min(1, (d - 20) / 26)) * 26;
+    return (1 - .88 * Math.exp(-(((s - L0) / 75) ** 2))) * (base + det) + wall * (.7 + .3 * noise(s * .5, d * .5)); };
   const _g1 = new THREE.Color('#4f7a32'), _g2 = new THREE.Color('#2f5a2a'), _rk = new THREE.Color('#6b5a58'), _sn = new THREE.Color('#e8d6d2'), _mud = new THREE.Color('#5a4a38'), _bc = new THREE.Color();
   for (const side of [-1, 1]) {
     strip(s => C(s).add(NRM(s).multiplyScalar(side * HALF(s))), s => C(s).add(NRM(s).multiplyScalar(side * (HALF(s) + 120))), 64, bankMat,
@@ -208,7 +210,7 @@ export function createRiver(root) {
       void main(){ float r=length(vP)/20.; float ang=atan(vP.y,vP.x); float sw=ang+r*5.-t*.35;
         vec3 col=a*(.5+.5*sin(sw))+b*(.5+.5*sin(sw+2.094))+c*(.5+.5*sin(sw+4.188));
         float ring=pow(.5+.5*sin(r*38.-t*1.8),6.)*.35; float g=exp(-r*r*3.)*.8+ring*(1.-r);
-        gl_FragColor=vec4(col*g*smoothstep(1.,.75,r)*.75,1.); }` });
+        gl_FragColor=vec4(mix(col,vec3(.3,.9,.85),.4)*g*smoothstep(1.,.75,r)*.35,1.); }` });
   const lake = new THREE.Mesh(new THREE.CircleGeometry(20, 96), lakeMat); lake.rotation.x = -Math.PI / 2; lake.position.copy(lakeC).setY(.08); lake.renderOrder = 3; scene.add(lake);
   const you = new THREE.Group(); you.position.copy(lakeC); { const tg = TAN(L0); you.rotation.y = Math.atan2(-tg.x, -tg.z); } scene.add(you);
   const youGlow = spr(new THREE.Color('#F2E9C9'), 26, false, .35); youGlow.position.y = 4; you.add(youGlow);
@@ -239,11 +241,11 @@ export function createRiver(root) {
   for (const e of ERAS) {
     const s = Math.max(10, e.s - 10), w = HALF(s) + 3, n = NRM(s), c0 = C(s);
     for (const side of [-1, 1]) {
-      const pil = new THREE.Mesh(new THREE.BoxGeometry(1.1, 15, 1.1), gateMat); pil.position.copy(c0).add(n.clone().multiplyScalar(side * w)); pil.position.y = 7.5; scene.add(pil);
-      const ed = new THREE.LineSegments(new THREE.EdgesGeometry(pil.geometry), lineMat); ed.position.copy(pil.position); scene.add(ed);
+      const pil = new THREE.Mesh(new THREE.BoxGeometry(1.1, 15, 1.1), gateMat); pil.position.copy(c0).add(n.clone().multiplyScalar(side * w)); pil.position.y = 7.5; 
+      const ed = new THREE.LineSegments(new THREE.EdgesGeometry(pil.geometry), lineMat); ed.position.copy(pil.position); 
     }
     const a = c0.clone().add(n.clone().multiplyScalar(-w)).setY(15), b = c0.clone().add(n.clone().multiplyScalar(w)).setY(15), mid = a.clone().lerp(b, .5).setY(19);
-    const arch = new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.QuadraticBezierCurve3(a, mid, b).getPoints(40)), new THREE.LineBasicMaterial({ color: '#F2E9C9', transparent: true, opacity: .75 })); scene.add(arch);
+    const arch = new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.QuadraticBezierCurve3(a, mid, b).getPoints(40)), new THREE.LineBasicMaterial({ color: '#F2E9C9', transparent: true, opacity: .75 })); 
     nodes.push({ kind: 'era', s, pos: mid.clone().setY(17.4), html: `<b>${esc(e.name)}</b><span>${esc(e.sub)} · from ${fmtYear(e.y)}</span>` });
   }
   for (const m of MEET) nodes.push({ kind: 'meet', s: m.s, pos: C(m.s).setY(6.5), html: esc(m.name) });
@@ -424,8 +426,8 @@ export function createRiver(root) {
     if (!ptr.size && !st.sel) st.tyaw *= .985;
     const s = st.s, endC = sstep(END + 30, SMAX, s), back = 17 - st.lift * 2.2 + endC * (canvas.clientWidth < 600 ? 14 : 6), c = C(s - back), n = NRM(s - back), ahead = C(s + 12);
     cam.position.copy(c).add(n.multiplyScalar(st.yaw * 14)); cam.position.y = 7.5 + st.lift * .6 + endC * 1.5 + Math.sin(t * .5) * .15;
-    let look = st.sel && st.ph < .5 ? lanterns[st.sel].pos.clone().lerp(ahead.setY(1.5), .35) : ahead.setY(1.8).lerp(lakeC.clone().setY(3.6), endC);
-    if (st.ph > .001) { const e = st.ph * st.ph * (3 - 2 * st.ph), A0 = atomG.position, d0 = cam.position.clone().sub(A0).setY(0).normalize(), cy = Math.cos(st.oy), sy = Math.sin(st.oy);
+    let look = st.sel && st.ph < .5 ? lanterns[st.sel].pos.clone().lerp(ahead.setY(1.5), .35) : ahead.setY(1.8).lerp(lakeC.clone().setY(9), endC);
+    if (st.ph > .001) { const e = st.ph * st.ph * (3 - 2 * st.ph), A0 = atomG.position, d0 = TAN(L0 - 20).multiplyScalar(-1).setY(0).normalize(), cy = Math.cos(st.oy), sy = Math.sin(st.oy);
       const dir = new THREE.Vector3(d0.x * cy + d0.z * sy, 0, -d0.x * sy + d0.z * cy), asp = canvas.clientWidth / Math.max(1, canvas.clientHeight), dist = asp < .8 ? 78 : asp < 1.2 ? 62 : 48;
       const ac = A0.clone().addScaledVector(dir, dist).add(new THREE.Vector3(0, 9, 0)); cam.position.lerp(ac, e);
       const al = st.sel ? lanterns[st.sel].pos.clone().lerp(A0, .55) : A0.clone(); look = look.lerp(al, e); }
