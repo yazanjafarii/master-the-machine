@@ -125,8 +125,8 @@ export function createRiver(root) {
         float sp=max(dot(R,moon),0.);
         float spec=pow(sp,380.)*7.+pow(sp,60.)*.55+pow(sp,12.)*.08;
         float glint=step(.975,hs(floor(q*22.+vec2(0.,t*3.))))*pow(max(dot(N,normalize(V+moon)),0.),90.)*2.2*exp(-vD*.01);
-        vec3 deep=mix(vec3(.12,.08,.13),vec3(.2,.13,.17),h0); float lk=smoothstep(LAKE0-75.,LAKE0-30.,vU.y); deep=mix(deep,mix(vec3(.04,.36,.38),vec3(.1,.55,.52),h0),lk);
-        vec3 col=mix(deep,refl,clamp(fr*(1.15-.55*lk)+.18*(1.-lk)+.04,0.,.95))+(spec+glint)*vec3(1.,.78,.5)*e;
+        vec3 deep=mix(vec3(.12,.08,.13),vec3(.2,.13,.17),h0); float lk=smoothstep(LAKE0-75.,LAKE0-30.,vU.y); deep=mix(deep,mix(vec3(.08,.2,.23),vec3(.15,.3,.32),h0),lk*.85);
+        vec3 col=mix(deep,refl,clamp(fr*(1.15-.25*lk)+.18*(1.-lk*.45)+.04,0.,.95))+(spec+glint)*vec3(1.,.78,.5)*e;
         float foam=(1.-e)*smoothstep(.12,.3,wav(q*2.3+3.).x)*.18;
         col+=foam*vec3(.95,.82,.75);
         float f=1.-exp(-vD*vD*.00011);
@@ -170,8 +170,8 @@ export function createRiver(root) {
           vec3 pw = vec3((h0 - hx) / e * 1.5 + (f0 - fx) / (e * .3) * .12, 0., (h0 - hz) / e * 1.5 + (f0 - fz) / (e * .3) * .12);
           normal = normalize(normal + (viewMatrix * vec4(pw, 0.)).xyz * .55); }`);
   };
-  const bankH = (s, d, side) => { const base = Math.min(1, d / 14) ** 1.6 * (1.5 + noise(s * side, d) * 16 + (d > 50 ? (d - 50) * .35 * noise(d, s) : 0)), k = Math.min(1, d / 18);
-    const det = k * (ridge(s * side * .9, d) ** 2 * 2.6 * (.4 + base * .05) + Math.sin(s * .53 + d * .71 + side) * Math.sin(d * .47 - s * .31) * .9 + Math.sin(s * 1.37 + d * 1.13) * .25);
+  const bankH = (s, d, side) => { const base = Math.min(1, d / 14) ** 1.6 * (1.5 + noise(s * side, d) * 16 + (d > 50 ? (d - 50) * .3 * (.35 + .65 * noise(d * .5, s * .5)) : 0)), k = Math.min(1, d / 18);
+    const det = k * (ridge(s * side * .9, d) ** 2 * 2.6 * (.4 + base * .05) * (1 - .65 * Math.min(1, Math.max(0, (d - 26) / 40))) + Math.sin(s * .53 + d * .71 + side) * Math.sin(d * .47 - s * .31) * .9 + Math.sin(s * 1.37 + d * 1.13) * .25);
     const lakeSide = Math.max(0, Math.min(1, (s - (L0 - 12)) / 22)), wall = lakeSide * Math.max(0, Math.min(1, (d - 20) / 26)) * 26;
     return (1 - .88 * Math.exp(-(((s - L0) / 75) ** 2))) * (base + det) + wall * (.7 + .3 * noise(s * .5, d * .5)); };
   const _g1 = new THREE.Color('#4f7a32'), _g2 = new THREE.Color('#2f5a2a'), _rk = new THREE.Color('#6b5a58'), _sn = new THREE.Color('#e8d6d2'), _mud = new THREE.Color('#5a4a38'), _bc = new THREE.Color();
@@ -210,7 +210,7 @@ export function createRiver(root) {
       void main(){ float r=length(vP)/20.; float ang=atan(vP.y,vP.x); float sw=ang+r*5.-t*.35;
         vec3 col=a*(.5+.5*sin(sw))+b*(.5+.5*sin(sw+2.094))+c*(.5+.5*sin(sw+4.188));
         float ring=pow(.5+.5*sin(r*38.-t*1.8),6.)*.35; float g=exp(-r*r*3.)*.8+ring*(1.-r);
-        gl_FragColor=vec4(mix(col,vec3(.3,.9,.85),.4)*g*smoothstep(1.,.75,r)*.35,1.); }` });
+        gl_FragColor=vec4(mix(col,vec3(.35,.62,.66),.3)*g*smoothstep(1.,.75,r)*.26,1.); }` });
   const lake = new THREE.Mesh(new THREE.CircleGeometry(20, 96), lakeMat); lake.rotation.x = -Math.PI / 2; lake.position.copy(lakeC).setY(.08); lake.renderOrder = 3; scene.add(lake);
   const you = new THREE.Group(); you.position.copy(lakeC); { const tg = TAN(L0); you.rotation.y = Math.atan2(-tg.x, -tg.z); } scene.add(you);
   const youGlow = spr(new THREE.Color('#F2E9C9'), 26, false, .35); youGlow.position.y = 4; you.add(youGlow);
@@ -268,6 +268,7 @@ export function createRiver(root) {
   const AR = 11 * 1.15, atomG = new THREE.Group(); atomG.position.copy(lakeC).setY(8.4); atomG.rotation.y = you.rotation.y; scene.add(atomG);
   const AHUB = { p: new THREE.Vector3(0, AR, 0), k: new THREE.Vector3(-AR * .866, -AR * .5, 0), f: new THREE.Vector3(AR * .866, -AR * .5, 0) };
   const bodyC = lakeC.clone().setY(4);
+  const burst = spr(new THREE.Color('#fff4e0'), 4, false, 0); burst.position.copy(bodyC); scene.add(burst);   // the flash when the trilogy breaks open
   for (const p of people) { const r = rng(p.id + 'atom'), w = p.w, sm = w.k + w.p + w.f;
     const v = new THREE.Vector3().addScaledVector(AHUB.k, w.k / sm).addScaledVector(AHUB.p, w.p / sm).addScaledVector(AHUB.f, w.f / sm).multiplyScalar(.9);
     v.x += (r() - .5) * 4; v.y += (r() - .5) * 4; v.z = (r() - .5) * 15;
@@ -428,7 +429,7 @@ export function createRiver(root) {
     cam.position.copy(c).add(n.multiplyScalar(st.yaw * 14)); cam.position.y = 7.5 + st.lift * .6 + endC * 1.5 + Math.sin(t * .5) * .15;
     let look = st.sel && st.ph < .5 ? lanterns[st.sel].pos.clone().lerp(ahead.setY(1.5), .35) : ahead.setY(1.8).lerp(lakeC.clone().setY(9), endC);
     if (st.ph > .001) { const e = st.ph * st.ph * (3 - 2 * st.ph), A0 = atomG.position, d0 = TAN(L0 - 20).multiplyScalar(-1).setY(0).normalize(), cy = Math.cos(st.oy), sy = Math.sin(st.oy);
-      const dir = new THREE.Vector3(d0.x * cy + d0.z * sy, 0, -d0.x * sy + d0.z * cy), asp = canvas.clientWidth / Math.max(1, canvas.clientHeight), dist = asp < .8 ? 78 : asp < 1.2 ? 62 : 48;
+      const dir = new THREE.Vector3(d0.x * cy + d0.z * sy, 0, -d0.x * sy + d0.z * cy), asp = canvas.clientWidth / Math.max(1, canvas.clientHeight), dist = (asp < .8 ? 84 : asp < 1.2 ? 64 : 49) * (1.5 - .5 * sstep(.3, 1, st.ph));
       const ac = A0.clone().addScaledVector(dir, dist).add(new THREE.Vector3(0, 9, 0)); cam.position.lerp(ac, e);
       const al = st.sel ? lanterns[st.sel].pos.clone().lerp(A0, .55) : A0.clone(); look = look.lerp(al, e); }
     cam.lookAt(look);
@@ -450,18 +451,19 @@ export function createRiver(root) {
     for (let i = 0; i < FF; i++) { const b = ffBase[i * 2], ph = ffBase[i * 2 + 1]; ffp.set([b.x + Math.sin(t * .4 + ph) * 1.2, b.y + Math.sin(t * .7 + ph * 2) * .8, b.z + Math.cos(t * .35 + ph) * 1.2], i * 3); } ffg.attributes.position.needsUpdate = true;
     // the atom
     { const P0 = st.ph, e = P0 * P0 * (3 - 2 * P0), dimA = st.sel || st.filter || st.thread ? .35 : 1;
-      atomG.visible = P0 > .002; aLineMat.opacity = Math.max(0, (P0 - .45) / .55) * .9 * dimA;
+      atomG.visible = P0 > .002; aLineMat.opacity = Math.max(0, (P0 - .62) / .38) * .9 * dimA;
       atomG.updateMatrixWorld();
-      for (const h of aHubs) { const k = easeO((P0 - .15) / .6), on = !st.filter || st.filter === h.f; h.g.scale.setScalar(Math.max(.001, k)); h.orb.material.uniforms.k.value = k * (on ? 1 : .3); h.heart.material.opacity = k * (on ? 1 : .3); h.cor.material.opacity = k * .45 * (on ? 1 : .3);
+      for (const h of aHubs) { const k = easeO((P0 - .03) / .36), on = !st.filter || st.filter === h.f; h.g.scale.setScalar(Math.max(.001, k)); h.orb.material.uniforms.k.value = k * (on ? 1 : .3); h.heart.material.opacity = k * (on ? 1 : .3); h.cor.material.opacity = k * .45 * (on ? 1 : .3);
         h.heart.scale.setScalar(1.6 * (1 + Math.sin(t * 1.4) * .12)); h.rs.forEach(r => { r.rotation.z += dt * r.userData.spin; r.material.opacity = k * .55; r.children[0].material.opacity = k; }); }
       nodes.forEach(nd => { if (nd.kind === 'hub') nd.pos.copy(AHUB[nd.id.slice(4)]).applyMatrix4(atomG.matrixWorld); });
-      for (const o of aOrbits) { const k = Math.max(0, (P0 - .35) / .65); o.g.rotation.z += dt * o.spin; o.ln.material.opacity = k * .3 * dimA; o.tail.forEach((sp, j) => { const th = o.ph + t * o.v - j * .022; sp.position.set(Math.cos(th) * o.R, Math.sin(th) * o.R * .62, 0); sp.material.opacity = k * sp.userData.o; }); }
-      for (const q of aPulses) { if (P0 < .5) { q.s.material.opacity = 0; continue; } if (!q.c || q.t >= 1) { q.c = aCurves[Math.floor(Math.random() * aCurves.length)]; q.t = 0; q.v = .2 + Math.random() * .3; q.s.material.color.copy(aCol(q.c.a)); }
-        q.t += dt * q.v; q.s.position.copy(q.c.c.getPoint(Math.min(1, q.t))); const hot = st.sel && (q.c.a === st.sel || q.c.b === st.sel); q.s.material.opacity = Math.sin(Math.PI * Math.min(1, q.t)) * ((P0 - .5) * 2) * (st.sel ? (hot ? 1 : .08) : .7); }
-      for (const id in lanterns) { const L = lanterns[id], li = (P0 - L.delay) / (1 - .38), k = easeO(li); L.li = Math.max(0, Math.min(1, li));
+      for (const o of aOrbits) { const k = Math.min(1, Math.max(0, (P0 - .18) / .4)); o.g.rotation.z += dt * o.spin; o.ln.material.opacity = k * .3 * dimA; o.tail.forEach((sp, j) => { const th = o.ph + t * o.v - j * .022; sp.position.set(Math.cos(th) * o.R, Math.sin(th) * o.R * .62, 0); sp.material.opacity = k * sp.userData.o; }); }
+      for (const q of aPulses) { if (P0 < .64) { q.s.material.opacity = 0; continue; } if (!q.c || q.t >= 1) { q.c = aCurves[Math.floor(Math.random() * aCurves.length)]; q.t = 0; q.v = .2 + Math.random() * .3; q.s.material.color.copy(aCol(q.c.a)); }
+        q.t += dt * q.v; q.s.position.copy(q.c.c.getPoint(Math.min(1, q.t))); const hot = st.sel && (q.c.a === st.sel || q.c.b === st.sel); q.s.material.opacity = Math.sin(Math.PI * Math.min(1, q.t)) * ((P0 - .64) / .36) * (st.sel ? (hot ? 1 : .08) : .7); }
+      for (const id in lanterns) { const L = lanterns[id], li = (P0 - .5 - L.delay * .62) / .26, k = easeO(li); L.li = Math.max(0, Math.min(1, li));
         if (P0 > .002) { L.atomWorld.copy(L.atomLocal).applyMatrix4(atomG.matrixWorld); if (li > 0) L.g.position.copy(bodyC).lerp(L.atomWorld, k); else L.g.position.copy(L.base); }
         else L.g.position.copy(L.base);
-        const water = P0 < .02; L.pillar.visible = L.ring.visible = L.refl.visible = water; } }
+        const water = P0 < .02; L.pillar.visible = L.ring.visible = L.refl.visible = water; L.g.visible = water || li > 0; }
+      burst.material.opacity = Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (P0 - .46) / .22)))) * .9; burst.scale.setScalar(4 + Math.max(0, P0 - .46) * 60); }
     // lanterns
     const linked = st.sel ? new Set([...byId[st.sel].links, ...T.people.filter(q => q.links.includes(st.sel)).map(q => q.id)]) : null;
     for (const id in lanterns) {
@@ -477,7 +479,7 @@ export function createRiver(root) {
     // pulses along arcs
     for (const q of pulses) { if (!arcs.length) { q.s.material.opacity = 0; continue; } if (q.t >= 1) { q.a = arcs[Math.floor(Math.random() * arcs.length)]; q.t = Math.random() * -.6; q.s.material.color.copy(q.a.color); } q.t += dt * .55; const tt = Math.max(0, Math.min(1, q.t)); q.s.position.copy(q.a.c.getPoint(tt)); q.s.material.opacity = q.t < 0 ? 0 : Math.sin(Math.PI * tt); }
     { const W0 = canvas.clientWidth, H0 = canvas.clientHeight, e = st.ph * st.ph * (3 - 2 * st.ph);
-      const want = W0 <= 900 ? (st.sel ? H0 * .2 : H0 * .1 * e) : 0, wantX = W0 > 900 ? 195 * e : 0;
+      const want = W0 <= 900 ? (st.sel ? H0 * .2 : H0 * .02 * e) : 0, wantX = W0 > 900 ? 195 * e : 0;
       st.vo = (st.vo || 0) + (want - (st.vo || 0)) * .08; st.vx = (st.vx || 0) + (wantX - (st.vx || 0)) * .2;
       if (Math.abs(st.vo) > .5 || Math.abs(st.vx) > .5) cam.setViewOffset(W0, H0, st.vx, st.vo, W0, H0); else if (cam.view) cam.clearViewOffset(); }
     renderer.render(scene, cam);
@@ -488,18 +490,18 @@ export function createRiver(root) {
     const fade = Math.min(1, dt * 5);
     for (const nd of order) {
       const el = nd.el, ds = nd.s - s, sp = scr(nd.pos);
-      const AT = st.ph > .55, onScr = sp.z < 1 && sp.x > -60 && sp.x < W + 60 && sp.y > -40 && sp.y < H + 20;
-      let vis = AT ? onScr && (nd.kind === 'hub' || (nd.kind === 'person' && (st.names || !st.sel || nd.id === st.sel || (linked && linked.has(nd.id))))) : nd.kind !== 'hub' && ds > -14 && ds < (nd.kind === 'era' ? 150 : nd.kind === 'meet' ? 60 : 95) && onScr;
+      const AT = st.ph > .2, onScr = sp.z < 1 && sp.x > -60 && sp.x < W + 60 && sp.y > -40 && sp.y < H + 20;
+      let vis = AT ? onScr && ((nd.kind === 'hub' && st.ph > .3) || (nd.kind === 'person' && lanterns[nd.id] && lanterns[nd.id].li > .9 && (st.names || !st.sel || nd.id === st.sel || (linked && linked.has(nd.id))))) : nd.kind !== 'hub' && ds > -14 && ds < (nd.kind === 'era' ? 150 : nd.kind === 'meet' ? 60 : 95) && onScr;
       if (st.ph > .05 && (nd.kind === 'era' || nd.kind === 'meet')) vis = false;
       if (!AT && nd.kind === 'person' && st.sel && nd.id !== st.sel && !(linked && linked.has(nd.id))) vis = vis && ds < 30;
-      if (vis && nd.kind !== 'hub' && nd.id !== st.sel && (W < 520 ? sp.y < 190 : (sp.y < 215 && Math.abs(sp.x - W / 2) < 330))) vis = false;
+      if (vis && nd.kind !== 'hub' && nd.id !== st.sel && (W < 520 ? sp.y < 112 : (sp.y < 215 && Math.abs(sp.x - W / 2) < 330))) vis = false;
       if (vis) { if (!el._w) { el._w = el.offsetWidth || 150; el._h = el.offsetHeight || 40; } const lw = el._w, lh = el._h, oy = nd.kind === 'person' ? 22 : 0, bx = sp.x - lw / 2, by = sp.y - oy - lh;
         const hit = nd.id !== st.sel && boxes.some(b => bx < b[2] && bx + lw > b[0] && by < b[3] && by + lh > b[1]);
         if (hit) { el._hit = (el._hit || 0) + dt; if (el._hit > .35 || (el._a || 0) < .5) vis = false; } else el._hit = 0;
         if (vis) boxes.push([bx - 6, by - 4, bx + lw + 6, by + lh + 4]); }
-      el._a = (el._a || 0) + ((vis ? 1 : 0) - (el._a || 0)) * fade;
+      el._a = (el._a || 0) + ((vis ? 1 : 0) - (el._a || 0)) * (AT && nd.kind === 'person' && vis ? Math.min(1, dt * 1.3) : AT && nd.kind === 'hub' && vis ? Math.min(1, dt * 1.6) : fade);
       if (el._a < .01 && !vis) { if (el._v) { el.style.opacity = 0; el.style.pointerEvents = 'none'; el._v = 0; } el._a = 0; continue; }
-      const far = nd.kind === 'era' || nd.kind === 'hub' ? 1 : st.ph > .55 ? Math.max(.45, Math.min(1, 1.6 - cam.position.distanceTo(nd.pos) / 70)) : Math.max(.25, Math.min(1, 1.25 - ds / 90));
+      const far = nd.kind === 'era' || nd.kind === 'hub' ? 1 : st.ph > .2 ? Math.max(.7, Math.min(1, 2.3 - cam.position.distanceTo(nd.pos) / 70)) : Math.max(.25, Math.min(1, 1.25 - ds / 90));
       el.style.transform = `translate(${sp.x.toFixed(1)}px,${(sp.y - (nd.kind === 'person' ? 22 : 0)).toFixed(1)}px) translate(-50%,-100%) scale(${(nd.kind === 'person' ? .82 + far * .25 : 1).toFixed(3)})`;
       el.style.opacity = ((nd.id === st.sel ? 1 : far) * el._a).toFixed(3); el.style.pointerEvents = nd.kind === 'person' && el._a > .5 ? 'auto' : 'none'; el.classList.toggle('on', nd.id === st.sel || (linked && linked.has(nd.id))); el._v = 1;
     }
