@@ -130,3 +130,10 @@
 .rv-lab.hub b{font-size:clamp(1.2rem,2.2vw,1.7rem);text-shadow:0 0 18px currentColor,0 1px 10px #050913}
 @media (max-width:900px){.rv-atom-hint{left:16px;right:16px;bottom:calc(190px + env(safe-area-inset-bottom));max-width:none}.rv-atom-hint p{font-size:.9rem}}
 @media (max-width:900px){.rv-atom-hint{bottom:calc(186px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;justify-content:space-between}.rv-atom-hint p{margin:0;font-size:0;line-height:0}.rv-atom-hint p b{font-size:1.15rem;line-height:1.2;margin:0}.rv-atom-hint .btn{flex:none;padding:.5em .9em;font-size:.85rem}}
+/* sunset: keep text readable over a bright sky and water */
+.rv-year{text-shadow:0 2px 18px rgba(40,18,40,.75),0 0 3px rgba(40,18,40,.6)}
+.rv-era-now b,.rv-era-now span{text-shadow:0 1px 10px rgba(40,18,40,.95),0 0 2px rgba(40,18,40,.9)}
+.rv-era-now span{color:#f3e6ee}
+.rv-lab{text-shadow:0 1px 10px rgba(30,14,30,.95),0 0 3px rgba(30,14,30,.95)}
+.rv-lab span{color:#f1e4ec}
+.rv-lab.era b{color:#fff3d6}
