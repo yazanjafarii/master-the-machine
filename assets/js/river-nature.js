@@ -1,6 +1,7 @@
 // Sunset scenery for the river: sky, sun, clouds, distant ranges, trees, grass, flowers, rocks, deer, rabbits, birds.
 // Everything here is generated in code (no outside models or images).
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import { makeDeer, makeRabbit } from './animals.js';
 
 export const SUN = new THREE.Vector3(.2, .075, -1).normalize();
 
@@ -147,39 +148,7 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
       const p = onBank(s, d, side); M.makeTranslation(p.x, p.y, p.z); cc.set(cols[Math.floor(r() * cols.length)]); return s; }); }
 
   /* ---------- animals: deer that walk, graze and bolt; rabbits that hop; birds crossing the sunset ---------- */
-  const fur = new THREE.MeshStandardMaterial({ color: '#8a5a37', roughness: .85 }), furD = new THREE.MeshStandardMaterial({ color: '#5a3a24', roughness: .9 }), white = new THREE.MeshStandardMaterial({ color: '#efe6da', roughness: .9 }), dark = new THREE.MeshStandardMaterial({ color: '#1e1510', roughness: .6 });
   const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); return o; };
-  function makeDeer(buck) {
-    const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-    const torso = mesh(new THREE.SphereGeometry(.5, 16, 12), fur, 0, 1.02, 0); torso.scale.set(1.3, .58, .48); body.add(torso);
-    const chest = mesh(new THREE.SphereGeometry(.33, 14, 10), fur, .46, 1.06, 0); chest.scale.set(1, 1.05, .95); body.add(chest);
-    const rump = mesh(new THREE.SphereGeometry(.3, 14, 10), fur, -.48, 1.07, 0); body.add(rump);
-    const belly = mesh(new THREE.SphereGeometry(.42, 14, 10), white, 0, .9, 0); belly.scale.set(1.1, .35, .4); body.add(belly);
-    const tail = mesh(new THREE.SphereGeometry(.09, 8, 6), white, -.74, 1.2, 0); tail.scale.set(.7, 1.3, .8); body.add(tail);
-    const neck = new THREE.Group(); neck.position.set(.55, 1.18, 0); body.add(neck);
-    const nk = mesh(new THREE.CylinderGeometry(.1, .16, .62, 10), fur, .14, .24, 0); nk.rotation.z = -.55; neck.add(nk);
-    const head = new THREE.Group(); head.position.set(.3, .52, 0); neck.add(head);
-    const skull = mesh(new THREE.SphereGeometry(.15, 12, 10), fur, 0, 0, 0); skull.scale.set(1.25, .95, .9); head.add(skull);
-    const snout = mesh(new THREE.SphereGeometry(.1, 10, 8), furD, .19, -.05, 0); snout.scale.set(1.4, .8, .8); head.add(snout);
-    head.add(mesh(new THREE.SphereGeometry(.035, 6, 5), dark, .32, -.05, 0));
-    [-1, 1].forEach(sd => { const ear = mesh(new THREE.ConeGeometry(.06, .2, 8), fur, -.05, .14, sd * .1); ear.rotation.set(sd * .5, 0, -.3); head.add(ear);
-      head.add(mesh(new THREE.SphereGeometry(.025, 6, 5), dark, .07, .03, sd * .11));
-      if (buck) { const a = new THREE.Group(); a.position.set(-.02, .14, sd * .06); a.rotation.set(sd * .35, 0, -.2); head.add(a);
-        const m1 = mesh(new THREE.CylinderGeometry(.015, .025, .42, 5), white, 0, .2, 0); a.add(m1); const m2 = mesh(new THREE.CylinderGeometry(.012, .018, .2, 5), white, .08, .3, 0); m2.rotation.z = -.8; a.add(m2); const m3 = mesh(new THREE.CylinderGeometry(.01, .015, .16, 5), white, -.06, .36, 0); m3.rotation.z = .7; a.add(m3); } });
-    const legs = [];
-    [[.42, .17], [.42, -.17], [-.45, .16], [-.45, -.16]].forEach(([x, z], i) => { const up = new THREE.Group(); up.position.set(x, .98, z); body.add(up);
-      const th = mesh(new THREE.CylinderGeometry(.065, .05, .5, 7), fur, 0, -.25, 0); up.add(th); const lo = new THREE.Group(); lo.position.y = -.5; up.add(lo);
-      lo.add(mesh(new THREE.CylinderGeometry(.035, .03, .44, 6), furD, 0, -.22, 0)); lo.add(mesh(new THREE.SphereGeometry(.04, 6, 5), dark, .015, -.45, 0)); legs.push({ up, lo, ph: [0, Math.PI, Math.PI * .5, Math.PI * 1.5][i] }); });
-    return { g, body, neck, head, legs, tail };
-  }
-  function makeRabbit() {
-    const g = new THREE.Group(), body = new THREE.Group(); g.add(body); const m = new THREE.MeshStandardMaterial({ color: '#9a8270', roughness: .9 });
-    const b = mesh(new THREE.SphereGeometry(.16, 12, 10), m, 0, .17, 0); b.scale.set(1.3, 1, .9); body.add(b);
-    const hd = mesh(new THREE.SphereGeometry(.09, 10, 8), m, .2, .28, 0); body.add(hd);
-    [-1, 1].forEach(sd => { const e = mesh(new THREE.CapsuleGeometry(.025, .14, 4, 6), m, .17, .42, sd * .035); e.rotation.set(sd * .15, 0, .25); body.add(e); });
-    body.add(mesh(new THREE.SphereGeometry(.05, 6, 5), white, -.21, .2, 0));
-    return { g, body };
-  }
   const deer = [], rabbits = [], dr = rng('deer');
   const nD = TOUCH ? 12 : 18; for (let i = 0; i < nD; i++) { const a = makeDeer(dr() < .35); const sc = .85 + dr() * .3; a.g.scale.setScalar(sc); root.add(a.g);
     deer.push(Object.assign(a, { s: 40 + (i + dr()) * (SMAX - 80) / nD, side: dr() < .5 ? -1 : 1, d: 2.5 + dr() * 9, dir: dr() < .5 ? -1 : 1, state: 'walk', timer: dr() * 6, speed: 0, p: dr() * 6, drift: 0 })); }
@@ -211,7 +180,7 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
       placeOnBank(a.g, a.s, a.d, a.side, -.05); const T = TAN(a.s).multiplyScalar(a.dir); a.g.rotation.y = Math.atan2(-T.z, T.x) + a.drift * .3 * a.dir;
       const rate = a.state === 'run' ? 11 : 4.2, amp = a.state === 'run' ? .8 : .38; a.p += dt * rate * Math.min(1, a.speed / Math.max(tv, .01) + (tv ? 0 : 0));
       for (const L of a.legs) { const w = Math.sin(a.p + L.ph) * amp * Math.min(1, a.speed); L.up.rotation.z = w; L.lo.rotation.z = Math.max(0, Math.sin(a.p + L.ph + 1.1)) * amp * 1.3 * Math.min(1, a.speed); }
-      a.body.position.y = Math.abs(Math.sin(a.p)) * (a.state === 'run' ? .14 : .03) * Math.min(1, a.speed); a.body.rotation.z = a.state === 'run' ? Math.sin(a.p) * .06 : 0;
+      a.body.position.y = 1.02 + Math.abs(Math.sin(a.p)) * (a.state === 'run' ? .14 : .03) * Math.min(1, a.speed); a.body.rotation.z = a.state === 'run' ? Math.sin(a.p) * .06 : 0;
       const graze = a.state === 'graze' ? 1 : 0; a.neck.rotation.z += ((graze ? -1.25 : Math.sin(t * .5 + a.s) * .08) - a.neck.rotation.z) * Math.min(1, dt * 2.5); a.head.rotation.z = graze ? .4 + Math.sin(t * 3) * .05 : 0;
       a.tail.rotation.z = Math.sin(t * 6 + a.s) * .3; }
     // rabbits
