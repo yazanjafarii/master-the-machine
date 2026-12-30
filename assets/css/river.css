@@ -167,3 +167,22 @@
   .rv-search{flex:1;min-width:0}
   .rv-search input{height:36px;width:100%;font-size:16px;padding:0 .9em}
 }
+/* phone: a compact year pill, the tools tucked up under it, and a slim collapsed sheet */
+@media (max-width:520px){
+  .rv-hud{top:calc(10px + env(safe-area-inset-top));margin:0 auto;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 120px);padding:5px 16px 6px;border-radius:12px}
+  .rv-year{font-size:1.3rem}
+  .rv-era-now{margin-top:2px}
+  .rv-era-now b{font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rv-tools{top:calc(64px + env(safe-area-inset-top));left:12px;right:12px;gap:6px}
+  .rv-fields{gap:5px}
+  .rv-fields button{height:30px;padding:0 .7em;font-size:.74rem}
+  .rv-search input{height:30px;font-size:16px;padding:0 .85em;transform-origin:left center}
+  .rv-search input::placeholder{font-size:.8rem}
+}
+@media (max-width:900px){
+  .rv:not(.has-sel):not(.sheet) .rv-panel{max-height:72px;padding-top:16px;padding-bottom:10px}
+  .rv:not(.has-sel):not(.sheet) .rv-panel h3{font-size:1.12rem;margin:0}
+  .rv:not(.has-sel):not(.sheet) .rv-panel h3 ~ *{opacity:0}
+  .rv.has-sel .rv-panel h3,.rv.sheet .rv-panel h3{font-size:1.5rem}
+}
+@media (max-width:900px){.rv:not(.has-sel):not(.sheet) .rv-atom-hint,.rv:not(.has-sel):not(.sheet) .rv-end{bottom:calc(170px + env(safe-area-inset-bottom))}}
