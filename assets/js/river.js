@@ -64,6 +64,10 @@ export function createRiver(root) {
   const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#9a8a88', .0046);
   const cam = new THREE.PerspectiveCamera(52, 1, .1, 900);
   scene.add(new THREE.HemisphereLight('#c4d0e6', '#3c3a22', 1.1)); const moon = new THREE.DirectionalLight('#ffb27a', 2.6); moon.position.copy(SUN).multiplyScalar(100); scene.add(moon); scene.add(moon.target);
+  // soft sunset shadows from trees, animals and hills, in a box that travels with the camera
+  const LDIR = SUN.clone().setY(.36).normalize(); renderer.shadowMap.enabled = true; renderer.shadowMap.type = TOUCH ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+  moon.castShadow = true; moon.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048); Object.assign(moon.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 420 }); moon.shadow.camera.updateProjectionMatrix(); moon.shadow.bias = -.0004; moon.shadow.normalBias = .5; moon.shadow.radius = 3;
+  const shF = new THREE.Vector3();
 
   /* sky: stars + a soft aurora band */
   { const n = TOUCH ? 1800 : 3200, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), c = new Float32Array(n * 3), r = rng('sky');
@@ -87,11 +91,11 @@ export function createRiver(root) {
 
   /* ---------- the river bed, the three streams, the banks ---------- */
   const STEP = 1.5, NS = Math.ceil(LEN / STEP) + 1;
-  function strip(fnL, fnR, segAcross, mat, colorFn) {
+  function strip(fnL, fnR, segAcross, mat, colorFn, warp = 1) {
     const pos = new Float32Array(NS * (segAcross + 1) * 3), uv = new Float32Array(NS * (segAcross + 1) * 2), idx = [];
     const col = colorFn ? new Float32Array(NS * (segAcross + 1) * 3) : null;
     for (let i = 0; i < NS; i++) { const s = i * STEP, a = fnL(s), b = fnR(s);
-      for (let j = 0; j <= segAcross; j++) { const u = j / segAcross, k = i * (segAcross + 1) + j, v = a.clone().lerp(b, u); if (colorFn) { const hgt = colorFn(s, u, v); v.y += hgt[0]; col.set(hgt[1], k * 3); } pos.set([v.x, v.y, v.z], k * 3); uv.set([u, s], k * 2); } }
+      for (let j = 0; j <= segAcross; j++) { const u = Math.pow(j / segAcross, warp), k = i * (segAcross + 1) + j, v = a.clone().lerp(b, u); if (colorFn) { const hgt = colorFn(s, u, v); v.y += hgt[0]; col.set(hgt[1], k * 3); } pos.set([v.x, v.y, v.z], k * 3); uv.set([u, s], k * 2); } }
     for (let i = 0; i < NS - 1; i++) for (let j = 0; j < segAcross; j++) { const a = i * (segAcross + 1) + j, b = a + segAcross + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); if (col) g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
     mat.side = THREE.DoubleSide; const m = new THREE.Mesh(g, mat); scene.add(m); return m;
@@ -125,7 +129,7 @@ export function createRiver(root) {
         float slope = 1. - clamp(vWn.y, 0., 1.);
         float g1 = bf(vWp.xz * .55), g2 = bf(vWp.xz * 2.3 + 7.), g3 = bn(vWp.xz * 9.);
         vec3 tint = diffuseColor.rgb * (.78 + .36 * g1) * (.9 + .2 * g3);
-        tint = mix(tint, tint * vec3(1.08, 1.1, .8), smoothstep(.6, .85, g2) * (1. - slope) * .35);       // dry, sunlit patches
+        tint = mix(tint, tint * vec3(1.03, 1.08, .9), smoothstep(.6, .85, g2) * (1. - slope) * .25);       // dry, sunlit patches
         float strata = .5 + .5 * sin(vWp.y * 2.6 + g1 * 5.);
         vec3 rock = mix(vec3(.4, .4, .36), diffuseColor.rgb, .35) * (.7 + .5 * g2) * (.8 + .25 * strata);
         tint = mix(tint, rock, smoothstep(.86, 1.02, slope + (g2 - .5) * .2) * .8);
@@ -142,14 +146,15 @@ export function createRiver(root) {
     const det = k * (ridge(s * side * .9, d) ** 2 * 2.6 * (.4 + base * .05) * (1 - .65 * Math.min(1, Math.max(0, (d - 26) / 40))) + Math.sin(s * .53 + d * .71 + side) * Math.sin(d * .47 - s * .31) * .9 + Math.sin(s * 1.37 + d * 1.13) * .25);
     const lakeSide = Math.max(0, Math.min(1, (s - (L0 - 12)) / 22)), wall = lakeSide * Math.max(0, Math.min(1, (d - 20) / 26)) * 26;
     return (1 - .88 * Math.exp(-(((s - L0) / 75) ** 2))) * (base + det) + wall * (.7 + .3 * noise(s * .5, d * .5)); };
-  const _g1 = new THREE.Color('#4d8a2c'), _g2 = new THREE.Color('#2a6328'), _rk = new THREE.Color('#77705f'), _sn = new THREE.Color('#ffffff'), _mud = new THREE.Color('#5a4a38'), _bc = new THREE.Color();
+  const _g1 = new THREE.Color('#3e7d36'), _g2 = new THREE.Color('#1f582d'), _rk = new THREE.Color('#77705f'), _sn = new THREE.Color('#ffffff'), _mud = new THREE.Color('#5a4a38'), _bc = new THREE.Color();
   for (const side of [-1, 1]) {
-    strip(s => C(s).add(NRM(s).multiplyScalar(side * HALF(s))), s => C(s).add(NRM(s).multiplyScalar(side * (HALF(s) + 120))), 64, bankMat,
+    strip(s => C(s).add(NRM(s).multiplyScalar(side * HALF(s))), s => C(s).add(NRM(s).multiplyScalar(side * (HALF(s) + 120))), TOUCH ? 72 : 96, bankMat,
       (s, u) => { const d = u * 120, h = bankH(s, d, side), v = noise(s * 2.3 + 7, d * 1.9);
         _bc.copy(_g1).lerp(_g2, v * .7 + Math.min(1, h / 10) * .3); if (d < 1.2) _bc.lerp(_mud, 1 - d / 1.2);
         _bc.lerp(_rk, Math.min(1, Math.max(0, (h - 40) / 14)) * .55); if (h > 54 + v * 6) _bc.lerp(_sn, Math.min(1, (h - 54 - v * 6) / 2.5));
-        return [h - .3, [_bc.r, _bc.g, _bc.b]]; });
+        return [h - .3, [_bc.r, _bc.g, _bc.b]]; }, 1.4);
   }
+  scene.traverse(o => { if (o.material === bankMat) o.receiveShadow = true; });
 
   const nature = buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMAX, bankH });
   sky.visible = false; if (location.search.includes('dbg')) window.__nature = nature;
@@ -469,13 +474,14 @@ export function createRiver(root) {
       const want = W0 <= 900 ? (st.sel ? H0 * .2 : H0 * .02 * e) : 0, wantX = W0 > 900 ? 195 * e : 0;
       st.vo = (st.vo || 0) + (want - (st.vo || 0)) * .08; st.vx = (st.vx || 0) + (wantX - (st.vx || 0)) * .2;
       if (Math.abs(st.vo) > .5 || Math.abs(st.vx) > .5) cam.setViewOffset(W0, H0, st.vx, st.vo, W0, H0); else if (cam.view) cam.clearViewOffset(); }
+    cam.getWorldDirection(shF); shF.y = 0; shF.normalize(); { const c = cam.position.clone().addScaledVector(shF, 34); const step = 120 / moon.shadow.mapSize.x; c.x = Math.round(c.x / step) * step; c.z = Math.round(c.z / step) * step; c.y = 0; moon.target.position.copy(c); moon.position.copy(c).addScaledVector(LDIR, 200); }
     renderer.render(scene, cam);
     // labels near the camera
     const W = canvas.clientWidth, H = canvas.clientHeight, boxes = [];
     // labels fade smoothly: shown labels keep priority, nearer labels win collisions, nothing pops on and off
     const order = nodes.slice().sort((a, b) => (a.id === HL ? -1 : 0) - (b.id === HL ? -1 : 0) || (a.kind === 'hub' ? -1 : 0) - (b.kind === 'hub' ? -1 : 0) || (a.kind === 'era' ? -1 : 0) - (b.kind === 'era' ? -1 : 0) || ((b.el._a || 0) > .5) - ((a.el._a || 0) > .5) || Math.abs(a.s - s) - Math.abs(b.s - s));
     const fade = Math.min(1, dt * 5);
-    const toolsEl = root.querySelector('.rv-tools') || document.querySelector('.rv-tools'), cR = canvas.getBoundingClientRect(), topLim = toolsEl ? toolsEl.getBoundingClientRect().bottom - cR.top + 8 : 0;   // nothing may slide under the date and the tools
+    const toolsEl = root.querySelector('.rv-tools') || document.querySelector('.rv-tools'), cR = canvas.getBoundingClientRect(), topLim = toolsEl ? toolsEl.getBoundingClientRect().bottom - cR.top + 8 : 0; const cardEl = hintEl.classList.contains('in') ? hintEl : panel, botLim = cardEl.getBoundingClientRect().top - cR.top - 8;   // nothing may slide under the date and the tools
     for (const nd of order) {
       const el = nd.el, ds = nd.s - s, sp = scr(nd.pos);
       const AT = st.ph > .2, onScr = sp.z < 1 && sp.x > -60 && sp.x < W + 60 && sp.y > -40 && sp.y < H + 20;
@@ -484,7 +490,7 @@ export function createRiver(root) {
       if (!AT && nd.kind === 'person' && HL && nd.id !== HL && !(linked && linked.has(nd.id))) vis = vis && ds < 30;
       if (vis && nd.kind !== 'hub' && nd.id !== HL && (W < 520 ? sp.y < 112 : (sp.y < 215 && Math.abs(sp.x - W / 2) < 330))) vis = false;
       if (vis) { if (!el._w) { el._w = el.offsetWidth || 150; el._h = el.offsetHeight || 40; } const lw = el._w, lh = el._h, oy = nd.kind === 'person' ? 22 : 0, bx = sp.x - lw / 2, by = sp.y - oy - lh;
-        if (by < topLim && nd.id !== HL) vis = false;
+        if ((by < topLim && nd.id !== HL) || by + lh > botLim || (ex && ex.active && nd.id === HL)) vis = false;
         const hit = nd.id !== HL && boxes.some(b => bx < b[2] && bx + lw > b[0] && by < b[3] && by + lh > b[1]);
         if (hit) { el._hit = (el._hit || 0) + dt; if (el._hit > .35 || (el._a || 0) < .5) vis = false; } else el._hit = 0;
         if (vis) boxes.push([bx - 6, by - 4, bx + lw + 6, by + lh + 4]); }
