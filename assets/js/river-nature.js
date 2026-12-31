@@ -169,11 +169,20 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
 
   // instanced scatter split into chunks along the river so off-screen chunks are culled
   const CH = 110;
+  // instances are grouped into small square tiles so the renderer can skip tiles that are off-screen or far away,
+  // swap to a simpler tree in the distance, and only let nearby trees cast shadows
+  const CULL = [], LOD = new Map(), CELL = 64;
   function scatter(geo, mat, N, seed, pick) {
     const r = rng(seed), buckets = new Map(), M = new THREE.Matrix4(), cc = new THREE.Color(); let k = 0;
-    for (let i = 0; i < N * 4 && k < N; i++) { const res = pick(r, M, cc); if (!res) continue; const b = Math.floor(res / CH); if (!buckets.has(b)) buckets.set(b, []); buckets.get(b).push([M.clone(), cc.clone()]); k++; }
+    for (let i = 0; i < N * 4 && k < N; i++) { const res = pick(r, M, cc); if (!res) continue; const b = Math.floor(M.elements[12] / CELL) + ',' + Math.floor(M.elements[14] / CELL); if (!buckets.has(b)) buckets.set(b, []); buckets.get(b).push([M.clone(), cc.clone()]); k++; }
+    const tree = mat === treeMat, far = mat === farMat ? 560 : tree ? (TOUCH ? 230 : 320) : (N > 1000 ? (TOUCH ? 120 : 170) : (TOUCH ? 200 : 280));
     for (const list of buckets.values()) { const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach(([m, c], i) => { im.setMatrixAt(i, m); im.setColorAt(i, c); });
-      im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.castShadow = mat === treeMat; root.add(im); } }
+      im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.castShadow = tree; root.add(im);
+      CULL.push({ im, c: im.boundingSphere.center.clone(), r: im.boundingSphere.radius, far, tree, hi: geo }); } }
+  function cullTiles(cam) {
+    const px = cam.position.x, pz = cam.position.z, lodD = TOUCH ? 52 : 95;
+    for (const t of CULL) { const d = Math.hypot(t.c.x - px, t.c.z - pz) - t.r; const vis = d < t.far; t.im.visible = vis; if (!vis) continue;
+      if (t.tree) { t.im.castShadow = d < 70; const lo = LOD.get(t.hi); if (lo) { const g = d > lodD ? lo : t.hi; if (t.im.geometry !== g) t.im.geometry = g; } } } }
   /* ---------- trees: leafy broadleaf trees and layered pines that sway in the wind ---------- */
   const BARK = hexc('#4b3324');
   const broad = merge([
@@ -207,6 +216,13 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
   const treeMat = windMaterial({ vertexColors: true, roughness: .9, metalness: 0 }, time, [.05, 1.4]);
   const farPine = merge([[new THREE.CylinderGeometry(.06, .1, 1, 5).translate(0, .5, 0).toNonIndexed(), () => BARK],
     ...[[1.0, 1.6, .7], [.75, 1.4, 1.5], [.5, 1.2, 2.25]].map(([r, h, y]) => [new THREE.ConeGeometry(r, h, 7, 1).translate(0, y + h / 2 - .2, 0).toNonIndexed(), (px, py, pz) => mixc(hexc('#12301c'), hexc('#3f6e3e'), Math.min(1, Math.hypot(px, pz) / r))])]);
+  { const PG = hexc('#2a5a32'), SNL = hexc('#dfe7f0');
+    const loPine = snow => merge([[new THREE.CylinderGeometry(.05, .13, 1.5, 5).translate(0, .75, 0).toNonIndexed(), () => BARK],
+      ...[0, 1, 2, 3, 4].map(i => { const f = i / 4, r = 1.08 - f * .86, h = (.92 - f * .3) * 1.35, y = .75 + i * .74 + f * f * .4;
+        return [new THREE.ConeGeometry(r, h, 8, 1).translate(0, y, 0).toNonIndexed(), (px, py, pz) => { const q = Math.min(1, Math.hypot(px, pz) / r); return snow && q < .55 ? SNL : mixc(PD, PG, q); }]; })]);
+    LOD.set(pine, loPine(false)); LOD.set(snowPine, loPine(true));
+    LOD.set(broad, merge([[new THREE.CylinderGeometry(.09, .17, 2.2, 5).translate(0, 1.1, 0).toNonIndexed(), () => BARK],
+      ...[[0, 2.75, 0, 1.15], [.6, 2.4, .25, .85], [-.6, 2.45, -.25, .88], [.1, 3.3, -.1, .78]].map(([x, y, z, r]) => [new THREE.IcosahedronGeometry(r, 0).translate(x, y, z).toNonIndexed(), (px, py) => mixc(hexc('#1f3d1c'), hexc('#6f9a3a'), Math.min(1, Math.max(0, (py - 1.8) / 1.9)))])])); }
   const farMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }); farMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', '#ifdef USE_FOG\n float fogF = (1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth)) * .6;\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor * vec3(.8, .92, .8), fogF);\n#endif'); };
   const plant = (geo, N, seed, dMin, dMax, scaleMin, scaleMax, hMax, avoidLake = true) => { const q = new THREE.Quaternion(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
     scatter(geo, treeMat, N, seed, (r, M, cc) => { const s = r() * LEN, side = r() < .5 ? -1 : 1, d = dMin + Math.pow(r(), 1.4) * (dMax - dMin), h = bankH(s, d, side);
@@ -285,7 +301,7 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
     skyG.position.copy(cam.position); { const rc = C(Math.min(sNow, L0 - 70)); ranges.position.set(rc.x, 0, rc.z); }   // steady near the end so no peak slides in and out
     sunCore.position.copy(SUN).multiplyScalar(420); sunGlow.position.copy(SUN).multiplyScalar(410);
     sunCore.visible = false; sunGlow.scale.setScalar(150 * (1 + Math.sin(t * .4) * .04)); sunGlow.material.opacity = .42 + Math.sin(t * .9) * .04; streak.position.copy(SUN).multiplyScalar(405); streak.scale.set(170 * (1 + Math.sin(t * .6) * .05), 5.5, 1);
-    fauna.update(t, dt, cam, sNow);
+    cullTiles(cam); fauna.update(t, dt, cam, sNow);
     // rabbits
     for (const b of rabbits) { if (Math.abs(b.s - sNow) > 120) { b.g.visible = false; continue; } b.g.visible = true;
       if (b.hop > 0) { b.hop += dt * 2.6; if (b.hop >= 1) { b.hop = 0; b.rest = .2 + Math.random() * (Math.random() < .2 ? 4 : 1); } else { b.s += b.dir * dt * 1.9; b.d = Math.max(1, Math.min(12, b.d + Math.sin(b.ang) * dt)); } }
