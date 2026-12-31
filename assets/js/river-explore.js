@@ -16,7 +16,7 @@ export function createExplorer({ st, hintEl, people, FIELDS, CONCEPTS, lanterns,
       const list = byField[ex.f], F = FIELDS[ex.f];
       if (ex.i < 0) {
         hintEl.innerHTML = `<div class="rv-ex-card"><p class="rv-ex-k" style="color:${F.color}">${esc(F.name)} · ${list.length} people</p><h4>${esc(F.line)}</h4>
-          <p class="rv-ex-help">Swipe up to meet them one by one, oldest first. Swipe sideways for another field.</p>
+          <p class="rv-ex-help">Swipe up to meet them one by one, oldest first. Swipe sideways for another field.</p><span class="rv-ex-cue" aria-hidden="true">↑ swipe</span>
           <div class="rv-ex-nav"><button type="button" data-next>Start</button><button type="button" data-ov>All fields</button><button type="button" data-back-river>River</button></div></div>`;
       } else {
         const p = list[ex.i], c = CONCEPTS[p.id] || [p.idea, p.bridge];
@@ -47,7 +47,7 @@ export function createExplorer({ st, hintEl, people, FIELDS, CONCEPTS, lanterns,
     ex.cool -= dt;
     if (!ex.on || !ex.f) return false;
     const C0 = atomCenter(), id = current(), target = id ? lanterns[id].pos : hubPos(ex.f);
-    out.copy(target).sub(C0).setY(0); if (out.lengthSq() < .5) out.set(0, 0, 1); out.normalize();
+    out.copy(target).sub(C0).setY(0); if (out.lengthSq() < .5) out.set(0, 0, 1); out.normalize(); if (st.adir) out.multiplyScalar(.45).add(st.adir).normalize();   // always look from the open lake side, never from behind the hills
     const dist = id ? 11 : 17, want = tmp.copy(target).addScaledVector(out, dist).add(new THREE.Vector3(0, id ? 2.4 : 4.5, 0));
     cam.position.copy(want); look.copy(target).add(new THREE.Vector3(0, id ? -2.6 : -4, 0)); return true; }   // aim a little low so the person sits above the card
   render();

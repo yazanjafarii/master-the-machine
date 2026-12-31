@@ -12,9 +12,10 @@ export const BED_FS = L0 => `#define LAKE0 ${L0.toFixed(1)}
         for(int i=0;i<14;i++){ float an=float(i)*2.3999+.4; vec2 D=vec2(cos(an),sin(an)*.8+.35); D=normalize(D);
           float ph=dot(D,q)*k-t*sqrt(9.8*k)*.55+float(i)*1.7; float sn=sin(ph), cs=cos(ph); float fa=1./(1.+far*k*.06); r.x+=A*sn; r.yz+=A*k*cs*D*fa; k*=1.27; A*=.8; }
         return r; }
-      vec3 skyc(vec3 d){ float y=d.y, sd=max(dot(d,moon),0.);
-        vec3 c=mix(vec3(1.,.55,.22),vec3(.86,.5,.36),smoothstep(-.02,.08,y)); c=mix(c,vec3(.5,.46,.55),smoothstep(.05,.22,y)); c=mix(c,vec3(.3,.36,.5),smoothstep(.18,.45,y));
-        return c+vec3(1.,.55,.2)*pow(sd,8.)*.45+vec3(1.,.72,.4)*pow(sd,60.)*.6; }
+      vec3 skyc(vec3 d){ float y=d.y, sd=max(dot(d,moon),0.), az=pow(max(dot(normalize(d.xz+1e-4),normalize(moon.xz)),0.),3.);
+        vec3 hor=mix(vec3(.55,.66,.78),vec3(1.,.6,.28),az);                       // orange only toward the sun, cool blue elsewhere
+        vec3 c=mix(hor,vec3(.48,.6,.74),smoothstep(.02,.16,y)); c=mix(c,vec3(.27,.38,.56),smoothstep(.16,.5,y));
+        return c+vec3(1.,.55,.2)*pow(sd,8.)*.4+vec3(1.,.72,.4)*pow(sd,60.)*.55; }
       void main(){
         float e=smoothstep(0.,.1,vU.x)*smoothstep(1.,.9,vU.x);
         vec2 q=vW.xz*1.15+vec2(sin(t*.07)*3.,-t*.55);            // world-space ripples, drifting gently with the current
@@ -28,7 +29,7 @@ export const BED_FS = L0 => `#define LAKE0 ${L0.toFixed(1)}
         float sp=max(dot(R,moon),0.);
         float spec=pow(sp,900.)*2.4+pow(sp,140.)*.22+pow(sp,18.)*.03;
         float glint=step(.985,hs(floor(q*9.+vec2(0.,t*2.))))*pow(max(dot(N,normalize(V+moon)),0.),160.)*.9*exp(-vD*.012);
-        vec3 deep=mix(vec3(.035,.075,.13),vec3(.08,.14,.21),h0); float lk=smoothstep(LAKE0-75.,LAKE0-30.,vU.y); deep=mix(deep,mix(vec3(.05,.15,.17),vec3(.1,.24,.25),h0),lk*.85);
+        float nearB=exp(-vD*.02); vec3 deep=mix(mix(vec3(.03,.08,.15),vec3(.07,.16,.25),h0),mix(vec3(.04,.13,.2),vec3(.08,.2,.28),h0),nearB); float lk=smoothstep(LAKE0-75.,LAKE0-30.,vU.y); deep=mix(deep,mix(vec3(.05,.15,.17),vec3(.1,.24,.25),h0),lk*.85);
         vec3 col=mix(deep,refl,clamp(fr*.9+.05,0.,.85))+(spec+glint)*vec3(1.,.74,.45)*e;
         float foam=(1.-e)*smoothstep(.1,.24,wav(q*1.8+3.,vD).x)*.12;
         col+=foam*vec3(.95,.82,.75);
