@@ -108,7 +108,9 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
       float n1 = sn3(w * .09), n2 = sn3(w * .35), n3 = sn3(w * 1.7), up = clamp(n.y, 0., 1.);
       float gully = smoothstep(.58, .82, sn3(vec3(w.x * .55, w.y * .05, w.z * .55)));
       float m = smoothstep(.42, .62, s + (n1 - .5) * .55 + (n2 - .5) * .25 - (1. - up) * .55) * (1. - gully * .75);
-      vec3 sc = mix(vec3(.7, .78, .9), vec3(1., .985, .97), smoothstep(.2, .9, up) * (.6 + .4 * n3));
+      float rip = sn3(vec3(w.x * .9 + w.z * .3, w.y * .2, w.z * .12)), sas = sn3(vec3(w.x * 2.6, w.y * .6, w.z * .5));
+      vec3 sc = mix(vec3(.55, .63, .77), vec3(.88, .9, .92), smoothstep(.15, .95, up) * (.62 + .38 * n3));
+      sc *= .9 + .14 * rip - .07 * smoothstep(.55, .8, sas);
       return mix(base, sc, m); }`;
   const hazeMat = (haze, amb = .18) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, fog: false });
     m.onBeforeCompile = sh => { sh.uniforms.uHaze = { value: new THREE.Color(haze) }; sh.vertexShader = 'attribute float aHaze; varying float vHaze;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vHaze = aHaze;');
@@ -179,10 +181,19 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
     g.computeVertexNormals(); g.translate(0, y, 0); const gg = g.toNonIndexed(); const n = gg.attributes.normal; for (let k = 0; k < n.count; k++) { n.setY(k, n.getY(k) * .6 + .45); } // soften the shading of each tier
     pineParts.push([gg, (px, py, pz) => { const rr = Math.hypot(px, pz) / Math.max(.2, r), tip = Math.min(1, rr * 1.1); let c = mixc(PD, PM, tip); c = mixc(c, PL, Math.max(0, tip - .55) * 1.6 * (.6 + f * .4)); return mixc(c, PW, Math.max(0, tip - .85) * .9); }]); }
   const pine = merge(pineParts);
-  const SNW = hexc('#f4f7fb'), SNB = hexc('#c9d6e8');
-  const snowPine = merge([...pineParts, ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const f = i / 7, r = (1.08 - f * .86) * .78, h = (.92 - f * .3) * .42, y = .75 + i * .46 + f * f * .25 + (.92 - f * .3) * .3;
-    const g = new THREE.ConeGeometry(r, h, 14, 1, true); const p = g.attributes.position; for (let k = 0; k < p.count; k++) { const x = p.getX(k), z = p.getZ(k), a = Math.atan2(z, x), w = .8 + .2 * Math.sin(a * 5 + i * 3); p.setX(k, x * w); p.setZ(k, z * w); }
-    g.computeVertexNormals(); g.translate(0, y, 0); return [g.toNonIndexed(), (px, py, pz) => mixc(SNB, SNW, Math.min(1, (py - y + h / 2) / h + .2))]; })]);
+  // snow lying on the branches: each cap is the tier's own drooping shape, pulled in from the tips and laid just on top,
+  // bright where it faces up, blue-grey where it curls over the edge, thin and broken toward the lobe tips
+  const SNT = hexc('#e6edf5'), SNS = hexc('#bccadd'), SNE = hexc('#93a6c2');
+  const snowPine = merge([...pineParts, ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const f = i / 7, r = 1.08 - f * .86, h = .92 - f * .3, y = .75 + i * .46 + f * f * .25, lobes = 7 + (i % 3), rot = i * 1.7;
+    const g = new THREE.ConeGeometry(r, h, 20, 3, true), p = g.attributes.position, cov = .9 - f * .12;
+    for (let k = 0; k < p.count; k++) { const x = p.getX(k), yy = p.getY(k), z = p.getZ(k), rad = Math.hypot(x, z);
+      const ang = Math.atan2(z, x) + rot, q = rad / r, lobe = Math.pow(Math.abs(Math.cos(ang * lobes / 2)), .7), jag = .07 * Math.sin(ang * 23 + i * 5) + .05 * Math.sin(ang * 37 - i);
+      const jj = rad < .005 ? 1 : .62 + .38 * lobe + jag * q, X = x * jj, Y = yy - q * q * (.22 + .18 * lobe), Z = z * jj;
+      const sc = cov * (.86 + .14 * lobe) + .05 * Math.sin(ang * 13 + i * 2.1), ax = 0, ay = h / 2;          // shrink toward the tier's apex
+      const lump = .035 * (Math.sin(ang * 9 + i) * Math.sin(q * 7 + i * 1.3)) + .05 * (1 - q);
+      p.setXYZ(k, ax + (X - ax) * sc, ay + (Y - ay) * sc + .075 + lump, (Z) * sc); }
+    g.computeVertexNormals(); g.translate(0, y, 0);
+    return [g.toNonIndexed(), (px, py, pz) => { const q = Math.min(1, Math.hypot(px, pz) / (r * cov)); return q > .82 ? mixc(SNS, SNE, (q - .82) / .18) : mixc(SNT, SNS, Math.max(0, q - .35) / .47); }]; })]);
   const treeMat = windMaterial({ vertexColors: true, roughness: .9, metalness: 0 }, time, [.05, 1.4]);
   const farPine = merge([[new THREE.CylinderGeometry(.06, .1, 1, 5).translate(0, .5, 0).toNonIndexed(), () => BARK],
     ...[[1.0, 1.6, .7], [.75, 1.4, 1.5], [.5, 1.2, 2.25]].map(([r, h, y]) => [new THREE.ConeGeometry(r, h, 7, 1).translate(0, y + h / 2 - .2, 0).toNonIndexed(), (px, py, pz) => mixc(hexc('#12301c'), hexc('#3f6e3e'), Math.min(1, Math.hypot(px, pz) / r))])]);

@@ -34,9 +34,31 @@ export function createPost(renderer, scene, cam, TOUCH) {
     m.customProgramCacheKey = () => key + '|srgb'; m.needsUpdate = true; };
   const patch = root => root.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(patchMat); });
   let frame = 0, ok = true;
+  // keeps the motion smooth: watch the real frame time and step quality down (sharpness, then glow, then shadow refresh)
+  // until the device holds a steady rate; step back up when there is headroom. A device capped at 30 fps is left alone.
+  const PR0 = renderer.getPixelRatio(), LV = TOUCH
+    ? [[PR0, 1, 1], [Math.min(PR0, 1.5), 1, 1], [Math.min(PR0, 1.25), 1, 2], [Math.min(PR0, 1.1), 0, 2], [1, 0, 3], [.85, 0, 4]]
+    : [[PR0, 1, 1], [Math.min(PR0, 1.5), 1, 1], [Math.min(PR0, 1.25), 1, 2], [1, 0, 2], [1, 0, 3], [.85, 0, 4]];
+  let lv = TOUCH && PR0 > 1.5 ? 1 : 0, ema = 16.7, last = 0, bad = 0, good = 0, warm = 0, drops = new Array(LV.length).fill(0);
+  const MS = caps.isWebGL2 ? (TOUCH ? 2 : 4) : 0;
+  function apply() { const [pr, bl, sh] = LV[lv], el = renderer.domElement, ms = lv >= 4 ? 0 : MS;
+    for (const t of [comp.renderTarget1, comp.renderTarget2]) if (t.samples !== ms) { t.samples = ms; t.dispose(); }
+    renderer.setPixelRatio(pr); comp.setPixelRatio(pr); comp.setSize(el.clientWidth, el.clientHeight); bloom.resolution.set(el.clientWidth / 2, el.clientHeight / 2);
+    bloom.enabled = !!bl; renderer.shadowMap.autoUpdate = sh === 1; shEvery = sh; }
+  let shEvery = 1; apply();
+  function tune(now) {
+    const ms = last ? now - last : 16.7; last = now; if (ms > 250) return;            // tab switch or a stall: ignore
+    if ((warm += ms) < 2500) return;                                                    // let shaders compile first
+    ema += (ms - ema) * .08;
+    if (ema > 21.5 && lv < LV.length - 1 && !(ema > 30 && ema < 36 && lv >= 3)) { if ((bad += ms) > 1100) { drops[lv]++; lv++; apply(); bad = good = 0; ema = 16.7; } } else bad = 0;
+    if (ema < 13.5 && lv > 0 && drops[lv - 1] < 2) { if ((good += ms) > 5000) { lv--; apply(); bad = good = 0; } } else good = 0;
+    if (shEvery > 1 && frame % shEvery === 0) renderer.shadowMap.needsUpdate = true;
+  }
   return {
-    render() { if (!ok) { renderer.render(scene, cam); return; } if (frame++ % 45 === 0) patch(scene);
+    render() { const now = performance.now(); tune(now); frame++;
+      if (frame < 600 ? frame % 45 === 1 : frame % 600 === 0) patch(scene);           // new objects appear early; later a rare check is enough
+      if (!ok) { renderer.render(scene, cam); return; }
       try { comp.render(); } catch (e) { ok = false; console.warn('post off', e); renderer.render(scene, cam); } },
     setSize(w, h) { comp.setPixelRatio(renderer.getPixelRatio()); comp.setSize(w, h); bloom.resolution.set(w / 2, h / 2); grade.uniforms.uRes.value.set(w, h); },
-    bloom, grade };
+    get level() { return lv; }, bloom, grade };
 }
