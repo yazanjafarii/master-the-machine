@@ -254,7 +254,14 @@
     ['CPG', 'Which signal helps trigger the switch from stance to swing?', ['Hip extension sensed by hip flexor spindles', 'Pain from the foot', 'Vision', 'Fatigue'], 0, 'Extending the hip stretches the hip flexors, and their spindles help start the swing.'],
     ['Voluntary', 'Neurons that fire both when you do an action and when you watch it are…', ['Purkinje cells', 'Renshaw cells', 'Mirror neurons', 'Gamma motor neurons'], 2, 'Mirror neurons, found in the ventral premotor cortex.'],
     ['Basal ganglia', 'In Parkinson\'s disease the problem starts with loss of…', ['Cerebellar Purkinje cells', 'Dopamine neurons in the substantia nigra', 'Spinal motor neurons', 'Muscle spindles'], 1, 'Dopamine neurons in the substantia nigra pars compacta die, and the indirect brake becomes overactive.'],
-    ['Cerebellum', 'Damage to the left cerebellum causes problems on…', ['The right side', 'The left side', 'Both sides equally', 'Only the eyes'], 1, 'Cerebellar deficits are on the same side as the damage.']
+    ['Cerebellum', 'Damage to the left cerebellum causes problems on…', ['The right side', 'The left side', 'Both sides equally', 'Only the eyes'], 1, 'Cerebellar deficits are on the same side as the damage.'],
+    ['Theories', 'Who described the degrees-of-freedom problem?', ['Sherrington', 'Bernstein', 'Henneman', 'Fitts'], 1, 'Nikolai Bernstein noticed the body has far more joints and muscles than any task needs.'],
+    ['Speed', "In Fitts' law, halving the target width…", ['Halves movement time', 'Adds about the same time as doubling distance', 'Has no effect', 'Removes the need for feedback'], 1, 'Both change the index of difficulty, log2(2D/W), by one bit.'],
+    ['Learning', 'Which practice schedule usually gives better long-term learning?', ['Blocked, same task repeated', 'Random, tasks mixed', 'Only watching', 'Feedback after every attempt'], 1, 'The contextual interference effect: mixing tasks hurts practice performance but helps retention and transfer.'],
+    ['Balance', 'Standing on a narrow beam, you mainly use the…', ['Ankle strategy', 'Hip strategy', 'Vestibulo-ocular reflex', 'Stretch reflex'], 1, 'Bending at the hips moves the centre of mass quickly when the base of support is narrow.'],
+    ['Vestibular', 'What keeps words sharp when you shake your head while reading?', ['Smooth pursuit', 'The vestibulo-ocular reflex', 'Vergence', 'Saccades'], 1, 'The VOR moves the eyes opposite to the head with about a 10 ms delay.'],
+    ['UMN vs LMN', 'Spasticity, brisk reflexes and a Babinski sign suggest damage to…', ['Lower motor neurons', 'Upper motor neurons', 'The neuromuscular junction', 'Muscle fibres'], 1, 'These are upper motor neuron signs, seen after stroke, MS or spinal cord injury.'],
+    ['Disorders', 'Which disease attacks acetylcholine receptors at the neuromuscular junction?', ['Multiple sclerosis', 'Myasthenia gravis', 'Parkinson\'s disease', 'ALS'], 1, 'Antibodies block acetylcholine receptors, so muscles tire with use.']
   ];
   const qz = $('#mcQuiz');
   if (qz) {
