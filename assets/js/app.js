@@ -38,7 +38,7 @@
 
   /* ---------- injury finder ---------- */
   const C = window.CONDITIONS, LEX = window.MTM_LEX, EX = window.EXERCISES;
-  const REGION_ORDER = ['Neck & head', 'Shoulder', 'Elbow', 'Wrist & hand', 'Upper back & ribs', 'Lower back', 'Hip, pelvis & thigh', 'Knee', 'Lower leg', 'Foot & ankle', 'Whole body & pain'];
+  const REGION_ORDER = ['Neck & head', 'Shoulder', 'Elbow', 'Wrist & hand', 'Upper back & ribs', 'Chest & abdomen', 'Lower back', 'Hip, pelvis & thigh', 'Knee', 'Lower leg', 'Foot & ankle', 'Whole body & pain'];
   const SEV = { 1: 'Minor. Usually self-managed', 2: 'Mild. Physio helps it settle faster', 3: 'Moderate. See a physio or doctor', 4: 'Serious. Get a medical assessment soon', 5: 'Urgent. Emergency or surgical care' };
   C.forEach(c => { c.blob = (c.n + ' ' + c.a.join(' ') + ' ' + c.k.join(' ') + ' ' + c.w).toLowerCase(); c.ptSet = new Set(c.pt || []); c.spSet = new Set(c.sp || []); c.r2 = c.r2 || []; });
   const TOG = [['sudden', 'Started suddenly'], ['gradual', 'Came on gradually'], ['swelling', 'Swelling'], ['numb', 'Numbness or tingling'], ['giveway', 'Gives way or feels loose'], ['click', 'Clicking or locking'], ['night', 'Wakes me at night'], ['morning', 'Worse in the morning'], ['growth', 'Under 18']];
