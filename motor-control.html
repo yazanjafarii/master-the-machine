@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motor control | Master the Machine</title>
+<meta name="description" content="How the nervous system plans, starts and corrects movement: neurons, muscle, motor units, EMG, receptors, reflexes, CPGs, cortex, basal ganglia and cerebellum, with interactive labs.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/motor.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='%2315233F'/%3E%3Cg fill='%239DC183'%3E%3Crect x='12' y='7' width='8' height='3' rx='1'/%3E%3Crect x='11' y='12' width='10' height='3' rx='1'/%3E%3Crect x='11' y='17' width='10' height='3' rx='1'/%3E%3Crect x='12' y='22' width='8' height='3' rx='1'/%3E%3C/g%3E%3C/svg%3E">
+</head>
+<body class="">
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Master the Machine home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="#15233F" stroke-width="1.4"/><g fill="#5E8A4C"><rect x="12" y="7" width="8" height="3" rx="1"/><rect x="11" y="12" width="10" height="3" rx="1"/><rect x="11" y="17" width="10" height="3" rx="1"/><rect x="12" y="22" width="8" height="3" rx="1"/></g></svg><span>Master the Machine</span></a>
+    <nav><ul id="menu"><li><a href="index.html#trilogy">Trilogy</a></li><li><a href="index.html#finder">Injury finder</a></li><li><a href="index.html#systems">Body systems</a></li><li><a href="motor-control.html" aria-current="page">Motor control</a></li><li><a href="tools.html">Tools</a></li><li><a href="learn.html">Learn</a></li><li><a href="plans.html">Plans</a></li><li><a href="about.html">About</a></li><li><a href="index.html#contact">Contact</a></li><li><a class="ig" href="https://www.instagram.com/yazanjaafari/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@yazanjaafari</a></li></ul></nav>
+    <button class="menu-btn" aria-label="Open menu" aria-controls="menu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" stroke="#15233F" stroke-width="1.6"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+    <button class="lang-btn" type="button" data-lang-toggle aria-label="العربية">ع</button>
+  </div>
+</header>
+<main id="top">
+<section class="sub-hero mc-hero"><div class="wrap"><h1>How the body <em>moves itself.</em></h1><p>Motor control is how your nervous system plans, starts, steers and corrects every movement you make, from a blink to a sprint. Twelve chapters, six hands-on labs and a quiz, written in plain language.</p>
+<div class="sub-jump"><a href="#map">The map</a><a href="#chapters">12 chapters</a><a href="#labs">Labs</a><a href="#readings">Readings</a><a href="#quiz">Test yourself</a></div></div></section>
+
+<section id="map" class="mc-map-sec"><div class="wrap">
+  <div class="sec-head"><h2>The map.</h2><p>Every movement runs through these levels at once. Tap a level to jump to its chapter.</p></div>
+  <div class="mc-map">
+    <ol class="mc-levels">
+      <li><a href="#ch-voluntary" style="--c:#3B2752"><b>Cerebral cortex</b><span>Plans the movement, starts it and puts the pieces together</span></a></li>
+      <li><a href="#ch-cerebellum" style="--c:#4B3A7A"><b>Cerebellum</b><span>Coordinates and fine-tunes, fixing errors as you go</span></a></li>
+      <li><a href="#ch-basal" style="--c:#3F63A8"><b>Basal ganglia</b><span>Decides which movements get released and which stay held back</span></a></li>
+      <li><a href="#ch-tracts" style="--c:#2F6E8A"><b>Brainstem</b><span>Keeps you upright and gets walking started</span></a></li>
+      <li><a href="#ch-cpg" style="--c:#3D7F5A"><b>Spinal cord</b><span>Runs rhythm generators and reflexes on its own</span></a></li>
+      <li><a href="#ch-receptors" style="--c:#557E44"><b>Peripheral system</b><span>Receptors that sense, and muscles that act</span></a></li>
+    </ol>
+    <div class="mc-ff">
+      <div class="mc-card"><p class="pk">Feedforward</p><h3>Planned ahead</h3><p>The brain sends the command before anything happens. Motor areas plan, upper motor neurons in the motor cortex send the signal down, lower motor neurons in the spinal cord fire the muscle. Your posture muscles even tighten <em>before</em> you lift your arm, so you don't tip over.</p></div>
+      <div class="mc-card"><p class="pk">Feedback</p><h3>Corrected on the way</h3><p>A receptor senses a change, a signal runs into the spinal cord, gets processed, and a message goes straight back out to the muscle. Slip on ice and your legs react before you've even thought about it.</p></div>
+      <div class="mc-card mc-wide"><p class="pk">How scientists study it</p><h3>Poke the system, measure what comes out</h3><p>Researchers measure the input and output of the neuromuscular system: move a limb and record the response, or stimulate a nerve and record the reflex. They record electrical activity from muscle (EMG), nerve and brain (EEG), plus forces, joint torques and how the body moves.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<div class="mc-body">
+<nav class="mc-chips" id="chapters" aria-label="Chapters"><div class="wrap"><a href="#ch-intro">1 Intro</a><a href="#ch-neuron">2 Neuron</a><a href="#ch-muscle">3 Muscle</a><a href="#ch-mu">4 Motor units</a><a href="#ch-emg">5 EMG</a><a href="#ch-receptors">6 Receptors</a><a href="#ch-tracts">7 Pain &amp; tracts</a><a href="#ch-reflex">8 Reflexes</a><a href="#ch-cpg">9 Rhythm &amp; CPGs</a><a href="#ch-voluntary">10 Voluntary</a><a href="#ch-basal">11 Basal ganglia</a><a href="#ch-cerebellum">12 Cerebellum</a></div></nav>
+
+
+
+<article class="mc-ch" id="ch-intro"><div class="wrap mc-grid">
+  <header><span class="mc-n">01</span><h2>What is motor control?</h2><p class="mc-one">The study of how the nervous system turns intention and sensation into movement.</p></header>
+  <div class="mc-txt">
+    <p>Your central nervous system holds roughly 100 billion neurons. Lined up end to end, all the neurons in your body would stretch close to 1,000 km. Motor control asks how that network plans a movement, carries it out, and keeps adjusting while the world changes around you.</p>
+    <h3>A short history</h3>
+    <ul class="mc-time">
+      <li><b>4th century BC, Aristotle</b> thought a "vital pneuma" in the heart drove the body.</li>
+      <li><b>3rd century AD, Galen</b> moved it to the brain: a "psychic pneuma".</li>
+      <li><b>1662, Descartes</b> described "animal spirits" flowing through the nerves.</li>
+      <li><b>Galvani</b> made frog legs twitch with electricity: "animal electricity".</li>
+      <li><b>Golgi</b> invented a stain that showed what neurons look like.</li>
+      <li><b>Cajal</b> used it to show nerve cells are separate units, not one continuous web.</li>
+      <li><b>Sherrington</b> named the gap between them the <em>synapse</em>. Cajal and Sherrington together gave us the neuron doctrine.</li>
+    </ul>
+    <p class="mc-link">Galen, Descartes, Cajal and Sherrington all have lanterns on the <a href="river.html">River of knowledge</a>.</p>
+    <h3>The big questions</h3>
+    <ul><li>How are movements controlled at all?</li><li>How does the system plan and carry out a movement while reacting to changes?</li><li>Which parts of the nervous system handle which kinds of movement?</li><li>Does control change depending on the task?</li></ul>
+  </div>
+  <aside class="mc-check"><h4>Check yourself</h4>
+    <details><summary>What's the difference between feedforward and feedback control?</summary><p>Feedforward is pre-programmed and happens before the movement starts. Feedback is triggered by sensory input after something changes.</p></details>
+    <details><summary>Which level runs reflexes and rhythm generators?</summary><p>The spinal cord.</p></details>
+    <details><summary>Who coined the word "synapse"?</summary><p>Sherrington.</p></details>
+  </aside>
+</div></article>
+
+<article class="mc-ch" id="ch-neuron"><div class="wrap mc-grid">
+  <header><span class="mc-n">02</span><h2>The neuron</h2><p class="mc-one">An excitable cell that makes and carries electrical signals.</p></header>
+  <div class="mc-txt">
+    <p>Neurons come in three jobs: <b>afferent</b> (sensory, carrying signals in), <b>efferent</b> (motor, carrying signals out) and <b>interneurons</b> (connecting the two). Long branches, dendrites and axons, reach out from the cell body. Sensory neurons spread their signal to many targets (<b>divergence</b>); motor neurons collect input from many sources (<b>convergence</b>).</p>
+    <h3>Resting and firing</h3>
+    <p>Inside the cell sits at about −40 to −80 mV in neurons and −90 mV in muscle, because ions are unevenly spread across a membrane that lets only some through. Excitable cells send two kinds of signal:</p>
+    <div class="mc-two"><div><b>Graded potentials</b><p>Short distance. Size varies with the stimulus.</p></div><div><b>Action potentials</b><p>Long distance and very fast. All-or-none: once threshold is reached it fires fully, or not at all.</p></div></div>
+    <figure class="mc-fig"><svg viewBox="0 0 360 150" role="img" aria-label="Action potential: threshold, depolarization, repolarization, hyperpolarization"><line x1="20" y1="110" x2="345" y2="110" class="ax"/><line x1="20" y1="82" x2="345" y2="82" class="th"/><text x="300" y="77" class="lb">threshold</text><path d="M20 110 H90 Q100 110 104 96 L112 82 C118 40 124 18 130 18 C138 18 144 70 152 112 C158 132 170 128 190 118 Q215 110 345 110" class="ln"/><text x="132" y="12" class="lb" text-anchor="middle">peak</text><text x="96" y="58" class="lb">depolarize</text><text x="156" y="70" class="lb">repolarize</text><text x="168" y="140" class="lb">hyperpolarize</text><text x="22" y="128" class="lb">rest −70 mV</text></svg><figcaption>One action potential.</figcaption></figure>
+    <h3>Adding up signals</h3>
+    <p>A neuron sums all its excitatory (EPSP) and inhibitory (IPSP) inputs and fires only if the total crosses threshold. <b>Spatial summation</b> adds signals arriving at the same time from different places. <b>Temporal summation</b> adds signals from the same source arriving quickly one after another.</p>
+    <h3>The neuromuscular junction, step by step</h3>
+    <ol class="mc-steps"><li>An action potential reaches the axon terminal.</li><li>Calcium rushes in through voltage-gated channels.</li><li>Vesicles release acetylcholine (ACh) into the gap.</li><li>ACh binds nicotinic receptors on the muscle's end plate.</li><li>Sodium and potassium move, creating an end-plate potential.</li><li>Voltage-gated sodium channels open and a muscle action potential spreads.</li><li>The muscle contracts. ACh is broken down fast and recycled.</li></ol>
+    <h3>Speed: myelin and diameter</h3>
+    <p>Signals travel faster along <b>thicker axons</b> (less resistance inside, like a wider pipe) and along axons with <b>higher membrane resistance</b> (less current leaking out). Myelin works like insulation on a wire, so it raises speed without needing huge axons. For myelinated axons, speed in m/s is roughly 6 × diameter in µm. Losing myelin, as in multiple sclerosis, slows conduction and causes fatigue and weakness.</p>
+    <div class="mc-table-wrap"><table class="mc-table"><thead><tr><th>Receptor</th><th>Senses</th><th>Fibre</th><th>Speed</th></tr></thead><tbody>
+      <tr><td>Muscle spindle (primary)</td><td>Rate of stretch</td><td>Ia</td><td>40–90 m/s</td></tr>
+      <tr><td>Golgi tendon organ</td><td>Muscle force</td><td>Ib</td><td>30–75 m/s</td></tr>
+      <tr><td>Muscle spindle (secondary)</td><td>Stretch</td><td>II</td><td>20–45 m/s</td></tr>
+      <tr><td>Joint receptors</td><td>Force around a joint</td><td>II–III</td><td>4–45 m/s</td></tr>
+      <tr><td>Skin receptors</td><td>Skin movement</td><td>I–III</td><td>4–80 m/s</td></tr>
+      <tr><td>Nociceptors</td><td>Tissue damage</td><td>IV (C)</td><td>5–30 m/s</td></tr></tbody></table></div>
+  </div>
+  <aside class="mc-check"><h4>Check yourself</h4>
+    <details><summary>What insulates the axon and speeds up signals?</summary><p>Myelin.</p></details>
+    <details><summary>Spatial vs temporal summation?</summary><p>Spatial: signals from different places at the same time. Temporal: repeated signals from the same place close together in time.</p></details>
+    <details><summary>What's released at the neuromuscular junction?</summary><p>Acetylcholine (ACh), which binds nicotinic receptors on the muscle.</p></details>
+  </aside>
+</div></article>
+
+<article class="mc-ch" id="ch-muscle"><div class="wrap mc-grid">
+  <header><span class="mc-n">03</span><h2>Skeletal muscle</h2><p class="mc-one">The end point of every motor command. To understand control, you have to understand the muscle.</p></header>
+  <div class="mc-txt">
+    <p>A muscle is made of fascicles, which are made of muscle fibres, which are packed with myofibrils: long chains of <b>sarcomeres</b>, the basic contracting unit. The <b>sarcoplasmic reticulum</b> stores calcium, and <b>T-tubules</b> carry the action potential deep inside the fibre.</p>
+    <div class="mc-two"><div><b>Contractile proteins</b><p>Actin and myosin. A cross-bridge forms when a myosin head grabs actin.</p></div><div><b>Regulatory proteins</b><p>Calcium binds troponin, which pulls tropomyosin aside and uncovers the binding sites on actin.</p></div><div><b>Giant helpers</b><p>Titin gives elasticity. Nebulin keeps actin lined up.</p></div><div><b>Three things set active tension</b><p>How many cross-bridges form, how much force each makes, and how fast they cycle.</p></div></div>
+    <p>Calcium takes time to leave the sarcoplasmic reticulum and reach the filaments, so the electrical event always comes slightly before the force.</p>
+    <h3>Fibre angle</h3><p>A bigger pennation angle packs more fibres into the same space (more force), but makes fibres shorter and slower to shorten.</p>
+    <h3>The Hill model</h3><p>Muscle force comes from a <b>contractile element</b> (the cross-bridges, described by force–length and force–velocity) plus springs: a <b>series elastic</b> part (tendon, titin) and a <b>parallel elastic</b> part (connective tissue). Passive force from the springs adds up more as the muscle gets longer.</p>
+    <div class="mc-lab" id="lab-lt"><h3>Lab: length and speed</h3><p class="mc-lab-hint">Drag the sliders. Watch how much force the muscle can make.</p>
+      <div class="mc-lab-row"><label>Sarcomere length <output id="ltL">2.2 µm</output><input type="range" id="ltLen" min="1.3" max="3.7" step="0.05" value="2.2"></label><svg viewBox="0 0 300 140" class="mc-plot" id="ltPlot" aria-label="Length-tension curve"></svg></div>
+      <div class="mc-lab-row"><label>Velocity <output id="fvV">0</output><input type="range" id="fvVel" min="-1" max="1" step="0.02" value="0"></label><svg viewBox="0 0 300 140" class="mc-plot" id="fvPlot" aria-label="Force-velocity curve"></svg></div>
+      <p class="mc-lab-out" id="ltOut"></p></div>
+    <h3>Firing faster means more force</h3><p>One twitch isn't maximum force. Faster stimulation releases more calcium and lets twitches pile up, until they fuse into a smooth <b>tetanus</b>. Around 50–60 Hz gives about 80% of max, with smaller gains above that. Most muscles can fire up to 100–200 Hz at peak.</p>
+    <h3>Muscle history: what happened just before</h3>
+    <ul><li><b>Temperature.</b> Warming up speeds nerve and muscle conduction, improves blood flow and enzyme activity, lowers stiffness and makes connective tissue more extensible. The torque–velocity curve shifts right: more power and faster shortening, but no change in max torque.</li>
+      <li><b>Thixotropy.</b> Like a gel that firms up when left still, a resting muscle stiffens as actin and myosin bond. Movement loosens it.</li>
+      <li><b>Stretching.</b> Repeated stretches lengthen the muscle–tendon unit and steadily lower force. Studies show long static stretching before activity can reduce strength, power and jump performance, while a warm-up at 60–70% VO₂max helps both performance and injury prevention.</li>
+      <li><b>Post-activation potentiation.</b> A few non-fatiguing max contractions can boost performance for a while: peaking around 200 seconds and lasting about 8–12 minutes, largest in type II fibres. The myosin light chains become more sensitive to calcium.</li>
+      <li><b>Creep and hysteresis.</b> A tendon under constant load slowly lengthens and stays longer for a while; it gives back less force when unloading than it took when loading.</li></ul>
+  </div>
+  <aside class="mc-check"><h4>Check yourself</h4>
+    <details><summary>Why is force low when the sarcomere is very long?</summary><p>Actin and myosin barely overlap, so few cross-bridges form.</p></details>
+    <details><summary>What happens to force as shortening speed increases?</summary><p>It drops. With faster lengthening it rises.</p></details>
+    <details><summary>How long does post-activation potentiation last?</summary><p>It peaks around 200 seconds and lasts about 8–12 minutes.</p></details>
+  </aside>
+</div></article>
+
+<article class="mc-ch" id="ch-mu"><div class="wrap mc-grid">
+  <header><span class="mc-n">04</span><h2>Motor units</h2><p class="mc-one">One motor neuron plus every muscle fibre it controls: the basic unit of motor control.</p></header>
+  <div class="mc-txt">
+    <p><b>Alpha motor neurons</b> drive the normal (extrafusal) fibres. <b>Gamma motor neurons</b> drive the tiny fibres inside muscle spindles, in dynamic and static types. The <b>innervation ratio</b> is how many fibres one neuron controls: under 10 for eye muscles (fine control), over 1,000 for big postural muscles. With age, motor neurons are lost; survivors adopt the orphaned fibres, so motor units get bigger.</p>
+    <div class="mc-table-wrap"><table class="mc-table"><thead><tr><th>Type</th><th>Name</th><th>Speed</th><th>Fatigue</th></tr></thead><tbody><tr><td>I</td><td>Slow oxidative (S)</td><td>Slow twitch</td><td>Very resistant</td></tr><tr><td>IIa</td><td>Fast oxidative-glycolytic (FR)</td><td>Fast twitch</td><td>Resistant</td></tr><tr><td>IIx/b</td><td>Fast glycolytic (FF)</td><td>Fast twitch</td><td>Fatigues fast</td></tr></tbody></table></div>
+    <p>All fibres in one motor unit are the same type, and the motor neuron sets that type. Genes decide most of your mix, but training, spaceflight and immobilization can shift it. Type II motor neurons are big, with thick axons (90–120 m/s); type I are smaller (60–80 m/s). Fast fibres make more force at every firing rate; slow fibres reach a bigger share of their own max at every rate.</p>
+    <h3>Two ways to turn force up</h3><p><b>Recruitment</b> adds more motor units. <b>Rate coding</b> makes active units fire faster, usually 10–60 Hz (from 2–3 up to 100+). Units fire out of step with each other, which keeps the force smooth and delays fatigue.</p>
+    <div class="mc-lab" id="lab-size"><h3>Lab: Henneman's size principle</h3><p class="mc-lab-hint">Turn up the drive from the brain. Small units switch on first, then bigger ones, while active units fire faster.</p>
+      <label>Synaptic drive <output id="szOut">20%</output><input type="range" id="szDrive" min="0" max="100" value="20"></label>
+      <div class="mc-mus" id="szUnits"></div><div class="mc-force"><span>Force</span><i id="szForce"></i></div>
+      <label class="mc-tog"><input type="checkbox" id="szElec"> Electrical stimulation instead (reverses the order)</label>
+      <p class="mc-lab-out" id="szTxt"></p></div>
+    <h3>Why small first? Ohm's law</h3><p>Every neuron needs the same voltage change to reach threshold. During a voluntary contraction the whole pool gets the same synaptic current. Because V = I × R and small neurons have higher resistance, the same current pushes small neurons over threshold first. <b>Rheobase</b> is the smallest current that recruits a unit and keeps it firing. With electrical stimulation from outside, big axons draw more current and fire first, so the order flips.</p>
+    <h3>When firing changes</h3>
+    <ul><li><b>Synchronization.</b> Units firing together give more force faster, but worse steadiness and more fatigue. Strength training raises it (still present six weeks later, and only in the trained hand). Weightlifters show more; musicians show less. Abnormal synchrony may play a part in musician's dystonia.</li>
+      <li><b>Max firing rates</b> were 15% higher in young and 49% higher in older adults after training, with no change at submaximal levels.</li>
+      <li><b>Doublets</b> (two spikes very close together): after training, strength rose about 30% and doublets jumped from about 5% to 33% of discharges.</li></ul>
+    <h3>Fatigue and "muscle wisdom"</h3><p>Fatigue is a short-term drop in performance, measured as a fall in maximal force. It can come from anywhere along the chain: motor cortex, the drive to motor neurons, propagation, excitation–contraction coupling, fuel, the chemistry inside the fibre, blood flow. As a muscle tires it relaxes more slowly, so motor neurons fire slower to match. Twitches overlap more, and the same force comes cheaper. Three things drive it: neurons adapting, feedback from group III and IV afferents, and less drive from the brain.</p>
+  </div>
+  <aside class="mc-check"><h4>Check yourself</h4>
+    <details><summary>Which motor units are recruited first in a normal contraction?</summary><p>The smallest, slow type I units.</p></details>
+    <details><summary>Name the two ways force is increased.</summary><p>Recruitment (more units) and rate coding (faster firing).</p></details>
+    <details><summary>Why does electrical stimulation reverse the order?</summary><p>Applied from outside, larger axons take in more current, so they hit threshold first.</p></details>
+  </aside>
+</div></article>
+
+<article class="mc-ch" id="ch-emg"><div class="wrap mc-grid">
+  <header><span class="mc-n">05</span><h2>EMG: listening to muscle</h2><p class="mc-one">Electromyography records the electrical activity of muscle, a window into the nervous system.</p></header>
+  <div class="mc-txt">
+    <p>An electrode sits near the muscle membrane and picks up action potentials as they pass, so EMG is a voltage over time. It's used for diagnosis (nerve conduction, H-reflex, M-waves) and research: how active a muscle is, its pattern during a task, and how that changes with training or injury. In isometric contractions EMG tracks force fairly well; once the muscle changes length, the electrodes shift relative to it and the relationship gets messier.</p>
+    <div class="mc-two"><div><b>Needle / fine-wire EMG</b><p>A thin wire inside the muscle. Very selective: you can see single motor unit potentials and their firing rates.</p></div><div><b>Surface EMG</b><p>Electrodes on the skin, usually two plus a ground about 2 cm apart. Sums all active units. Signals can be as small as 100 µV.</p></div></div>
+    <h3>Why two electrodes?</h3><p>In a <b>bipolar</b> setup the amplifier subtracts one electrode from the other. Noise that reaches both, from skin, other muscles or lights, cancels out (common-mode rejection), and the difference is amplified 100–10,000×. A single (monopolar) electrode keeps all that noise.</p>
+    <figure class="mc-fig"><svg viewBox="0 0 360 170" role="img" aria-label="EMG processing: raw, rectified, integrated" id="emgFig"></svg><figcaption>Raw signal, rectified (flipped to positive), then smoothed or integrated.</figcaption></figure>
+    <h3>Cleaning the signal</h3><ul><li>Surface EMG is often band-pass filtered around 30–300 Hz, with a 60 Hz notch in North America to remove mains hum. Movement noise sits under 10 Hz.</li><li><b>Nyquist:</b> sample at least twice the highest frequency in the signal.</li><li>A Fourier transform shows the frequency content; wavelets do it while staying in the time domain.</li><li><b>Normalize</b> before comparing people or days, for example to a maximal voluntary contraction, because skin, fat and electrode position change raw amplitude. The method you choose changes how you read the results.</li></ul>
+    <h3>The three-burst pattern</h3><p>A fast single-joint movement shows agonist, then antagonist, then agonist again: one burst to launch, one to brake, one to settle. It's clearer at higher speeds and breaks down in some disorders.</p>
+  </div>
+  <aside class="mc-check"><h4>Check yourself</h4>
+    <details><summary>What does common-mode rejection do?</summary><p>Removes signals that appear at both electrodes, mostly noise, by subtracting them.</p></details>
+    <details><summary>Minimum sampling rate for a signal up to 500 Hz?</summary><p>1,000 Hz (twice the highest frequency).</p></details>
+    <details><summary>Why normalize EMG?</summary><p>Raw amplitude varies with skin, tissue and electrode placement, so it can't be compared directly between people or sessions.</p></details>
+  </aside>
+</div></article>
+
+<article class="mc-ch" id="ch-receptors"><div class="wrap mc-grid">
+  <header><span class="mc-n">06</span><h2>Sensory receptors</h2><p class="mc-one">The sensors that tell the nervous system what's happening inside and outside the body.</p></header>
+  <div class="mc-txt">
+    <p>Receptors turn a stimulus into an electrical signal. <b>Interoceptors</b> sense inside the body, <b>exteroceptors</b> the environment, <b>proprioceptors</b> the position of body segments. A stimulus has to be strong enough to open ion channels and reach threshold. Four features survive the trip: <b>modality</b> (a dedicated line for each sense), <b>location</b> (which neurons fire), <b>intensity</b> (how many receptors and how fast they fire) and <b>duration</b> (how long the train of firing lasts).</p>
+    <div class="mc-two"><div><b>Slowly adapting</b><p>Keep firing for as long as the pressure stays. Good for steady pressure and shape.</p></div><div><b>Rapidly adapting</b><p>Fire at the start and end of a stimulus. The Pacinian corpuscle, an onion-like capsule, is tuned to high-frequency vibration.</p></div></div>
+    <div class="mc-lab" id="lab-sg"><h3>Lab: spindle vs tendon organ</h3><p class="mc-lab-hint">Stretch the muscle, then contract it. See which sensor responds.</p>
+      <div class="mc-btns"><button type="button" data-sg="rest" class="on">Rest</button><button type="button" data-sg="stretch">Passive stretch</button><button type="button" data-sg="contract">Contract</button><button type="button" data-sg="coact">Contract with α–γ coactivation</button></div>
+      <svg viewBox="0 0 360 150" class="mc-plot" id="sgFig" aria-label="Muscle spindle and Golgi tendon organ firing"></svg><p class="mc-lab-out" id="sgTxt"></p></div>
+    <h3>Muscle spindles: length and speed</h3><p>Small stretch sensors lying parallel to the normal fibres, especially dense in hand and neck muscles. Inside are three kinds of intrafusal fibre: a <b>dynamic bag</b> (bag 1), a <b>static bag</b> (bag 2) and about five <b>chain</b> fibres. <b>Group Ia</b> afferents wrap all three and report length <em>and</em> speed of stretch. <b>Group II</b> afferents sit on bag 2 and chain fibres and report length only. Gamma motor neurons tune them: <b>dynamic γ</b> boosts speed sensitivity, <b>static γ</b> boosts length sensitivity. Spindles fire even at rest, which keeps a little tension in the muscle: muscle tone.</p>
+    <p><b>Alpha–gamma coactivation.</b> When a muscle shortens, its spindles would go slack and fall silent. Firing gamma alongside alpha tightens the spindle ends, so it keeps reporting during the movement.</p>
+    <h3>Golgi tendon organs: force</h3><p>Sit where muscle meets tendon, in series with the fibres. They sense tension, especially active tension, with a threshold low enough to feel a single motor unit. Ib afferents carry the signal. They are the muscle's main force sensors.</p>
+    <h3>Knowing where your body is</h3><p><b>Kinesthesia</b> is feeling position and movement without looking. Spindles seem to lead: vibrate a muscle and you feel the joint moving when it isn't. Hold your nose while your biceps is vibrated and you can feel your nose "grow" (the Pinocchio illusion). Joint receptors help (people with arthritis or joint replacements position less accurately), and stretching the skin adds to the illusion, which helps tell <em>which</em> finger joint moved.</p>
+    <h3>The route to the brain</h3><p>Touch and muscle signals climb the <b>dorsal column–medial lemniscal pathway</b>: up the same side to the medulla (cuneate nucleus for the arm, gracile for the leg), cross the midline, relay in the thalamus, then reach the somatosensory cortex, which is laid out as a map of the body with more space for sensitive areas.</p>
+  </div>
+  <aside class="mc-check"><h4>Check yourself</h4>
+    <details><summary>Spindle or GTO: which senses tension?</summary><p>The Golgi tendon organ. Spindles sense length and speed of stretch.</p></details>
+    <details><summary>Ia vs II afferents?</summary><p>Ia reports length and velocity (dynamic response). II reports length only.</p></details>
+    <details><summary>Why coactivate alpha and gamma?</summary><p>So the spindle stays taut and keeps sending information while the muscle shortens.</p></details>
+  </aside>
+</div></article>
+
+<article class="mc-ch" id="ch-tracts"><div class="wrap mc-grid">
+  <header><span class="mc-n">07</span><h2>Pain and the pathways down</h2><p class="mc-one">How pain travels up, how the body turns it down, and the highways that carry movement commands to the spinal cord.</p></header>
+  <div class="mc-txt">
+    <h3>Nociceptors</h3>
+    <div class="mc-two"><div><b>Thermal and mechanical</b><p>Extreme heat or cold (above 45°C, below 5°C) or intense pressure. Thinly myelinated Aδ fibres, 5–30 m/s: the sharp, fast "first pain".</p></div><div><b>Polymodal</b><p>Intense mechanical, chemical or thermal stimuli. Unmyelinated C fibres, under 1 m/s: the slow, dull "second pain".</p></div></div>
+    <p>Persistent pain can be <b>nociceptive</b> (from injured tissue, often inflammation, like sprains or arthritis) or <b>neuropathic</b> (from damaged nerves, like CRPS, post-herpetic neuralgia or phantom limb pain).</p>
+    <p>Pain climbs the <b>anterolateral pathway</b>, crossing over within 2–3 spinal segments and splitting into four tracts: spinothalamic (pain and temperature to the sensory cortex), spinoreticular (spreads dull, poorly localized pain, and quiets pain during sleep), spinomesencephalic (to the periaqueductal grey) and spinohypothalamic.</p>
+    <h3>Two ways to turn pain down</h3>
+    <div class="mc-two"><div><b>Descending analgesia</b><p>The periaqueductal grey passes the signal to the rostral ventral medulla, which sends a message down the cord to release the body's own opioids. They cut transmitter release from the first neuron and quiet the second.</p></div><div><b>Gate control</b><p>Rubbing a bumped head helps. Touch fibres excite inhibitory interneurons in the dorsal horn that release GABA and block the slow pain fibres' synapse.</p></div></div>
+    <h3>The motor highways</h3>
+    <div class="mc-table-wrap"><table class="mc-table"><thead><tr><th>Tract</th><th>Starts in</th><th>Main job</th></tr></thead><tbody>
+      <tr><td>Lateral corticospinal</td><td>Primary motor cortex</td><td>Voluntary control of the limbs. 80–85% cross at the pyramids in the medulla.</td></tr>
+      <tr><td>Anterior corticospinal</td><td>Motor cortex</td><td>Trunk muscles. The 15–20% that don't cross at the pyramids cross later in the spinal cord.</td></tr>
+      <tr><td>Rubrospinal</td><td>Red nucleus, midbrain</td><td>Excites flexors, inhibits extensors during gait. Backup when the corticospinal tract is injured.</td></tr>
+      <tr><td>Reticulospinal</td><td>Pons and medulla</td><td>Automatic posture, bracing before you move, stepping patterns.</td></tr>
+      <tr><td>Vestibulospinal</td><td>Vestibular nuclei</td><td>Head stability (medial) and anti-gravity posture (lateral). The cat righting reflex.</td></tr>
+      <tr><td>Corticobulbar</td><td>Motor cortex</td><td>Face, jaw, tongue, throat via cranial nerves. Upper face from both sides, lower face mostly from the opposite side.</td></tr>
+      <tr><td>Tectospinal</td><td>Superior colliculus</td><td>Turns head and eyes toward sights and sounds.</td></tr></tbody></table></div>
+    <p>A brain lesion above the red nucleus produces flexed (decorticate) posturing; below it, extended (decerebrate) posturing.</p>
+  </div>
+  <aside class="mc-check"><h4>Check yourself</h4>
+    <details><summary>Why does rubbing a bump help?</summary><p>Gate control: touch input activates inhibitory interneurons that block pain transmission in the dorsal horn.</p></details>
+    <details><summary>Which tract is the main route for voluntary limb control?</summary><p>The lateral corticospinal tract.</p></details>
+    <details><summary>First vs second pain?</summary><p>First: fast and sharp, Aδ fibres. Second: slow and dull, C fibres.</p></details>
+  </aside>
+</div></article>
+
+<article class="mc-ch" id="ch-reflex"><div class="wrap mc-grid">
+  <header><span class="mc-n">08</span><h2>Spinal reflexes</h2><p class="mc-one">Fast, wired responses run by the spinal cord, and far more flexible than they look.</p></header>
+  <div class="mc-txt">
+    <p>In the cord, the back (dorsal) side handles sensory input and the front (ventral) side holds motor neurons. Most cells are <b>interneurons</b>, the building blocks of reflexes. Every connection from a sensory nerve into the cord is excitatory, so the cord relies on inhibition to filter out what isn't needed. <b>Presynaptic inhibition</b> is selective: it mutes one input without changing the neuron's response to others.</p>
+    <p>Sherrington called the simple reflex "a convenient, if not a probable, fiction": nothing in the nervous system works alone. Today reflexes are seen as context dependent, changing with the task. Each synapse adds at least 0.5 ms, so latency tells you roughly how many synapses are involved.</p>
+    <div class="mc-reflex" id="reflexFig"><div class="mc-btns"><button type="button" data-rf="stretch" class="on">Stretch reflex</button><button type="button" data-rf="gto">Tendon organ reflex</button><button type="button" data-rf="withdraw">Withdrawal + crossed extension</button><button type="button" data-rf="renshaw">Renshaw cell</button></div>
+      <div class="mc-rf-out" id="rfTxt"></div></div>
+    <h3>Studying reflexes in people</h3><p>Stretch a muscle and you see a short-latency burst (under 40 ms, M1) and a long-latency one (over 40–50 ms, M2). The <b>H-reflex</b> is the electrical version: stimulate a mixed nerve, the large Ia fibres fire first and produce the H-wave; turn it up and motor axons fire directly, giving the M-wave.</p>
+    <div class="mc-lab" id="lab-h"><h3>Lab: H-reflex recruitment curve</h3><p class="mc-lab-hint">Increase the stimulus. The H-reflex appears before the M-wave, peaks, then disappears as the M-wave reaches max.</p>
+      <label>Stimulus intensity <output id="hOut">0</output><input type="range" id="hStim" min="0" max="100" value="20"></label>
+      <svg viewBox="0 0 360 170" class="mc-plot" id="hPlot" aria-label="H-reflex and M-wave recruitment curve"></svg><p class="mc-lab-out" id="hTxt"></p></div>
+    <p>Vibrating a tendon at 50–150 Hz builds up a <b>tonic vibration reflex</b> while the H-reflex is suppressed.</p>
+  </div>
+  <aside class="mc-check"><h4>Check yourself</h4>
+    <details><summary>What is reciprocal inhibition?</summary><p>When the agonist is reflexively excited, a Ia inhibitory interneuron relaxes the antagonist.</p></details>
+    <details><summary>What does a Renshaw cell do?</summary><p>It's excited by the motor neuron and inhibits that same neuron: negative feedback that limits firing and removes noise.</p></details>
+    <details><summary>Why does the H-reflex vanish at high stimulus?</summary><p>Signals in the motor axons travelling back toward the cord collide with the reflex volley and cancel it.</p></details>
+  </aside>
+</div></article>
+
+<article class="mc-ch" id="ch-cpg"><div class="wrap mc-grid">
+  <header><span class="mc-n">09</span><h2>Rhythm and central pattern generators</h2><p class="mc-one">Spinal networks that can make walking, breathing and scratching rhythms with no input from the brain or senses.</p></header>
+  <div class="mc-txt">
+    <p>Sherrington's spinal dogs still scratched rhythmically, so the pattern had to live in the cord. Stronger stimuli made the scratch start sooner, push harder and repeat more.</p>
+    <figure class="mc-fig"><svg viewBox="0 0 360 160" role="img" aria-label="Half-centre model alternating flexor and extensor" id="cpgFig"></svg><figcaption>Half-centre model: two groups of interneurons inhibit each other, so steady input becomes alternating flexor and extensor bursts.</figcaption></figure>
+    <p><b>Half-centre model</b> (Graham Brown, 1911). One side stops firing through <b>accommodation</b> (output fades with constant input) and the other kicks in through <b>post-inhibitory rebound</b> (easier to fire right after being inhibited). Because individual muscles can keep their own timing, a refined idea is <b>unit burst generators</b>: one oscillator per joint, linked together.</p>
+    <h3>Turning it on</h3><p>In the intact animal, steady unpatterned drive from the brain switches it on, especially from the <b>mesencephalic locomotor region</b>. Experimentally it can also be started by brainstem stimulation, strong skin input, or drugs that mimic the transmitters involved.</p>
+    <h3>What the senses add</h3><ul><li>Help start and sustain the rhythm.</li><li>Trigger phase changes: extending the hip, sensed by hip flexor spindles, starts the swing.</li><li>Set the size of the output: tendon organs switch from inhibiting to <em>exciting</em> extensors during stance.</li><li>Reflexes change with task and phase, and can even reverse.</li></ul>
+    <h3>Evidence for a human CPG</h3><ul><li>Rhythmic leg movements in people with spinal cord injury, including involuntary stepping when the hip was extended (the Miami study).</li><li>Periodic leg movements during sleep.</li><li>Stimulating the lumbar cord (L2–L3) after complete injury produced stepping.</li><li>Newborns step when supported, before their corticospinal tract has matured, with cat-like phase switching.</li><li>Reflexes that change with phase and task during walking.</li></ul>
+    <h3>Reflexes while walking</h3><p>H-reflexes shrink from standing to walking to running. Skin reflexes rise and fall through the step and can flip sign. If the top of your foot hits something mid-swing, the knee flexes and the ankle adjusts: <b>stumble correction</b>. Muscle and load reflexes work mostly in stance; skin reflexes mostly in swing. Up to 30–60% of soleus activity in stance may come from stretch reflexes. The arms and legs are linked by spinal pathways, which matters for rehab.</p>
+  </div>
+  <aside class="mc-check"><h4>Check yourself</h4>
+    <details><summary>What switches on the locomotor CPG?</summary><p>Steady drive from the brainstem, especially the mesencephalic locomotor region.</p></details>
+    <details><summary>Which sensory signal starts swing?</summary><p>Hip extension, detected by spindles in the hip flexors.</p></details>
+    <details><summary>Give one piece of evidence for a human CPG.</summary><p>Infant stepping, stepping after spinal cord injury, spinal stimulation or sleep leg movements.</p></details>
+  </aside>
+</div></article>
+
+<article class="mc-ch" id="ch-voluntary"><div class="wrap mc-grid">
+  <header><span class="mc-n">10</span><h2>Voluntary movement</h2><p class="mc-one">Any action you mean to make, from reaching for a cup to starting a walk.</p></header>
+  <div class="mc-txt">
+    <p>Areas involved: <b>primary motor cortex</b> (M1), <b>supplementary motor area</b> (SMA), <b>premotor cortex</b> (PMC), prefrontal cortex, primary somatosensory cortex and posterior parietal cortex.</p>
+    <h3>Primary motor cortex</h3><p>Laid out as a body map (the homunculus), with plenty of overlap. Upper motor neurons start here. Each neuron fires most for one direction, and the <b>population</b> together points where the arm will go. When a load opposed the movement, neurons fired harder to get the same motion; when it helped, they fired less. So M1 cares about <em>how</em> (force) as well as <em>what</em> (direction). The map is plastic: it reorganizes after injury and with learning.</p>
+    <h3>Supplementary motor area</h3><p>Runs familiar sequences from memory and coordinates both hands through links across the corpus callosum. Stimulating it can trigger movements on both sides or stop movement. Its neurons fire up to about 800–1,000 ms before you move: the <b>readiness potential</b>, a sign these areas help form the intention to move.</p>
+    <h3>Premotor cortex</h3><p>Dorsal and ventral parts. Helps choose which response fits what you perceive, selects actions and learns skills. <b>Mirror neurons</b> in the ventral part fire when you do an action and when you watch someone else do it, but not when you just see the object.</p>
+  </div>
+  <aside class="mc-check"><h4>Check yourself</h4>
+    <details><summary>What is population coding?</summary><p>Many neurons each tuned to a direction combine to encode where the movement will go.</p></details>
+    <details><summary>What's the readiness potential?</summary><p>SMA and premotor activity that starts about a second before a voluntary movement.</p></details>
+    <details><summary>Where are mirror neurons?</summary><p>The ventral premotor cortex.</p></details>
+  </aside>
+</div></article>
+
+<article class="mc-ch" id="ch-basal"><div class="wrap mc-grid">
+  <header><span class="mc-n">11</span><h2>Basal ganglia</h2><p class="mc-one">The brain's gatekeeper for movement. The default is "do nothing" until a movement is let through.</p></header>
+  <div class="mc-txt">
+    <p>Four nuclei: the <b>striatum</b> (caudate, putamen, nucleus accumbens), <b>globus pallidus</b> (internal and external), <b>subthalamic nucleus</b> and <b>substantia nigra</b> (compacta and reticulata). They form loops from the cortex and back to it through the thalamus, with no direct link to the spinal cord. Four circuits: skeletomotor, oculomotor, prefrontal (executive) and limbic (emotion).</p>
+    <p>Input arrives at the striatum (glutamate, excitatory); output leaves from the internal globus pallidus and substantia nigra reticulata (GABA, inhibitory). Inside, three routes:</p>
+    <div class="mc-three"><div style="--c:#9E2A2B"><b>Hyperdirect</b><p>Fast, straight to the subthalamic nucleus. Global "all stop".</p></div><div style="--c:#557E44"><b>Direct</b><p>The accelerator. Releases the movement you want.</p></div><div style="--c:#3F63A8"><b>Indirect</b><p>The brake. Holds back competing movements.</p></div></div>
+    <p>Dopamine balances them: D1/D5 receptors excite the direct pathway, D2–D4 inhibit the indirect one. The basal ganglia also <b>chunk</b> practised sequences into single units (11 single steps become 4 chunks), which frees up attention.</p>
+    <div class="mc-lab" id="lab-bg"><h3>Lab: accelerator and brake</h3><p class="mc-lab-hint">Pick a state and see what happens to movement.</p>
+      <div class="mc-btns"><button type="button" data-bg="normal" class="on">Healthy</button><button type="button" data-bg="pd">Parkinson's</button><button type="button" data-bg="hd">Huntington's</button><button type="button" data-bg="ldopa">Parkinson's + L-DOPA</button></div>
+      <div class="mc-bg"><div><span>Direct (go)</span><i id="bgGo"></i></div><div><span>Indirect (brake)</span><i id="bgStop"></i></div><div><span>Movement</span><i id="bgMove"></i></div></div><p class="mc-lab-out" id="bgTxt"></p></div>
+    <h3>When the balance breaks</h3>
+    <div class="mc-two"><div><b>Parkinson's: too little movement</b><p>Dopamine neurons in the substantia nigra compacta die; more than 85% are gone before symptoms appear. The indirect brake is overactive. Tremor, rigidity, slowness (bradykinesia), a mask-like face, poor balance reactions, shuffling gait. Usually starts at 40–70 on one side. Treated with L-DOPA, surgery or deep brain stimulation. A contaminated street drug (MPTP) caused sudden Parkinsonism in 1982.</p></div><div><b>Huntington's: too much movement</b><p>Inherited, starts at 30–50. Striatal GABA neurons are lost, the indirect brake weakens, and the motor cortex is over-driven: involuntary dance-like movements (chorea), dystonia and cognitive decline.</p></div></div>
+    <p>Because the loops include thinking and emotion, imbalances also show up as impulsivity and OCD on one side, apathy and depression on the other.</p>
+  </div>
+  <aside class="mc-check"><h4>Check yourself</h4>
+    <details><summary>Which pathway is the accelerator?</summary><p>The direct pathway. The indirect pathway is the brake; the hyperdirect pathway is the emergency stop.</p></details>
+    <details><summary>What dies in Parkinson's disease?</summary><p>Dopamine-producing neurons in the substantia nigra pars compacta.</p></details>
+    <details><summary>Hypokinetic or hyperkinetic: Huntington's?</summary><p>Hyperkinetic (too much movement), from a weak indirect pathway.</p></details>
+  </aside>
+</div></article>
+
+<article class="mc-ch" id="ch-cerebellum"><div class="wrap mc-grid">
+  <header><span class="mc-n">12</span><h2>Cerebellum</h2><p class="mc-one">About 10% of the brain's volume but more than half its neurons. It compares what you meant to do with what happened, and fixes the difference.</p></header>
+  <div class="mc-txt">
+    <p>It gets about 40 times more input than it sends out, mostly sensory, from the spinal cord, brainstem and cortex. It doesn't move muscles directly; it adjusts the descending motor systems. It works feed-forward and learns from mistakes.</p>
+    <div class="mc-three"><div style="--c:#2F6E8A"><b>Vestibulocerebellum</b><p>Balance in standing and walking, and eye movements. Input from the inner ear and vision.</p></div><div style="--c:#557E44"><b>Spinocerebellum</b><p>Ongoing movement, muscle tone, posture, gait and speech. Input from proprioceptors and skin.</p></div><div style="--c:#3B2752"><b>Cerebrocerebellum</b><p>Starting movements, timing agonist–antagonist bursts, and motor learning.</p></div></div>
+    <p>Three layers (molecular, Purkinje, granular), three fibre types (parallel, mossy, climbing) and five cell types. <b>Purkinje cells</b> are the only way out of the cerebellar cortex, and the deep nuclei (fastigial, interposed, dentate) are the only way out of the cerebellum.</p>
+    <p><b>The comparator.</b> The cortex sends a copy of the motor command (efference copy). The body reports what actually happened (sensory reafference). The cerebellum compares the two and adjusts the next command.</p>
+    <div class="mc-lab" id="lab-cb"><h3>Lab: learning from mistakes</h3><p class="mc-lab-hint">Reach for the target again and again. The cerebellum shrinks the error each time. Then switch on cerebellar damage.</p>
+      <svg viewBox="0 0 360 150" class="mc-plot" id="cbFig" aria-label="Reaching toward a target"></svg>
+      <div class="mc-btns"><button type="button" id="cbReach" class="on">Reach</button><button type="button" id="cbReset">Reset</button><label class="mc-tog"><input type="checkbox" id="cbDmg"> Cerebellar damage</label></div><p class="mc-lab-out" id="cbTxt"></p></div>
+    <h3>When it's damaged</h3><p>Problems show on the <em>same</em> side as the damage, and strength and sensation are spared. Signs: <b>hypotonia</b> (floppy, pendular reflexes), <b>ataxia</b> (poor coordination, slow starts, wrong range and force), <b>intention tremor</b> (shaking near the end of a reach), <b>dysarthria</b> (slurred speech), a wide-based unsteady gait, <b>dysmetria</b> (over- or undershooting) and <b>dysdiadochokinesia</b> (trouble with quick alternating movements).</p>
+  </div>
+  <aside class="mc-check"><h4>Check yourself</h4>
+    <details><summary>What is the only output of the cerebellar cortex?</summary><p>Purkinje cells.</p></details>
+    <details><summary>What is efference copy?</summary><p>An internal copy of the motor command, sent to areas like the cerebellum so they can predict and compare.</p></details>
+    <details><summary>Cerebellar damage on the left affects which side?</summary><p>The left (same) side.</p></details>
+  </aside>
+</div></article>
+
+</div>
+
+<section id="readings" class="mc-read-sec"><div class="wrap"><div class="sec-head"><h2>Go deeper.</h2><p>The four papers that come with the course, in a few lines each.</p></div>
+  <div class="mc-reads">
+    <article><p class="pk">Muscle fibre types</p><h3>Can training change your fibre types?</h3><p>Endurance athletes have lots of type I fibres and power athletes lots of IIa and IIx, but long-term studies hadn't agreed on whether training shifts them. Many fibres are hybrids that carry more than one myosin type, and only single-fibre analysis catches those. With that method, fibres clearly move between hybrid and pure types, and between slow and fast. Heavy resistance training (above 70% of 1RM) mostly shifts IIx and IIx/IIa hybrids toward pure IIa.</p><p class="mc-ref">Plotkin, Roberts, Haun &amp; Schoenfeld. Muscle fiber type transitions with exercise training: shifting perspectives. <i>Sports</i>, 2021.</p></article>
+    <article><p class="pk">Doublets</p><h3>When a motor neuron fires twice, fast</h3><p>Some motor units fire repeated doublets: two spikes about 5–6 ms apart, followed by a longer pause. They showed up in about 54% of low-threshold units in trapezius and 36% in triceps, usually starting right at recruitment, all or none, and only at certain contraction levels. Firing could suddenly "jump" back to single spikes. The pattern fits plateau potentials seen in animal motor neurons.</p><p class="mc-ref">Kudina &amp; Andreeva. Repetitive doublet firing of motor units: evidence for plateau potentials in human motoneurones? <i>Exp Brain Res</i>, 2010.</p></article>
+    <article><p class="pk">EMG normalization</p><h3>Raw EMG can tell you the wrong story</h3><p>In one person doing a trunk curl, raw EMG made the lower rectus abdominis look like it worked at only 60.9% of the upper part. Normalized to a maximal contraction, the two were equal. Skin, fat and electrode placement change raw amplitude, so raw values shouldn't be compared directly.</p><p class="mc-ref">Lehman &amp; McGill. The importance of normalization in the interpretation of surface electromyography: a proof of principle. <i>J Manipulative Physiol Ther</i>, 1999.</p></article>
+    <article><p class="pk">EMG decomposition</p><h3>Pulling single motor units out of the signal</h3><p>Decomposition splits a needle EMG recording into the trains of individual motor unit potentials. A key step is describing each potential with features. Testing many wavelet families on simulated signals, db2, coif1, sym5, bior2.2, bior4.4 and rbior2.2 were best at telling motor units apart, and principal component analysis could shrink the features further.</p><p class="mc-ref">Ghofrani Jahromi, Parsaei, Zamani &amp; Dehbozorgi. Comparative analysis of wavelet-based feature extraction for intramuscular EMG signal decomposition. <i>J Biomed Phys Eng</i>, 2017.</p></article>
+  </div>
+</div></section>
+
+<section id="labs" class="dark mc-labs-sec"><div class="wrap"><div class="sec-head"><h2>Labs.</h2><p>Six hands-on models live inside the chapters. Tap one to jump to it.</p></div>
+  <div class="course-grid"><a class="course-card" href="#lab-lt"><span class="pk">Chapter 3</span><h3>Length and speed</h3><p>Slide a sarcomere longer or shorter, push it faster or slower, and watch force change.</p></a><a class="course-card" href="#lab-size"><span class="pk">Chapter 4</span><h3>Size principle</h3><p>Turn up the drive and watch motor units switch on, smallest first.</p></a><a class="course-card" href="#lab-sg"><span class="pk">Chapter 6</span><h3>Spindle vs tendon organ</h3><p>Stretch and contract a muscle and see which sensor speaks up.</p></a><a class="course-card" href="#lab-h"><span class="pk">Chapter 8</span><h3>H-reflex</h3><p>Build the recruitment curve that clinicians use to test reflexes.</p></a><a class="course-card" href="#lab-bg"><span class="pk">Chapter 11</span><h3>Accelerator and brake</h3><p>See how dopamine balance explains Parkinson's and Huntington's.</p></a><a class="course-card" href="#lab-cb"><span class="pk">Chapter 12</span><h3>Learning from mistakes</h3><p>Watch the cerebellum shrink your reaching error, and what damage does.</p></a></div>
+</div></section>
+
+<section id="quiz" class="mc-quiz-sec"><div class="wrap"><div class="sec-head"><h2>Test yourself.</h2><p>Twelve questions, one from each chapter. Your best score is saved on this device.</p></div>
+  <div class="mc-quiz" id="mcQuiz"></div>
+</div></section>
+
+</main>
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <div><div class="big">Master the<br>machine.</div><p style="margin-top:16px">Kinesiology, psychology and philosophy for the body you live in.</p></div>
+      <div><h6>Learn</h6><a href="motor-control.html">Motor control</a><a href="learn.html#videos">Videos</a><a href="learn.html#courses">Courses</a><a href="learn.html#blog">Research explained</a><a href="index.html#trilogy">Trilogy</a></div>
+      <div><h6>Tools</h6><a href="index.html#finder">Injury finder</a><a href="tools.html#calculators">Calculators</a><a href="tools.html#selftest">Mobility self-test</a><a href="tools.html#musclemap">Muscle map</a><a href="free-plan.html">Free 2-week plan</a></div>
+      <div><h6>Connect</h6><a href="https://www.instagram.com/yazanjaafari/" target="_blank" rel="noopener">Instagram @yazanjaafari</a><a href="about.html#book">Book a free call</a><a href="plans.html">Plans</a><a href="about.html">About</a></div>
+    </div>
+    <div class="bottom"><span>© <span id="yr"></span> Master the Machine, Yazan Jafari</span><span>Educational content only. Not medical advice.</span></div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/motor.js"></script>
+</body>
+</html>
