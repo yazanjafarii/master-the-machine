@@ -61,9 +61,9 @@ export function createRiver(root) {
   const canvas = $('canvas', root), labels = $('.rv-labels', root);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.75 : 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor('#5c5e6e');
-  const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#a6938a', .0044);
+  const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#a8837e', .0044);
   const cam = new THREE.PerspectiveCamera(52, 1, .1, 900);
-  scene.add(new THREE.HemisphereLight('#d9d0c8', '#24401f', 1.15)); const moon = new THREE.DirectionalLight('#ffd2a0', 2.25); moon.position.copy(SUN).multiplyScalar(100); scene.add(moon); scene.add(moon.target);
+  scene.add(new THREE.HemisphereLight('#e0c6c0', '#24401f', 1.15)); const moon = new THREE.DirectionalLight('#ffcb8c', 2.25); moon.position.copy(SUN).multiplyScalar(100); scene.add(moon); scene.add(moon.target);
   // soft sunset shadows from trees, animals and hills, in a box that travels with the camera
   const LDIR = SUN.clone().setY(.36).normalize(); renderer.shadowMap.enabled = true; renderer.shadowMap.type = TOUCH ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   moon.castShadow = true; moon.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048); Object.assign(moon.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 420 }); moon.shadow.camera.updateProjectionMatrix(); moon.shadow.bias = -.0004; moon.shadow.normalBias = .5; moon.shadow.radius = 3;
