@@ -61,9 +61,9 @@ export function createRiver(root) {
   const canvas = $('canvas', root), labels = $('.rv-labels', root);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.75 : 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor('#5c5e6e');
-  const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#9a8a88', .0046);
+  const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#8e9aa0', .0044);
   const cam = new THREE.PerspectiveCamera(52, 1, .1, 900);
-  scene.add(new THREE.HemisphereLight('#c4d0e6', '#3c3a22', 1.1)); const moon = new THREE.DirectionalLight('#ffb27a', 2.6); moon.position.copy(SUN).multiplyScalar(100); scene.add(moon); scene.add(moon.target);
+  scene.add(new THREE.HemisphereLight('#c8d8ec', '#2e4a24', 1.15)); const moon = new THREE.DirectionalLight('#ffe4c8', 2.25); moon.position.copy(SUN).multiplyScalar(100); scene.add(moon); scene.add(moon.target);
   // soft sunset shadows from trees, animals and hills, in a box that travels with the camera
   const LDIR = SUN.clone().setY(.36).normalize(); renderer.shadowMap.enabled = true; renderer.shadowMap.type = TOUCH ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   moon.castShadow = true; moon.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048); Object.assign(moon.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 420 }); moon.shadow.camera.updateProjectionMatrix(); moon.shadow.bias = -.0004; moon.shadow.normalBias = .5; moon.shadow.radius = 3;
@@ -101,7 +101,7 @@ export function createRiver(root) {
     mat.side = THREE.DoubleSide; const m = new THREE.Mesh(g, mat); scene.add(m); return m;
   }
   const HALF = s => Math.max(Math.abs(OFF('k', s)), Math.abs(OFF('f', s))) + 6 + 20 * Math.exp(-(((s - L0) / 20) ** 2));
-  const bedMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, fogColor: { value: new THREE.Color('#9a8a88') }, a: { value: COL.k }, b: { value: COL.p }, c: { value: COL.f }, moon: { value: SUN } },
+  const bedMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, fogColor: { value: new THREE.Color('#8e9aa0') }, a: { value: COL.k }, b: { value: COL.p }, c: { value: COL.f }, moon: { value: SUN } },
     vertexShader: BED_VS, fragmentShader: BED_FS(L0) });
   strip(s => C(s).add(NRM(s).multiplyScalar(-HALF(s))).setY(-.3), s => C(s).add(NRM(s).multiplyScalar(HALF(s))).setY(-.3), 40, bedMat);
   const streamMats = {};
@@ -146,7 +146,7 @@ export function createRiver(root) {
     const det = k * (ridge(s * side * .9, d) ** 2 * 2.6 * (.4 + base * .05) * (1 - .65 * Math.min(1, Math.max(0, (d - 26) / 40))) + Math.sin(s * .53 + d * .71 + side) * Math.sin(d * .47 - s * .31) * .9 + Math.sin(s * 1.37 + d * 1.13) * .25);
     const lakeSide = Math.max(0, Math.min(1, (s - (L0 - 12)) / 22)), wall = lakeSide * Math.max(0, Math.min(1, (d - 20) / 26)) * 26;
     return (1 - .88 * Math.exp(-(((s - L0) / 75) ** 2))) * (base + det) + wall * (.7 + .3 * noise(s * .5, d * .5)); };
-  const _g1 = new THREE.Color('#3e7d36'), _g2 = new THREE.Color('#1f582d'), _rk = new THREE.Color('#77705f'), _sn = new THREE.Color('#ffffff'), _mud = new THREE.Color('#5a4a38'), _bc = new THREE.Color();
+  const _g1 = new THREE.Color('#3f8a35'), _g2 = new THREE.Color('#1d5e2c'), _rk = new THREE.Color('#77705f'), _sn = new THREE.Color('#ffffff'), _mud = new THREE.Color('#5a4a38'), _bc = new THREE.Color();
   for (const side of [-1, 1]) {
     strip(s => C(s).add(NRM(s).multiplyScalar(side * HALF(s))), s => C(s).add(NRM(s).multiplyScalar(side * (HALF(s) + 120))), TOUCH ? 72 : 96, bankMat,
       (s, u) => { const d = u * 120, h = bankH(s, d, side), v = noise(s * 2.3 + 7, d * 1.9);
@@ -239,6 +239,15 @@ export function createRiver(root) {
 
   /* ---------- the atom: every thinker bursts out of you and finds their place ---------- */
   const AR = 11 * 1.15, atomG = new THREE.Group(); atomG.position.copy(lakeC).setY(8.4); atomG.rotation.y = you.rotation.y; scene.add(atomG);
+  const bubble = new THREE.Mesh(new THREE.SphereGeometry(AR + 4.6, 72, 48), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    uniforms: { t: { value: 0 }, a: { value: 0 } },
+    vertexShader: 'varying vec3 vN, vV, vP; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vP = position; vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: `uniform float t, a; varying vec3 vN, vV, vP;
+      void main(){ float f = pow(1. - abs(dot(normalize(vN), normalize(vV))), 2.2);
+        float band = sin(vP.y * .55 + sin(vP.x * .3 + t * .4) * 1.6 + t * .25) * .5 + .5;      // drifting soap-film bands
+        vec3 film = .55 + .45 * cos(6.2832 * (f * 1.3 + band * .35 + t * .03 + vec3(0., .33, .67)));
+        float al = (f * .5 + .025 + band * f * .25) * a; gl_FragColor = vec4(film * al, 1.); }` }));
+  bubble.renderOrder = 5; atomG.add(bubble);   // a thin soap-bubble skin holding the trilogy together
   const AHUB = { p: new THREE.Vector3(0, AR, 0), k: new THREE.Vector3(-AR * .866, -AR * .5, 0), f: new THREE.Vector3(AR * .866, -AR * .5, 0) };
   const bodyC = lakeC.clone().setY(4);
   const burst = spr(new THREE.Color('#fff4e0'), 4, false, 0); burst.position.copy(bodyC); scene.add(burst);   // the flash when the trilogy breaks open
@@ -376,7 +385,7 @@ export function createRiver(root) {
         if (st.tph >= 1 && st.ph > .9) return;   // inside the atom a drag is a swipe, read when the finger lifts   // inside the map: look around freely
     scrollBy(-dy * (TOUCH ? .5 : .35)); if (st.ph > .3) st.toy = Math.max(-.8, Math.min(.8, st.toy - dx * .006)); else st.tyaw = Math.max(-1, Math.min(1, st.tyaw - dx * .004));
   });
-  const up = e => { if (!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId); st.pd = 0; if (moved >= 8 && down && st.tph >= 1 && st.ph > .9) ex.swipe(e.clientX - down.x, e.clientY - down.y); if (moved < 8 && down) { const n = pick(down.x, down.y); if (n) select(n.id); else if (st.sel) select(null); } down = null; };
+  const up = e => { if (!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId); st.pd = 0; if (moved >= 8 && down && st.tph >= 1 && st.ph > .9) ex.swipe(e.clientX - down.x, e.clientY - down.y); if (moved < 8 && down) { const n = pick(down.x, down.y); if (n && ex && ex.active && lanterns[n.id]) ex.goTo(n.id); else if (n) select(n.id); else if (st.sel) select(null); } down = null; };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   root.addEventListener('wheel', e => { if (e.target.closest('.rv-panel')) return; e.preventDefault(); scrollBy(e.deltaY * .12); st.play = false; syncPlay(); }, { passive: false });
   addEventListener('keydown', e => { if (e.target.closest('input')) return;
@@ -398,7 +407,8 @@ export function createRiver(root) {
 
   /* ---------- loop ---------- */
   let last = performance.now();
-  function resize() { const w = canvas.clientWidth, h = canvas.clientHeight, pr = renderer.getPixelRatio(); if (canvas.width !== Math.floor(w * pr) || canvas.height !== Math.floor(h * pr)) { renderer.setSize(w, h, false); cam.aspect = w / Math.max(h, 1); cam.updateProjectionMatrix(); } }
+  let post = null; import('./river-post.js').then(m => { post = m.createPost(renderer, scene, cam, TOUCH); post.setSize(canvas.clientWidth, canvas.clientHeight); }).catch(e => console.warn('post', e));
+  function resize() { const w = canvas.clientWidth, h = canvas.clientHeight, pr = renderer.getPixelRatio(); if (canvas.width !== Math.floor(w * pr) || canvas.height !== Math.floor(h * pr)) { renderer.setSize(w, h, false); if (post) post.setSize(w, h); cam.aspect = w / Math.max(h, 1); cam.updateProjectionMatrix(); } }
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000), t = now / 1000; last = now; resize();
@@ -410,6 +420,7 @@ export function createRiver(root) {
     cam.position.copy(c).add(n.multiplyScalar(st.yaw * 14)); cam.position.y = 7.5 + st.lift * .6 + endC * 1.5 + Math.sin(t * .5) * .15;
     let look = st.sel && st.ph < .5 ? lanterns[st.sel].pos.clone().lerp(ahead.setY(1.5), .35) : ahead.setY(1.8).lerp(lakeC.clone().setY(9), endC);
     if (st.ph > .001) { const e = st.ph * st.ph * (3 - 2 * st.ph), A0 = atomG.position, d0 = TAN(L0 - 20).multiplyScalar(-1).setY(0).normalize(), cy = Math.cos(st.oy), sy = Math.sin(st.oy);
+      st.adir = d0;
       const dir = new THREE.Vector3(d0.x * cy + d0.z * sy, 0, -d0.x * sy + d0.z * cy), asp = canvas.clientWidth / Math.max(1, canvas.clientHeight), dist = (asp < .8 ? 84 : asp < 1.2 ? 64 : 49) * (1.5 - .5 * sstep(.3, 1, st.ph));
       const z = st.zoom, zE = z * z * (3 - 2 * z), dz = dist * (1 - .82 * zE), cp = Math.cos(st.pit), spt = Math.sin(st.pit);
       if (st.focus && lanterns[st.focus]) st.fp.lerp(lanterns[st.focus].pos, Math.min(1, dt * 1.5)); else st.fp.lerp(A0, Math.min(1, dt * 1.5));
@@ -443,7 +454,7 @@ export function createRiver(root) {
       focLine.geometry.setFromPoints(pts.length ? pts : [new THREE.Vector3(), new THREE.Vector3()]); focLine.material.color.copy(HL ? lanterns[HL].col : COL.k).lerp(new THREE.Color('#fff'), .35); focA = 0; }
     focA = Math.min(1, focA + dt * 1.6); focLine.material.opacity = HL && st.ph > .9 ? focA * .95 : 0;
     { const P0 = st.ph, e = P0 * P0 * (3 - 2 * P0), dimA = HL || st.filter || st.thread ? .35 : 1;
-      atomG.visible = P0 > .002; aLineMat.opacity = Math.max(0, (P0 - .62) / .38) * .9 * dimA;
+      atomG.visible = P0 > .002; bubble.material.uniforms.t.value = t; bubble.material.uniforms.a.value = sstep(.08, .4, P0); bubble.rotation.y = t * .03; aLineMat.opacity = Math.max(0, (P0 - .62) / .38) * .9 * dimA;
       atomG.updateMatrixWorld();
       for (const h of aHubs) { const k = easeO((P0 - .03) / .36), on = !st.filter || st.filter === h.f; h.g.scale.setScalar(Math.max(.001, k)); h.orb.material.uniforms.k.value = k * (on ? 1 : .3); h.heart.material.opacity = k * (on ? 1 : .3); h.cor.material.opacity = k * .45 * (on ? 1 : .3);
         h.heart.scale.setScalar(1.6 * (1 + Math.sin(t * 1.4) * .12)); h.rs.forEach(r => { r.rotation.z += dt * r.userData.spin; r.material.opacity = k * .55; r.children[0].material.opacity = k; }); }
@@ -475,7 +486,7 @@ export function createRiver(root) {
       st.vo = (st.vo || 0) + (want - (st.vo || 0)) * .08; st.vx = (st.vx || 0) + (wantX - (st.vx || 0)) * .2;
       if (Math.abs(st.vo) > .5 || Math.abs(st.vx) > .5) cam.setViewOffset(W0, H0, st.vx, st.vo, W0, H0); else if (cam.view) cam.clearViewOffset(); }
     cam.getWorldDirection(shF); shF.y = 0; shF.normalize(); { const c = cam.position.clone().addScaledVector(shF, 34); const step = 120 / moon.shadow.mapSize.x; c.x = Math.round(c.x / step) * step; c.z = Math.round(c.z / step) * step; c.y = 0; moon.target.position.copy(c); moon.position.copy(c).addScaledVector(LDIR, 200); }
-    renderer.render(scene, cam);
+    if (post) { const bs = ex && ex.active ? .12 : .3; post.bloom.strength += (bs - post.bloom.strength) * Math.min(1, dt * 2); post.render(); } else renderer.render(scene, cam);
     // labels near the camera
     const W = canvas.clientWidth, H = canvas.clientHeight, boxes = [];
     // labels fade smoothly: shown labels keep priority, nearer labels win collisions, nothing pops on and off
@@ -502,7 +513,7 @@ export function createRiver(root) {
       el.style.opacity = ((nd.id === HL ? 1 : far) * el._a).toFixed(3); el.style.pointerEvents = (nd.kind === 'person' || nd.kind === 'hub') && el._a > .5 ? 'auto' : 'none'; el.classList.toggle('on', nd.id === HL || (linked && linked.has(nd.id))); el._v = 1;
     }
     // HUD
-    const y = Y(s + 4); yearEl.textContent = s > END + 16 ? 'Today' : fmtYear(Math.min(2026, y));
+    const y = Y(s + 4); yearEl.textContent = s > END + 16 ? 'Today' : fmtYear(Math.max(-500, Math.min(2026, y)));
     let ei = 0; ERAS.forEach((e, i) => { if (s + 18 >= e.s) ei = i; }); if (st.ph > .5) ei = ERAS.length;
     if (ei !== lastEra) { lastEra = ei; eraEl.classList.remove('in'); void eraEl.offsetWidth; const E = ERAS[ei] || { name: 'Everything, connected', sub: '67 thinkers, three fields, one machine' }; eraEl.innerHTML = `<b>${esc(E.name)}</b><span>${esc(E.sub)}</span>`; eraEl.classList.add('in'); }
     handle.style.left = Math.min(100, s / SMAX * 100 + st.ph * 1.5) + '%';
