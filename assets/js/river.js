@@ -194,7 +194,7 @@ export function createRiver(root) {
       uniforms: { t: { value: 0 }, a: { value: COL.k }, b: { value: COL.p }, c: { value: COL.f }, k: { value: 0 } },
       vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); vY=position.y; gl_Position=projectionMatrix*mv; }',
       fragmentShader: `uniform float t; uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform float k; varying vec3 vN; varying vec3 vV; varying float vY;
-        void main(){ float f=pow(1.-abs(dot(vN,vV)),2.); float h=clamp(vY/1.78,0.,1.);
+        void main(){ float f=pow(max(0.,1.-abs(dot(vN,vV))),2.); float h=clamp(vY/1.78,0.,1.);
           vec3 col=mix(h<.5?mix(a,c,h*2.):mix(c,b,(h-.5)*2.),vec3(1.),.25);
           float scan=smoothstep(.0,.02,abs(fract(vY*14.-t*.6)-.5)-.44); float rise=smoothstep(h-.02,h+.02,k*1.05);
           float sweep=exp(-pow((h-fract(t*.12))*18.,2.));
@@ -243,7 +243,7 @@ export function createRiver(root) {
     uniforms: { t: { value: 0 }, a: { value: 0 } },
     vertexShader: 'varying vec3 vN, vV, vP; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vP = position; vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: `uniform float t, a; varying vec3 vN, vV, vP;
-      void main(){ float f = pow(1. - abs(dot(normalize(vN), normalize(vV))), 2.2);
+      void main(){ float f = pow(max(0., 1. - abs(dot(normalize(vN), normalize(vV)))), 2.2);
         float band = sin(vP.y * .55 + sin(vP.x * .3 + t * .4) * 1.6 + t * .25) * .5 + .5;      // drifting soap-film bands
         vec3 film = .55 + .45 * cos(6.2832 * (f * 1.3 + band * .35 + t * .03 + vec3(0., .33, .67)));
         float al = (f * .5 + .025 + band * f * .25) * a; gl_FragColor = vec4(film * al, 1.); }` }));
@@ -273,7 +273,7 @@ export function createRiver(root) {
   const aPulses = []; for (let i = 0; i < (TOUCH ? 50 : 90); i++) { const sp = spr('#ffffff', .4, true, 0); atomG.add(sp); aPulses.push({ s: sp, c: null, t: Math.random(), v: .2 + Math.random() * .3 }); }
   const fresM = col => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { c: { value: col }, k: { value: 0 } },
     vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }',
-    fragmentShader: 'uniform vec3 c; uniform float k; varying vec3 vN; varying vec3 vV; void main(){ float f=pow(1.-abs(dot(vN,vV)),2.2); gl_FragColor=vec4(c*(0.25+f*1.6)*k,1.); }' });
+    fragmentShader: 'uniform vec3 c; uniform float k; varying vec3 vN; varying vec3 vV; void main(){ float f=pow(max(0.,1.-abs(dot(vN,vV))),2.2); gl_FragColor=vec4(c*(0.25+f*1.6)*k,1.); }' });
   const aHubs = [];
   for (const f of ['k', 'p', 'f']) { const g = new THREE.Group(); g.position.copy(AHUB[f]); atomG.add(g);
     const orb = new THREE.Mesh(new THREE.SphereGeometry(1.25, 48, 32), fresM(COL[f].clone())); g.add(orb);
@@ -401,14 +401,14 @@ export function createRiver(root) {
   /* ---------- HUD ---------- */
   const eraEl = $('.rv-era-now', root), yearEl = $('.rv-year', root), endEl = $('.rv-end', root), hintEl = $('.rv-atom-hint', root);
   endEl.querySelector('[data-connect]').onclick = toAtom;
-  ex = createExplorer({ st, hintEl, people, FIELDS: T.FIELDS, CONCEPTS: window.TRILOGY_CONCEPTS || {}, lanterns, atomCenter: () => atomG.position, hubPos: f => aHubs.find(h => h.f === f).g.getWorldPosition(new THREE.Vector3()), select, esc, onBack: () => { st.tph = 0; st.toy = 0; st.focus = null; } });
+  ex = createExplorer({ groundAt, st, hintEl, people, FIELDS: T.FIELDS, CONCEPTS: window.TRILOGY_CONCEPTS || {}, lanterns, atomCenter: () => atomG.position, hubPos: f => aHubs.find(h => h.f === f).g.getWorldPosition(new THREE.Vector3()), select, esc, onBack: () => { st.tph = 0; st.toy = 0; st.focus = null; } });
   endEl.querySelector('[data-again]').onclick = () => { endEl.classList.remove('in'); st.play = false; syncPlay(); travelTo(30); };
   let lastEra = -1;
 
   /* ---------- loop ---------- */
   let last = performance.now();
   let post = null; import('./river-post.js').then(m => { post = m.createPost(renderer, scene, cam, TOUCH); post.setSize(canvas.clientWidth, canvas.clientHeight); }).catch(e => console.warn('post', e));
-  function resize() { const w = canvas.clientWidth, h = canvas.clientHeight, pr = renderer.getPixelRatio(); if (canvas.width !== Math.floor(w * pr) || canvas.height !== Math.floor(h * pr)) { renderer.setSize(w, h, false); if (post) post.setSize(w, h); cam.aspect = w / Math.max(h, 1); cam.updateProjectionMatrix(); } }
+  function resize() { const w = canvas.clientWidth, h = canvas.clientHeight, pr = renderer.getPixelRatio(); if (canvas.width !== Math.floor(w * pr) || canvas.height !== Math.floor(h * pr)) { renderer.setSize(w, h, false); if (post) post.setSize(w, h); cam.aspect = w / Math.max(h, 1); cam.fov = cam.aspect < .8 ? 60 : 52; cam.updateProjectionMatrix(); } }
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(.1, (now - last) / 1000), t = now / 1000; last = now; resize();
@@ -421,11 +421,11 @@ export function createRiver(root) {
     let look = st.sel && st.ph < .5 ? lanterns[st.sel].pos.clone().lerp(ahead.setY(1.5), .35) : ahead.setY(1.8).lerp(lakeC.clone().setY(9), endC);
     if (st.ph > .001) { const e = st.ph * st.ph * (3 - 2 * st.ph), A0 = atomG.position, d0 = TAN(L0 - 20).multiplyScalar(-1).setY(0).normalize(), cy = Math.cos(st.oy), sy = Math.sin(st.oy);
       st.adir = d0;
-      const dir = new THREE.Vector3(d0.x * cy + d0.z * sy, 0, -d0.x * sy + d0.z * cy), asp = canvas.clientWidth / Math.max(1, canvas.clientHeight), dist = (asp < .8 ? 84 : asp < 1.2 ? 64 : 49) * (1.5 - .5 * sstep(.3, 1, st.ph));
+      const dir = new THREE.Vector3(d0.x * cy + d0.z * sy, 0, -d0.x * sy + d0.z * cy), asp = canvas.clientWidth / Math.max(1, canvas.clientHeight), dist = (asp < .8 ? 70 : asp < 1.2 ? 60 : 49) * (1.5 - .5 * sstep(.3, 1, st.ph));
       const z = st.zoom, zE = z * z * (3 - 2 * z), dz = dist * (1 - .82 * zE), cp = Math.cos(st.pit), spt = Math.sin(st.pit);
       if (st.focus && lanterns[st.focus]) st.fp.lerp(lanterns[st.focus].pos, Math.min(1, dt * 1.5)); else st.fp.lerp(A0, Math.min(1, dt * 1.5));
       const al = st.sel ? lanterns[st.sel].pos.clone().lerp(A0, .55) : A0.clone().lerp(st.fp, zE * .75);
-      const ac = al.clone().addScaledVector(dir, dz * cp).add(new THREE.Vector3(0, 9 * (1 - zE) + spt * dz, 0)); if (ac.y < 1.2) ac.y = 1.2; cam.position.lerp(ac, e);
+      const ac = al.clone().addScaledVector(dir, dz * cp).add(new THREE.Vector3(0, 9 * (1 - zE) + spt * dz, 0)); if (ac.y < 1.2) ac.y = 1.2; { const gl = groundAt(ac); if (gl > .3) ac.y = Math.max(ac.y, gl + 14 * Math.min(1, gl * .5 + .4)); } cam.position.lerp(ac, e);   // over land, rise above the treetops
       look = look.lerp(al, e); }
     if (st.ph > .9) { ex.camera(dt, cam, look); if (!st.cs) { st.cs = cam.position.clone(); st.ls = look.clone(); }   // inside the atom every move glides
       const k = 1 - Math.exp(-dt * 2.2); st.cs.lerp(cam.position, k); st.ls.lerp(look, k); cam.position.copy(st.cs); look.copy(st.ls); } else st.cs = null;
