@@ -20,7 +20,7 @@ export function buildFauna({ scene, root, rng, TOUCH, C, NRM, TAN, HALF, L0, SMA
     const w = Object.assign(a, { kind, K, home, side, s: home + rnd(-8, 8), d: d0 ?? rnd(K.d[0], K.d[1]), phi: rnd(-3.1, 3.1), ts: 0, td: 0, state: 'idle', timer: rnd(0, 4), speed: 0, p: rnd(0, 6), fan: 0, look: 0, wob: rnd(0, 6) });
     pickTarget(w); walkers.push(w); return w; }
   function pickTarget(w) { for (let i = 0; i < 8; i++) { const ts = w.home + rnd(-w.K.range, w.K.range), td = rnd(w.K.d[0], w.K.d[1]);
-      if (ts > 12 && ts < SMAX + 4 && bankH(ts, td, w.side) < 6.5) { w.ts = ts; w.td = td; return; } } w.ts = w.home; w.td = w.K.d[0] + 1; }
+      if (ts > 12 && ts < SMAX + 4 && bankH(ts, td, w.side) < 6.5 && Math.abs(bankH(ts, td + 1.2, w.side) - bankH(ts, td - 1.2, w.side)) < 1.1) { w.ts = ts; w.td = td; return; } } w.ts = w.home; w.td = w.K.d[0] + 1; }
   const along = (n, kind, s0, s1, extra) => { for (let i = 0; i < n; i++) addWalker(kind, s0 + (i + R()) * (s1 - s0) / n, R() < .5 ? -1 : 1, extra); };
   along(TOUCH ? 20 : 32, 'deer', 30, SMAX - 90); along(TOUCH ? 5 : 9, 'wolf', 60, SMAX - 90); along(TOUCH ? 6 : 10, 'fox', 50, SMAX - 80); along(TOUCH ? 6 : 10, 'bear', 50, SMAX - 100); along(TOUCH ? 5 : 8, 'peacock', 60, SMAX - 90);
   // the lake shore at the end, where the camera rests: a little gathering of everyone
@@ -39,7 +39,7 @@ export function buildFauna({ scene, root, rng, TOUCH, C, NRM, TAN, HALF, L0, SMA
   const fishLaunch = (f, camS) => { const nearEnd = camS > SMAX - 70;
     const s = nearEnd && R() < .7 ? rnd(L0 - 55, L0 + 6) : camS + rnd(-6, 70); if (s < 8 || s > L0 + 12) { f.wait = rnd(.3, 1.5); return; }
     f.s0 = s; f.lat = rnd(-1, 1) * (HALF(s) - 2.5); f.p0 = C(s).add(NRM(s).multiplyScalar(f.lat)); const ang = rnd(-3.14, 3.14); f.dir = TAN(s).multiplyScalar(Math.cos(ang)).add(NRM(s).multiplyScalar(Math.sin(ang))).setY(0).normalize();
-    f.curve = rnd(-.5, .5); f.v = rnd(6, 10); f.dur = rnd(.9, 1.9); f.h = rnd(.7, 2.1); f.skips = R() < .35 ? 1 + Math.floor(R() * 2) : 0; f.fly = 0; f.g.visible = true; splash(f.p0, true); };
+    f.curve = rnd(-.5, .5); f.v = rnd(11, 16); f.dur = rnd(.7, 1.3); f.h = rnd(.7, 2.1); f.skips = R() < .35 ? 1 + Math.floor(R() * 2) : 0; f.fly = 0; f.g.visible = true; splash(f.p0, true); };
 
   /* ---------- dolphins: pods that travel and leap in turn; turtles paddling at the surface ---------- */
   const pods = []; for (let k = 0; k < (TOUCH ? 2 : 3); k++) { const ms = []; for (let j = 0; j < 2 + (k % 2) + 1; j++) { const d = makeDolphin(); d.g.visible = false; d.g.rotation.order = 'YZX'; d.g.scale.setScalar(rnd(.85, 1.05)); d.g.traverse(o => { if (o.isMesh) o.castShadow = true; }); root.add(d.g); ms.push(Object.assign(d, { off: (j - 1) * 1.4 + rnd(-.3, .3), lag: j * .28 + rnd(0, .12), was: false })); }
@@ -49,7 +49,7 @@ export function buildFauna({ scene, root, rng, TOUCH, C, NRM, TAN, HALF, L0, SMA
   /* ---------- birds: smooth swallows that swoop low and random, flocks that meander across the sky, hawks circling ---------- */
   const swallows = []; for (let i = 0; i < (TOUCH ? 5 : 9); i++) { const b = makeBird(); b.g.scale.setScalar(rnd(1.1, 1.4)); b.g.rotation.order = 'YXZ'; scene.add(b.g);
     swallows.push(Object.assign(b, { pos: new THREE.Vector3(), vel: new THREE.Vector3(1, 0, 0), ph: rnd(0, 6), seed: rnd(0, 100), init: false })); }
-  const flocks = []; for (let f = 0; f < (TOUCH ? 4 : 7); f++) { const fl = { g: new THREE.Group(), birds: [], c: new THREE.Vector3(), head: rnd(0, 6.28), alt: 0, seed: rnd(0, 100), life: 1e9, max: 0, sp: rnd(6, 9) }; scene.add(fl.g);
+  const flocks = []; for (let f = 0; f < (TOUCH ? 4 : 7); f++) { const fl = { g: new THREE.Group(), birds: [], c: new THREE.Vector3(), head: rnd(0, 6.28), alt: 0, seed: rnd(0, 100), life: 1e9, max: 0, sp: rnd(11, 15) }; scene.add(fl.g);
     for (let b = 0; b < 4 + (f * 3) % 7; b++) { const bd = makeBird(); bd.g.scale.setScalar(rnd(2.6, 3.2)); bd.g.rotation.order = 'YXZ'; fl.g.add(bd.g); fl.birds.push(Object.assign(bd, { off: new THREE.Vector3(rnd(-5, 5), rnd(-1.5, 1.5), rnd(-5, 5)), ph: rnd(0, 6), j: rnd(0, 100) })); }
     flocks.push(fl); }
   const hawks = []; for (let i = 0; i < 2; i++) { const b = makeBird('#5a4a3e'); b.g.scale.setScalar(7 + i); b.g.rotation.order = 'YXZ'; scene.add(b.g); hawks.push(Object.assign(b, { a: i * 3, r: 26 + i * 10, h: 40 + i * 9, c: new THREE.Vector3(), seed: rnd(0, 50) })); }
@@ -73,9 +73,9 @@ export function buildFauna({ scene, root, rng, TOUCH, C, NRM, TAN, HALF, L0, SMA
       const turn = (w.state === 'run' ? 2.6 : 1.3) * dt; w.phi += Math.max(-turn, Math.min(turn, wrapA(want - w.phi)));
       w.speed += (tvel - w.speed) * Math.min(1, dt * (w.state === 'run' ? 3 : 1.8));
       const ns = w.s + Math.cos(w.phi) * w.speed * dt, nd = w.d + Math.sin(w.phi) * w.speed * dt;
-      if (nd < K.d[0] * .7 || nd > K.d[1] + 4 || bankH(ns, nd, w.side) > 7 || ns < 10 || ns > SMAX + 6) { w.phi += Math.PI * .6 * (R() < .5 ? 1 : -1); if (w.state === 'walk') pickTarget(w); }
+      if (nd < K.d[0] * .7 || nd > K.d[1] + 4 || bankH(ns, nd, w.side) > 7 || ns < 10 || ns > SMAX + 6 || Math.abs(bankH(ns, nd + 1.2, w.side) - bankH(ns, nd - 1.2, w.side)) > 1.1 || Math.abs(bankH(ns + 1.2, nd, w.side) - bankH(ns - 1.2, nd, w.side)) > 1.1) { w.phi += Math.PI * .6 * (R() < .5 ? 1 : -1); if (w.state === 'walk') pickTarget(w); }
       else { w.s = ns; w.d = nd; }
-      const q = onBank(w.s, w.d, w.side); w.g.position.set(q.x, q.y - .05, q.z);
+      const q = onBank(w.s, w.d, w.side); if (ground) { const gy = ground(q); if (gy > q.y) q.y = gy; } w.g.position.set(q.x, q.y - .05, q.z);
       const T = TAN(w.s), N = NRM(w.s).multiplyScalar(w.side); tmpF.copy(T).multiplyScalar(Math.cos(w.phi)).addScaledVector(N, Math.sin(w.phi)); w.g.rotation.y = Math.atan2(-tmpF.z, tmpF.x);
       const mv = Math.min(1, w.speed / Math.max(.01, K.walk)), runK = w.state === 'run' ? 1 : 0; w.p += dt * K.rate * (runK ? 2.4 : 1) * Math.min(1, w.speed / Math.max(.01, K.walk) * .9 + .1) * (w.speed > .05 ? 1 : 0);
       if (K.bird) { // peacock: stepping legs, bobbing head, pecking, fan display
@@ -127,7 +127,7 @@ export function buildFauna({ scene, root, rng, TOUCH, C, NRM, TAN, HALF, L0, SMA
     cam.getWorldDirection(camFwd); camFwd.y = 0; camFwd.normalize(); side.set(-camFwd.z, 0, camFwd.x);
     for (const b of swallows) {
       if (!b.init || b.pos.distanceTo(cam.position) > 95) { b.init = true; b.pos.copy(cam.position).addScaledVector(camFwd, rnd(15, 55)).addScaledVector(side, rnd(-30, 30)); b.pos.y = rnd(1.5, 6); b.vel.copy(side).multiplyScalar(R() < .5 ? -1 : 1); }
-      const head = Math.atan2(b.vel.z, b.vel.x) + (nse(t * 1.3, b.seed) * 2.4 + Math.sin(t * 3.1 + b.seed) * .6) * dt; const sp = 9 + nse(t, b.seed + 5) * 4;
+      const head = Math.atan2(b.vel.z, b.vel.x) + (nse(t * 1.3, b.seed) * 2.4 + Math.sin(t * 3.1 + b.seed) * .6) * dt; const sp = 15 + nse(t, b.seed + 5) * 5;
       tv3.subVectors(cam.position, b.pos).setY(0); const toC = tv3.length() > 60 ? Math.atan2(tv3.z, tv3.x) : null; const h2 = toC === null ? head : head + wrapA(toC - head) * dt * 1.5;
       b.vel.set(Math.cos(h2), 0, Math.sin(h2)); b.pos.addScaledVector(b.vel, sp * dt); tv3.subVectors(b.pos, cam.position); const dcam = tv3.length(); if (dcam < 12) b.pos.addScaledVector(tv3.normalize(), (12 - dcam) * dt * 3); b.pos.y += (1.2 + Math.abs(nse(t * .9, b.seed + 9)) * 5 - b.pos.y) * dt * .8;
       b.g.position.copy(b.pos); b.g.rotation.set(nse(t * 2, b.seed) * .7, -h2, 0); b.ph += dt * 16; const fl = Math.sin(b.ph) * (.5 + .5 * Math.max(0, Math.sin(t * 1.7 + b.seed))) + .1; b.wl.rotation.x = -fl; b.wr.rotation.x = fl; }
@@ -138,9 +138,10 @@ export function buildFauna({ scene, root, rng, TOUCH, C, NRM, TAN, HALF, L0, SMA
       fl.c.x += Math.cos(fl.head) * fl.sp * dt; fl.c.z += Math.sin(fl.head) * fl.sp * dt; fl.g.position.set(fl.c.x, fl.c.y + fl.alt, fl.c.z); fl.g.rotation.y = -fl.head;
       for (const b of fl.birds) { b.ph += dt * (7 + Math.sin(t * .4 + b.j) * 2); const glide = Math.max(0, Math.sin(t * .5 + b.j)); const f2 = Math.sin(b.ph) * .8 * (1 - glide * .85) + .12; b.wl.rotation.x = -f2; b.wr.rotation.x = f2;
         b.g.position.set(b.off.x + nse(t * .7, b.j) * 1.6, b.off.y + nse(t * .9, b.j + 3) * .8, b.off.z + nse(t * .6, b.j + 7) * 1.6); b.g.rotation.x = nse(t, b.j) * .25; } }
-    for (const h of hawks) { h.c.copy(cam.position).addScaledVector(camFwd, 70); h.a += dt * (9 / h.r) * (1 + nse(t * .2, h.seed) * .3);
+    for (const h of hawks) { h.c.copy(cam.position).addScaledVector(camFwd, 70); h.a += dt * (14 / h.r) * (1 + nse(t * .2, h.seed) * .3);
       const rr = h.r + nse(t * .15, h.seed + 2) * 8; h.g.position.set(h.c.x + Math.cos(h.a) * rr, h.h + nse(t * .3, h.seed) * 4, h.c.z + Math.sin(h.a) * rr); h.g.rotation.set(-.3, -h.a - Math.PI / 2, 0);
       const fl = Math.sin(t * .25 + h.seed) > .7 ? Math.sin(t * 7) * .6 : .1; h.wl.rotation.x = -fl; h.wr.rotation.x = fl; }
   }
-  return { update, walkers };
+  let ground = null;
+  return { update, walkers, setGround(f) { ground = f; } };
 }
