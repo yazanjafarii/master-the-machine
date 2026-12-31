@@ -173,7 +173,7 @@ export function openMicro(stage, id, title) {
   closeMicro();
   const wrap = document.createElement('div'); wrap.className = 'micro'; wrap.style.visibility = 'hidden'; wrap.innerHTML = `<canvas></canvas><div class="micro-labels"></div><div class="micro-top"><b>${title}: close-up</b><span>Drag to turn · pinch or scroll to zoom</span></div><button type="button" class="micro-close">Back to the body</button><p class="micro-note"></p>`;
   stage.appendChild(wrap);
-  const canvas = wrap.querySelector('canvas'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const canvas = wrap.querySelector('canvas'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(matchMedia('(pointer:coarse)').matches ? 1.5 : 2, devicePixelRatio || 1)); renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, .1, 100), g = new THREE.Group(); scene.add(g);
   scene.add(new THREE.HemisphereLight('#ffffff', '#c9b8b0', 1.6)); const d1 = new THREE.DirectionalLight('#fff4ea', 2.4); d1.position.set(4, 6, 5); scene.add(d1); const d2 = new THREE.DirectionalLight('#cfe0ff', 1); d2.position.set(-5, -2, -4); scene.add(d2);
   R = { renderer, scene, cam, g, wrap, labels: [], note: '', yaw: .35, pitch: .22, dist: 0, zoom: 1, raf: 0, alive: true };

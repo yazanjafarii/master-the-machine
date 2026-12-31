@@ -1,7 +1,7 @@
 /* Close-up 3D views (micro3d.js) */
 .micro{position:absolute;inset:0;z-index:5;background:radial-gradient(80% 70% at 50% 40%,#fff 0%,#eef1ea 75%);opacity:0;transition:opacity .35s}
 .micro.in{opacity:1}
-.micro canvas{position:absolute;inset:0;width:100%!important;height:100%!important;cursor:grab;touch-action:none}
+.micro canvas,.sys-stage .micro canvas{position:absolute;inset:0;width:100%!important;height:100%!important;cursor:grab;touch-action:none;opacity:1}
 .micro-top{position:absolute;left:16px;top:12px;display:flex;flex-direction:column;gap:2px;pointer-events:none}
 .micro-top b{font-family:var(--serif);font-weight:400;font-size:1.25rem;color:var(--ink)}
 .micro-top span{font-size:.8rem;color:var(--ink-soft)}
