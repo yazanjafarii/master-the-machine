@@ -411,11 +411,11 @@ export function createRiver(root) {
   function resize() { const w = canvas.clientWidth, h = canvas.clientHeight, pr = renderer.getPixelRatio(); if (canvas.width !== Math.floor(w * pr) || canvas.height !== Math.floor(h * pr)) { renderer.setSize(w, h, false); if (post) post.setSize(w, h); cam.aspect = w / Math.max(h, 1); cam.updateProjectionMatrix(); } }
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(.05, (now - last) / 1000), t = now / 1000; last = now; resize();
+    const dt = Math.min(.1, (now - last) / 1000), t = now / 1000; last = now; resize();
     if (st.play) { if (st.ts < SMAX - .5) st.ts = clampS(st.ts + dt * 14 * st.speed); else { st.ts = SMAX; st.tph = Math.min(1, st.tph + dt * .12 * st.speed); if (st.tph >= 1) { st.play = false; syncPlay(); } } }
     if (st.thread && st.tauto && !st.play) { st.threadT += dt; if (st.threadT > 6.5) { if (st.step < st.thread.stops.length - 1) gotoStep(st.step + 1); else { st.tauto = false; renderPanel(); } } }
-    st.s += (st.ts - st.s) * Math.min(1, dt * 2.6); st.ph += (st.tph - st.ph) * Math.min(1, dt * 2.2); st.oy += (st.toy - st.oy) * .06; st.zoom += (st.tzoom - st.zoom) * Math.min(1, dt * 2.4); st.pit += (st.tpit - st.pit) * Math.min(1, dt * 3); if (st.ph > .9 && !ptr.size && !st.sel && st.tzoom < .03 && Math.abs(st.tpit) < .02) { st.idleT = (st.idleT || 0) + dt; st.toy += (Math.sin(st.idleT * .18) * .35 - st.toy) * Math.min(1, dt * .4); } else st.idleT = st.idleT || 0; st.yaw += (st.tyaw - st.yaw) * .06; st.lift += (st.tlift - st.lift) * .05;
-    if (!ptr.size && !st.sel) st.tyaw *= .985;
+    st.s += (st.ts - st.s) * Math.min(1, dt * 2.6); st.ph += (st.tph - st.ph) * Math.min(1, dt * 2.2); st.oy += (st.toy - st.oy) * Math.min(1, dt * 3.6); st.zoom += (st.tzoom - st.zoom) * Math.min(1, dt * 2.4); st.pit += (st.tpit - st.pit) * Math.min(1, dt * 3); if (st.ph > .9 && !ptr.size && !st.sel && st.tzoom < .03 && Math.abs(st.tpit) < .02) { st.idleT = (st.idleT || 0) + dt; st.toy += (Math.sin(st.idleT * .18) * .35 - st.toy) * Math.min(1, dt * .4); } else st.idleT = st.idleT || 0; st.yaw += (st.tyaw - st.yaw) * Math.min(1, dt * 3.6); st.lift += (st.tlift - st.lift) * Math.min(1, dt * 3);
+    if (!ptr.size && !st.sel) st.tyaw *= Math.pow(.985, dt * 60);
     const s = st.s, endC = sstep(END + 30, SMAX, s), back = 17 - st.lift * 2.2 + endC * (canvas.clientWidth < 600 ? 14 : 6), c = C(s - back), n = NRM(s - back), ahead = C(s + 12);
     cam.position.copy(c).add(n.multiplyScalar(st.yaw * 14)); cam.position.y = 7.5 + st.lift * .6 + endC * 1.5 + Math.sin(t * .5) * .15;
     let look = st.sel && st.ph < .5 ? lanterns[st.sel].pos.clone().lerp(ahead.setY(1.5), .35) : ahead.setY(1.8).lerp(lakeC.clone().setY(9), endC);
@@ -483,7 +483,7 @@ export function createRiver(root) {
     for (const q of pulses) { if (!arcs.length) { q.s.material.opacity = 0; continue; } if (q.t >= 1) { q.a = arcs[Math.floor(Math.random() * arcs.length)]; q.t = Math.random() * -.6; q.s.material.color.copy(q.a.color); } q.t += dt * .55; const tt = Math.max(0, Math.min(1, q.t)); q.s.position.copy(q.a.c.getPoint(tt)); q.s.material.opacity = q.t < 0 ? 0 : Math.sin(Math.PI * tt); }
     { const W0 = canvas.clientWidth, H0 = canvas.clientHeight, e = st.ph * st.ph * (3 - 2 * st.ph);
       const want = W0 <= 900 ? (st.sel ? H0 * .2 : H0 * .02 * e) : 0, wantX = W0 > 900 ? 195 * e : 0;
-      st.vo = (st.vo || 0) + (want - (st.vo || 0)) * .08; st.vx = (st.vx || 0) + (wantX - (st.vx || 0)) * .2;
+      st.vo = (st.vo || 0) + (want - (st.vo || 0)) * Math.min(1, dt * 4.8); st.vx = (st.vx || 0) + (wantX - (st.vx || 0)) * Math.min(1, dt * 12);
       if (Math.abs(st.vo) > .5 || Math.abs(st.vx) > .5) cam.setViewOffset(W0, H0, st.vx, st.vo, W0, H0); else if (cam.view) cam.clearViewOffset(); }
     cam.getWorldDirection(shF); shF.y = 0; shF.normalize(); { const c = cam.position.clone().addScaledVector(shF, 34); const step = 120 / moon.shadow.mapSize.x; c.x = Math.round(c.x / step) * step; c.z = Math.round(c.z / step) * step; c.y = 0; moon.target.position.copy(c); moon.position.copy(c).addScaledVector(LDIR, 200); }
     if (post) { const bs = ex && ex.active ? .12 : .3; post.bloom.strength += (bs - post.bloom.strength) * Math.min(1, dt * 2); post.render(); } else renderer.render(scene, cam);
