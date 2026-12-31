@@ -181,13 +181,13 @@
 }
 @media (max-width:900px){
   .rv-panel{border-radius:22px;border-color:rgba(255,255,255,.1);box-shadow:0 10px 40px rgba(10,5,15,.35)}
-  .rv:not(.has-sel):not(.sheet) .rv-panel{max-height:66px;padding:8px 20px 12px;display:flex;flex-direction:column;justify-content:center}
-  .rv:not(.has-sel):not(.sheet) .rv-panel::before{margin:0 auto 6px;width:34px;height:4px;flex:none}
+  .rv:not(.has-sel):not(.sheet) .rv-panel{max-height:88px;min-height:84px;padding:10px 22px 16px;display:flex;flex-direction:column;justify-content:center}
+  .rv:not(.has-sel):not(.sheet) .rv-panel::before{margin:0 auto 10px;width:34px;height:4px;flex:none}
   .rv:not(.has-sel):not(.sheet) .rv-panel .rv-k{margin:0 0 1px!important;font-size:.7rem!important}
-  .rv:not(.has-sel):not(.sheet) .rv-panel h3{font-size:1.1rem;margin:0}
+  .rv:not(.has-sel):not(.sheet) .rv-panel h3{font-size:1.22rem;margin:2px 0 0}
   .rv:not(.has-sel):not(.sheet) .rv-panel h3 ~ *{display:none}
   .rv.has-sel .rv-panel h3,.rv.sheet .rv-panel h3{font-size:1.5rem}
 }
-@media (max-width:900px){.rv:not(.has-sel):not(.sheet) .rv-atom-hint,.rv:not(.has-sel):not(.sheet) .rv-end{bottom:calc(170px + env(safe-area-inset-bottom))}}
+@media (max-width:900px){.rv:not(.has-sel):not(.sheet) .rv-atom-hint,.rv:not(.has-sel):not(.sheet) .rv-end{bottom:calc(190px + env(safe-area-inset-bottom))}}
 @media (max-width:900px){.rv-atom-hint p .rv-fly{display:block;font-size:.76rem;line-height:1.35;margin-top:4px;color:#e9dfe6;font-family:var(--sans,inherit)}}
 @media (max-width:900px){.rv-atom-hint{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}.rv-atom-hint p{width:auto;max-width:none}}

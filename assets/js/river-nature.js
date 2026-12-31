@@ -27,7 +27,7 @@ const mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a
 
 function windMaterial(opts, uni, amp) {
   const m = new THREE.MeshStandardMaterial(opts);
-  m.onBeforeCompile = sh => { sh.uniforms.uTime = uni; sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', '#ifdef USE_FOG\n float fogF = (1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth)) * .5;\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor * vec3(.75, .9, .75), fogF);\n#endif'); sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+  m.onBeforeCompile = sh => { sh.uniforms.uTime = uni; sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', '#ifdef USE_FOG\n float fogF = (1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth)) * .5;\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor * vec3(.8, .92, .8), fogF);\n#endif'); sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>',
     `#include <begin_vertex>
      #ifdef USE_INSTANCING
        vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
@@ -56,9 +56,9 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
       float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<6;i++){ v+=a*v2(p); p=p*2.02+vec2(3.1,1.7); a*=.5; } return v; }
       void main(){ vec3 d=normalize(vD); float y=d.y, sd=max(dot(d,sun),0.);
         float az=max(dot(normalize(d.xz+1e-4),normalize(sun.xz)),0.);
-        vec3 c=mix(vec3(1.0,.56,.26),vec3(.93,.42,.36),smoothstep(-.02,.08,y));
-        c=mix(c,vec3(.55,.33,.52),smoothstep(.05,.2,y)); c=mix(c,vec3(.2,.2,.45),smoothstep(.16,.42,y)); c=mix(c,vec3(.05,.07,.2),smoothstep(.4,.95,y));
-        c=mix(c,c*vec3(.75,.7,1.05),(1.-az)*smoothstep(0.,.3,y)*.6);                    // cooler sky away from the sun
+        vec3 c=mix(vec3(1.,.5,.12),vec3(.98,.64,.32),smoothstep(-.02,.06,y));
+        c=mix(c,vec3(.74,.73,.72),smoothstep(.05,.17,y)); c=mix(c,vec3(.47,.54,.66),smoothstep(.13,.38,y)); c=mix(c,vec3(.24,.3,.45),smoothstep(.38,.95,y));
+        c=mix(c,c*vec3(.85,.9,1.05),(1.-az)*smoothstep(0.,.3,y)*.5);                    // cooler sky away from the sun
         c+=vec3(1.,.5,.2)*exp(-max(y,0.)*14.)*pow(az,4.)*.55;                              // hot horizon under the sun
         c+=vec3(1.,.55,.25)*pow(sd,6.)*.5+vec3(1.,.7,.42)*pow(sd,48.)*.4;
         { vec3 rt=normalize(cross(sun,vec3(0,1,0))), up=cross(rt,sun); float w=dot(d,sun);
@@ -77,14 +77,14 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
         if(y>0.){ vec2 uv=d.xz/(y+.09)*.55+vec2(t*.006,t*.002);
           float cu=fbm(uv*1.3), wi=fbm(uv*vec2(.5,3.)+vec2(t*.01,0.));
           float den=smoothstep(.52,.78,cu)*smoothstep(.0,.06,y)*(1.-smoothstep(.35,.7,y));
-          float st=smoothstep(.55,.72,wi)*smoothstep(.02,.1,y)*(1.-smoothstep(.2,.45,y))*.7;
+          float st=smoothstep(.5,.7,wi)*smoothstep(.02,.1,y)*(1.-smoothstep(.3,.6,y))*.9;
           float lit=pow(az,2.)*.8+pow(sd,3.)*1.1+.15;
-          vec3 cc=mix(vec3(.32,.2,.35),vec3(1.,.55,.38),clamp(lit,0.,1.)); cc+=vec3(1.,.72,.45)*pow(sd,12.)*smoothstep(.55,.65,cu)*.8;
+          vec3 cc=mix(vec3(.4,.44,.52),vec3(1.,.62,.3),clamp(lit*lit,0.,1.)); cc+=vec3(1.,.72,.45)*pow(sd,12.)*smoothstep(.55,.65,cu)*.8;
           float rim=smoothstep(.5,.56,cu)-smoothstep(.56,.7,cu); cc+=vec3(1.,.6,.3)*rim*lit*.6;
-          c=mix(c,cc,clamp(den*.92+st*.5,0.,.95)); }
-        float stars=step(.9975,h2(floor(d.xz/(y+.3)*240.)))*smoothstep(.45,.85,y)*.6;
+          c=mix(c,cc,clamp(den*.85+st*.7,0.,.95)); }
+        float stars=step(.9985,h2(floor(d.xz/(y+.3)*240.)))*smoothstep(.6,.95,y)*.25;
         c+=stars*vec3(.9,.9,1.);
-        c=mix(c,vec3(.45,.3,.38),smoothstep(0.,-.12,y));
+        c=mix(c,vec3(.5,.45,.45),smoothstep(0.,-.12,y));
         gl_FragColor=vec4(c,1.); }` });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(480, 64, 40), domeMat); dome.renderOrder = -10; dome.frustumCulled = false; skyG.add(dome);
   const glowTex = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128); stops.forEach(([o, s]) => g.addColorStop(o, s)); x.fillStyle = g; x.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -105,42 +105,42 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
       sh.fragmentShader = 'uniform vec3 uHaze; varying float vHaze;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', 'gl_FragColor.rgb += diffuseColor.rgb * ' + amb.toFixed(2) + ';\n gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, vHaze);\n#include <dithering_fragment>'); };
     return m; };
   { const NA = TOUCH ? 480 : 780, NR = 40, R0 = 230, R1 = 460, pos = [], col = [], hz = [], idx = [];
-    const ROCK = hexc('#7a6250'), ROCK2 = hexc('#937a64'), SNOW = hexc('#f6eeea'), FOREST = hexc('#2b4a2a');
+    const ROCK = hexc('#77756f'), ROCK2 = hexc('#8f8b84'), SNOW = hexc('#ffffff'), FOREST = hexc('#2a5428');
     for (let i = 0; i <= NA; i++) { const a = i / NA * 6.2832, ca = Math.cos(a), sa = Math.sin(a);
       for (let j = 0; j < NR; j++) { const f = j / (NR - 1), r = R0 + (R1 - R0) * f, x = ca * r, z = sa * r;
         const env = Math.sin(Math.PI * Math.min(1, f * 1.15)) ** .7 * (.55 + .45 * f);                 // rises into the ring, falls off at the edge
         const n = ridged(x * .0048 + 11, z * .0048 - 4, 4), m = vn(x * .0022, z * .0022), fine = vn(x * .03, z * .03) - .5;
         const h = (-6 + env * (n * n * 145 + m * 42 + fine * 3)) * (f < .02 ? 0 : 1);
         pos.push(x, h, z);
-        const sn = Math.max(0, Math.min(1, (h - 60 - (vn(x * .04, z * .04) - .5) * 16) / 22));
-        let c = h < 30 ? mixc(FOREST, ROCK, Math.max(0, (h - 10) / 20)) : mixc(ROCK, ROCK2, vn(x * .03, z * .03)); c = mixc(c, SNOW, sn);
+        const sn = Math.max(0, Math.min(1, (h - 78 - (vn(x * .05, z * .05) - .5) * 26) / 8));
+        let c = h < 50 ? mixc(FOREST, ROCK, Math.max(0, (h - 34) / 16)) : mixc(ROCK, ROCK2, vn(x * .03, z * .03)); c = mixc(c, SNOW, sn);
         col.push(...c); hz.push(Math.min(.82, .12 + f * .55 + Math.max(0, 30 - h) / 260)); } }
     for (let i = 0; i < NA; i++) for (let j = 0; j < NR - 1; j++) { const a0 = i * NR + j, b0 = (i + 1) * NR + j; idx.push(a0, a0 + 1, b0, b0, a0 + 1, b0 + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('aHaze', new THREE.Float32BufferAttribute(hz, 1)); g.setIndex(idx); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, hazeMat('#c98a8a')); m.material.side = THREE.DoubleSide; m.frustumCulled = false; m.renderOrder = -6; ranges.add(m); }
+    const m = new THREE.Mesh(g, hazeMat('#a6a4ae')); m.material.side = THREE.DoubleSide; m.frustumCulled = false; m.renderOrder = -6; ranges.add(m); }
 
   /* ---------- the end: a Joffre-style glacier cirque behind the lake ---------- */
   const joffre = new THREE.Group(); scene.add(joffre);
   const JT = TAN(L0 + 40), JN = new THREE.Vector3(-JT.z, 0, JT.x), J0 = C(L0 + 38);
   const jH = (u, v) => { const pk = 112 * Math.exp(-(((u - 150) / 46) ** 2) - ((v + 6) / 54) ** 2) + 82 * Math.exp(-(((u - 124) / 32) ** 2) - ((v + 80) / 34) ** 2) + 76 * Math.exp(-(((u - 130) / 34) ** 2) - ((v - 76) / 32) ** 2);
-    const walls = 34 * (1 - Math.exp(-((v / 42) ** 2))) * Math.min(1, Math.max(0, u / 50));    // forested sides of the valley
-    const glacierCut = 16 * Math.exp(-((v / 20) ** 2)) * Math.max(0, Math.min(1, (u - 10) / 40)) * Math.exp(-(((u - 60) / 50) ** 2));
+    const walls = (20 * (1 - Math.exp(-((v / 42) ** 2))) + 26) * Math.min(1, Math.max(0, u / 55)) ** 1.3;    // forested slopes closing the head of the lake
+    const glacierCut = 0;
     const base = Math.max(0, u) * .16, det = ridged(u * .034 + 3, v * .034 - 7, 3);
     return Math.max(-1, base + pk + walls - glacierCut + det * det * (7 + pk * .16) * Math.min(1, Math.max(0, u / 25)) - 2); };
   { const NU = TOUCH ? 120 : 170, NV = TOUCH ? 130 : 190, U0 = -4, U1 = 240, V0 = -160, V1 = 160, pos = [], col = [], idx = [];
-    const FOR = hexc('#23432a'), FOR2 = hexc('#3a5f34'), ROCK = hexc('#85705a'), ROCKD = hexc('#5a4a3b'), SNOW = hexc('#f7f2f2'), ICE = hexc('#cfe8f2');
+    const FOR = hexc('#24502a'), FOR2 = hexc('#3d6d33'), ROCK = hexc('#7f7d77'), ROCKD = hexc('#56544f'), SNOW = hexc('#ffffff'), ICE = hexc('#cfe8f2');
     for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) { const u = U0 + (U1 - U0) * i / NU, v = V0 + (V1 - V0) * j / NV, eb = Math.min(1, Math.max(0, Math.min(U1 - u, v - V0, V1 - v) / 30)), h = jH(u, v) * eb * eb * (3 - 2 * eb) - 18 * (1 - eb);
       const p = J0.clone().addScaledVector(JT, u).addScaledVector(JN, v); pos.push(p.x, h - .35, p.z);
       const sl = Math.min(1, Math.hypot(jH(u + 1.5, v) - h, jH(u, v + 1.5) - h) / 2.2), nz2 = vn(u * .08, v * .08);
-      let c = mixc(FOR, FOR2, nz2); c = mixc(c, mixc(ROCKD, ROCK, nz2), Math.max(0, Math.min(1, (h - 28 + nz2 * 10) / 14)));
+      let c = mixc(FOR, FOR2, nz2); c = mixc(c, mixc(ROCKD, ROCK, nz2), Math.max(0, Math.min(1, (h - 52 + nz2 * 10) / 12)));
       c = mixc(c, ROCKD, Math.max(0, sl - .55) * 1.4);
-      const snow = Math.max(0, Math.min(1, (h - 54 - (nz2 - .5) * 14) / 18)) * (1 - Math.max(0, sl - .75) * 2.5);
+      const snow = Math.max(0, Math.min(1, (h - 80 - (nz2 - .5) * 22) / 7)) * (1 - Math.max(0, sl - .75) * 2.5);
       const ice = Math.exp(-((v / 22) ** 2)) * Math.max(0, Math.min(1, (u - 88) / 22)) * Math.max(0, Math.min(1, (h - 34) / 12));
-      c = mixc(c, SNOW, snow); c = mixc(c, ICE, Math.min(1, ice) * .7); col.push(...c); }
+      c = mixc(c, SNOW, snow); col.push(...c); }
     for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a0 = i * (NV + 1) + j, b0 = (i + 1) * (NV + 1) + j; idx.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
     const hz = new Float32Array(pos.length / 3); for (let k = 0; k < hz.length; k++) { const dx = pos[k * 3] - J0.x, dz = pos[k * 3 + 2] - J0.z; hz[k] = Math.min(.22, .03 + Math.hypot(dx, dz) / 1100); } g.setAttribute('aHaze', new THREE.BufferAttribute(hz, 1));
-    const jmat = hazeMat('#b98a96', .42); jmat.side = THREE.DoubleSide; const jm = new THREE.Mesh(g, jmat); joffre.add(jm); }
+    const jmat = hazeMat('#a6a4ae', .42); jmat.side = THREE.DoubleSide; const jm = new THREE.Mesh(g, jmat); joffre.add(jm); }
 
   // instanced scatter split into chunks along the river so off-screen chunks are culled
   const CH = 110;
@@ -175,9 +175,9 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
   plant(broad, TOUCH ? 700 : 1500, 'broad', 3, 40, .75, 1.35, 16);
   plant(pine, TOUCH ? 600 : 1300, 'pine', 8, 60, .9, 1.8, 26);
   { const q = new THREE.Quaternion(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-    scatter(pine, treeMat, TOUCH ? 900 : 2200, 'joffre-pines', (r, M, cc) => { const u = r() * 140, v = (r() - .5) * 280, h = jH(u, v), sl = Math.hypot(jH(u + 1.5, v) - h, jH(u, v + 1.5) - h) / 1.5;
-      if (h < .5 || h > 32 || sl > 1.3 || (Math.abs(v) < 20 && u > 10)) return null; const p = J0.clone().addScaledVector(JT, u).addScaledVector(JN, v); p.y = h - .5;
-      const z = 1.2 + r() * 1.3; q.setFromAxisAngle(up, r() * 6.28); sc.set(z, z * (1 + r() * .4), z); M.compose(p, q, sc); cc.setHSL(.24 + r() * .1, .35 + r() * .2, .72 + r() * .35); return L0 + u; }); }
+    scatter(pine, treeMat, TOUCH ? 1300 : 3000, 'joffre-pines', (r, M, cc) => { const u = r() * 150, v = (r() - .5) * 290, h = jH(u, v), sl = Math.hypot(jH(u + 1.5, v) - h, jH(u, v + 1.5) - h) / 1.5;
+      if (h < .5 || h > 58 || sl > 1.6) return null; const p = J0.clone().addScaledVector(JT, u).addScaledVector(JN, v); p.y = h - .5;
+      const z = 1.6 + r() * 1.6; q.setFromAxisAngle(up, r() * 6.28); sc.set(z, z * (1.1 + r() * .5), z); M.compose(p, q, sc); cc.setHSL(.24 + r() * .1, .35 + r() * .2, .72 + r() * .35); return L0 + u; }); }
 
   { const q = new THREE.Quaternion(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);   // thick forest on every slope around the lake
     for (const [geo, n, seed] of [[pine, TOUCH ? 900 : 1800, 'lake-pines'], [broad, TOUCH ? 300 : 600, 'lake-broad']])
@@ -246,5 +246,7 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
       if (w.kind === 'duck' && w.dip <= 0 && Math.random() < dt * .05) w.dip = 1; w.dip = Math.max(0, w.dip - dt * .8); w.g.rotation.z = -Math.sin(w.dip * Math.PI) * .9;
       w.rt += dt; if (w.rt > 1.8) w.rt = 0; const u = w.rt / 1.8; w.ring.position.set(p.x, -.27, p.z); w.ring.scale.setScalar((.3 + u * 2.2) * (w.kind === 'chick' ? .5 : w.kind === 'swan' ? 1.4 : 1)); w.ring.material.opacity = (1 - u) * .22; }
   }
-  return { update, SUN, root, skyG, ranges, deer: fauna.walkers, joffre };
+  const groundAt = p => { const dx = p.x - J0.x, dz = p.z - J0.z, u = dx * JT.x + dz * JT.z, v = dx * JN.x + dz * JN.z; if (u < -4 || u > 240 || v < -160 || v > 160) return -1e9;
+    const eb = Math.min(1, Math.max(0, Math.min(240 - u, v + 160, 160 - v) / 30)); return jH(u, v) * eb * eb * (3 - 2 * eb) - 18 * (1 - eb) - .35; };
+  return { update, SUN, root, skyG, ranges, deer: fauna.walkers, joffre, groundAt };
 }
