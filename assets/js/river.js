@@ -57,10 +57,10 @@ const topF = p => ['k', 'p', 'f'].sort((a, b) => p.w[b] - p.w[a])[0];
 export function createRiver(root) {
   const canvas = $('canvas', root), labels = $('.rv-labels', root);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.75 : 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor('#6a4660');
-  const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#8a5a68', .0052);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.75 : 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor('#5c5e6e');
+  const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#9a8a88', .0046);
   const cam = new THREE.PerspectiveCamera(52, 1, .1, 900);
-  scene.add(new THREE.HemisphereLight('#b8a8e0', '#4a3326', 1.05)); const moon = new THREE.DirectionalLight('#ffb27a', 2.6); moon.position.copy(SUN).multiplyScalar(100); scene.add(moon); scene.add(moon.target);
+  scene.add(new THREE.HemisphereLight('#c4d0e6', '#3c3a22', 1.1)); const moon = new THREE.DirectionalLight('#ffb27a', 2.6); moon.position.copy(SUN).multiplyScalar(100); scene.add(moon); scene.add(moon.target);
 
   /* sky: stars + a soft aurora band */
   { const n = TOUCH ? 1800 : 3200, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), c = new Float32Array(n * 3), r = rng('sky');
@@ -94,7 +94,7 @@ export function createRiver(root) {
     mat.side = THREE.DoubleSide; const m = new THREE.Mesh(g, mat); scene.add(m); return m;
   }
   const HALF = s => Math.max(Math.abs(OFF('k', s)), Math.abs(OFF('f', s))) + 6 + 20 * Math.exp(-(((s - L0) / 20) ** 2));
-  const bedMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, fogColor: { value: new THREE.Color('#8a5a68') }, a: { value: COL.k }, b: { value: COL.p }, c: { value: COL.f }, moon: { value: SUN } },
+  const bedMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, fogColor: { value: new THREE.Color('#9a8a88') }, a: { value: COL.k }, b: { value: COL.p }, c: { value: COL.f }, moon: { value: SUN } },
     vertexShader: `uniform float t; varying vec2 vU; varying float vD; varying vec3 vW;
       void main(){ vU=uv; vec4 w=modelMatrix*vec4(position,1.);
         float e=smoothstep(0.,.1,uv.x)*smoothstep(1.,.9,uv.x);
@@ -104,30 +104,29 @@ export function createRiver(root) {
       uniform float t; uniform vec3 fogColor; uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform vec3 moon; varying vec2 vU; varying float vD; varying vec3 vW;
       float hs(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
       float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y); }
-      vec3 wav(vec2 q){ vec3 r=vec3(0.); float k=1.5, A=.07;
-        for(int i=0;i<9;i++){ float an=(fract(float(i)*.618034)-.5)*1.05; vec2 D=vec2(sin(an),cos(an));
-          float ph=dot(D,q)*k-t*(.45+.3*sqrt(k))+float(i)*2.31; float sn=sin(ph), cs=cos(ph); r.x+=A*sn; r.yz+=A*k*cs*D; k*=1.33; A*=.74; }
+      vec3 wav(vec2 q, float far){ vec3 r=vec3(0.); float k=.7, A=.12;            // many small wind-driven wavelets, travelling every which way like real open water
+        for(int i=0;i<14;i++){ float an=float(i)*2.3999+.4; vec2 D=vec2(cos(an),sin(an)*.8+.35); D=normalize(D);
+          float ph=dot(D,q)*k-t*sqrt(9.8*k)*.55+float(i)*1.7; float sn=sin(ph), cs=cos(ph); float fa=1./(1.+far*k*.06); r.x+=A*sn; r.yz+=A*k*cs*D*fa; k*=1.27; A*=.8; }
         return r; }
       vec3 skyc(vec3 d){ float y=d.y, sd=max(dot(d,moon),0.);
-        vec3 c=mix(vec3(1.,.56,.28),vec3(.9,.43,.38),smoothstep(-.02,.08,y)); c=mix(c,vec3(.55,.33,.52),smoothstep(.05,.2,y)); c=mix(c,vec3(.2,.2,.45),smoothstep(.16,.42,y));
-        return c+vec3(1.,.55,.25)*pow(sd,6.)*.55+vec3(1.,.75,.45)*pow(sd,48.)*.9; }
+        vec3 c=mix(vec3(1.,.55,.22),vec3(.86,.5,.36),smoothstep(-.02,.08,y)); c=mix(c,vec3(.5,.46,.55),smoothstep(.05,.22,y)); c=mix(c,vec3(.3,.36,.5),smoothstep(.18,.45,y));
+        return c+vec3(1.,.55,.2)*pow(sd,8.)*.45+vec3(1.,.72,.4)*pow(sd,60.)*.6; }
       void main(){
         float e=smoothstep(0.,.1,vU.x)*smoothstep(1.,.9,vU.x);
-        vec2 q=vec2(vU.x*26., (vU.y-t*1.15)*.8)*.85;           // the current carries the ripples downstream
-        q+=vec2(sin(vU.y*.05+t*.1)*1.2, 0.);
-        vec3 W0=wav(q); float h0=W0.x*2.+.5;
-        float str=(.32+.22*e)*(.5+exp(-vD*.05)*.7);
-        vec3 N=normalize(vec3(-W0.y*str, 1., -W0.z*str*1.1));
+        vec2 q=vW.xz*1.15+vec2(sin(t*.07)*3.,-t*.55);            // world-space ripples, drifting gently with the current
+        vec3 W0=wav(q, vD); float h0=W0.x*3.+.5;
+        float str=1.15*(.4+.6*e)/(1.+vD*.008);
+        vec3 N=normalize(vec3(-W0.y*str, 1., -W0.z*str));
         vec3 V=normalize(cameraPosition-vW);
         float fr=.02+.98*pow(1.-max(dot(N,V),0.),5.);
         vec3 R=reflect(-V,N); R.y=abs(R.y);
         vec3 refl=skyc(R);
         float sp=max(dot(R,moon),0.);
-        float spec=pow(sp,380.)*7.+pow(sp,60.)*.55+pow(sp,12.)*.08;
-        float glint=step(.975,hs(floor(q*22.+vec2(0.,t*3.))))*pow(max(dot(N,normalize(V+moon)),0.),90.)*2.2*exp(-vD*.01);
-        vec3 deep=mix(vec3(.12,.08,.13),vec3(.2,.13,.17),h0); float lk=smoothstep(LAKE0-75.,LAKE0-30.,vU.y); deep=mix(deep,mix(vec3(.08,.2,.23),vec3(.15,.3,.32),h0),lk*.85);
-        vec3 col=mix(deep,refl,clamp(fr*(1.15-.25*lk)+.18*(1.-lk*.45)+.04,0.,.95))+(spec+glint)*vec3(1.,.78,.5)*e;
-        float foam=(1.-e)*smoothstep(.12,.3,wav(q*2.3+3.).x)*.18;
+        float spec=pow(sp,900.)*2.4+pow(sp,140.)*.22+pow(sp,18.)*.03;
+        float glint=step(.985,hs(floor(q*9.+vec2(0.,t*2.))))*pow(max(dot(N,normalize(V+moon)),0.),160.)*.9*exp(-vD*.012);
+        vec3 deep=mix(vec3(.04,.06,.09),vec3(.1,.12,.15),h0); float lk=smoothstep(LAKE0-75.,LAKE0-30.,vU.y); deep=mix(deep,mix(vec3(.05,.15,.17),vec3(.1,.24,.25),h0),lk*.85);
+        vec3 col=mix(deep,refl,clamp(fr*.9+.05,0.,.85))+(spec+glint)*vec3(1.,.74,.45)*e;
+        float foam=(1.-e)*smoothstep(.1,.24,wav(q*1.8+3.,vD).x)*.12;
         col+=foam*vec3(.95,.82,.75);
         float f=1.-exp(-vD*vD*.00011);
         gl_FragColor=vec4(mix(col,fogColor,f),1.); }` });
@@ -139,7 +138,7 @@ export function createRiver(root) {
       fragmentShader: `uniform float t; uniform vec3 c; uniform float k; uniform float e0; uniform float e1; uniform float l0; varying vec2 vU; varying float vD;
         void main(){ float wob=sin(vU.y*1.7-t*2.6+vU.x*6.)*.07+sin(vU.y*4.3-t*4.1)*.04; float x=clamp(abs(vU.x*2.-1.+wob),0.,1.); float caus=.75+.5*pow(.5+.5*sin(vU.y*5.1-t*3.3+sin(vU.x*11.+t)*1.6)*(.5+.5*sin(vU.y*3.7+t*2.1-vU.x*7.)),.6); float core=pow(1.-x,2.2)*caus; float glow=pow(1.-x,.8)*.35;
           float flow=.55+.45*sin(vU.y*.5-t*3.2+sin(vU.y*.13+t*.4)*2.); float streak=pow(.5+.5*sin(vU.y*2.3-t*7.+vU.x*9.),8.)*.6;
-          float fade=exp(-vD*.005)*(1.-.62*smoothstep(e0,e1,vU.y))*(1.-smoothstep(l0-16.,l0-3.,vU.y)); gl_FragColor=vec4(c*(core*(1.1+flow*1.2)+glow*1.3+streak*core*1.4)*k*fade*.68,1.); }` });
+          float fade=exp(-vD*.005)*(1.-.62*smoothstep(e0,e1,vU.y))*(1.-smoothstep(l0-16.,l0-3.,vU.y)); gl_FragColor=vec4(c*(core*(1.1+flow*1.2)+glow*1.3+streak*core*1.4)*k*fade*.42,1.); }` });
     streamMats[f] = m;
     strip(s => P(f, s).add(NRM(s).multiplyScalar(-2.4)).setY(.04), s => P(f, s).add(NRM(s).multiplyScalar(2.4)).setY(.04), 6, m).renderOrder = 2;
   }
@@ -157,10 +156,10 @@ export function createRiver(root) {
         float slope = 1. - clamp(vWn.y, 0., 1.);
         float g1 = bf(vWp.xz * .55), g2 = bf(vWp.xz * 2.3 + 7.), g3 = bn(vWp.xz * 9.);
         vec3 tint = diffuseColor.rgb * (.78 + .36 * g1) * (.9 + .2 * g3);
-        tint = mix(tint, tint * vec3(1.12, 1.08, .78), smoothstep(.55, .8, g2) * (1. - slope) * .6);       // dry, sunlit patches
+        tint = mix(tint, tint * vec3(1.08, 1.1, .8), smoothstep(.6, .85, g2) * (1. - slope) * .35);       // dry, sunlit patches
         float strata = .5 + .5 * sin(vWp.y * 2.6 + g1 * 5.);
-        vec3 rock = vec3(.46, .37, .28) * (.7 + .5 * g2) * (.8 + .25 * strata);
-        tint = mix(tint, rock, smoothstep(.5, .8, slope + (g2 - .5) * .25));
+        vec3 rock = mix(vec3(.4, .4, .36), diffuseColor.rgb, .35) * (.7 + .5 * g2) * (.8 + .25 * strata);
+        tint = mix(tint, rock, smoothstep(.86, 1.02, slope + (g2 - .5) * .2) * .8);
         tint *= .78 + .22 * smoothstep(.2, .7, g1 + g3 * .3);                                              // hollows and crevices
         diffuseColor.rgb = tint;`)
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
@@ -174,12 +173,12 @@ export function createRiver(root) {
     const det = k * (ridge(s * side * .9, d) ** 2 * 2.6 * (.4 + base * .05) * (1 - .65 * Math.min(1, Math.max(0, (d - 26) / 40))) + Math.sin(s * .53 + d * .71 + side) * Math.sin(d * .47 - s * .31) * .9 + Math.sin(s * 1.37 + d * 1.13) * .25);
     const lakeSide = Math.max(0, Math.min(1, (s - (L0 - 12)) / 22)), wall = lakeSide * Math.max(0, Math.min(1, (d - 20) / 26)) * 26;
     return (1 - .88 * Math.exp(-(((s - L0) / 75) ** 2))) * (base + det) + wall * (.7 + .3 * noise(s * .5, d * .5)); };
-  const _g1 = new THREE.Color('#4f7a32'), _g2 = new THREE.Color('#2f5a2a'), _rk = new THREE.Color('#6e5a44'), _sn = new THREE.Color('#ece2dc'), _mud = new THREE.Color('#5a4a38'), _bc = new THREE.Color();
+  const _g1 = new THREE.Color('#4d8a2c'), _g2 = new THREE.Color('#2a6328'), _rk = new THREE.Color('#77705f'), _sn = new THREE.Color('#ffffff'), _mud = new THREE.Color('#5a4a38'), _bc = new THREE.Color();
   for (const side of [-1, 1]) {
     strip(s => C(s).add(NRM(s).multiplyScalar(side * HALF(s))), s => C(s).add(NRM(s).multiplyScalar(side * (HALF(s) + 120))), 64, bankMat,
       (s, u) => { const d = u * 120, h = bankH(s, d, side), v = noise(s * 2.3 + 7, d * 1.9);
         _bc.copy(_g1).lerp(_g2, v * .7 + Math.min(1, h / 10) * .3); if (d < 1.2) _bc.lerp(_mud, 1 - d / 1.2);
-        _bc.lerp(_rk, Math.min(1, Math.max(0, (h - 20) / 16)) * .85); if (h > 36) _bc.lerp(_sn, Math.min(1, (h - 36) / 10) * (.5 + v * .5));
+        _bc.lerp(_rk, Math.min(1, Math.max(0, (h - 40) / 14)) * .55); if (h > 54 + v * 6) _bc.lerp(_sn, Math.min(1, (h - 54 - v * 6) / 2.5));
         return [h - .3, [_bc.r, _bc.g, _bc.b]]; });
   }
 
@@ -325,9 +324,14 @@ export function createRiver(root) {
   /* ---------- state + camera ---------- */
   const st = { zoom: 0, tzoom: 0, pit: 0, tpit: 0, focus: null, fT: 0, fp: new THREE.Vector3(), ph: 0, tph: 0, oy: 0, toy: 0, s: 0, ts: 22, yaw: 0, tyaw: 0, play: false, speed: 1, sel: null, filter: null, thread: null, step: 0, threadT: 0, lift: 0, tlift: 0 };
   const clampS = v => Math.max(4, Math.min(SMAX, v));
-  function travelTo(s) { st.ts = clampS(s); if (st.ts < SMAX - .5) st.tph = 0; }
-  function scrollBy(d) { if (st.tph >= 1) { st.tzoom = Math.max(0, Math.min(1, st.tzoom + d / 160)); return; } if ((d > 0 && st.ts >= SMAX - .5) || st.tph > 0) { const n = st.tph + d / 80; if (n < 0) { st.tph = 0; travelTo(st.ts + n * 80); } else { st.tph = Math.min(1, n); st.ts = SMAX; } } else travelTo(st.ts + d); }
-  function toAtom() { st.ts = SMAX; st.tph = 1; st.tzoom = 0; st.play = false; syncPlay(); }
+  function travelTo(s) { st.free = false; st.ts = clampS(s); if (st.ts < SMAX - .5) st.tph = 0; }
+  function enterFree() { if (st.free) return; st.free = true; const v = new THREE.Vector3(); cam.getWorldDirection(v); st.fpos = cam.position.clone(); st.cpos = cam.position.clone(); st.fy = st.tfy = Math.atan2(v.x, v.z); st.fpi = st.tfpi = Math.asin(Math.max(-1, Math.min(1, v.y))); st.fv = 0; }
+  function groundAt(p) { let bs = SMAX, bd = 1e9; for (let q = L0 - 170; q <= SMAX; q += 3) { const c = C(q), d2 = (c.x - p.x) ** 2 + (c.z - p.z) ** 2; if (d2 < bd) { bd = d2; bs = q; } }
+    for (let q = bs - 3; q <= bs + 3; q += .5) { const c = C(Math.min(q, SMAX)), d2 = (c.x - p.x) ** 2 + (c.z - p.z) ** 2; if (d2 < bd) { bd = d2; bs = Math.min(q, SMAX); } }
+    const c = C(bs), n = NRM(bs), side = (p.x - c.x) * n.x + (p.z - c.z) * n.z >= 0 ? 1 : -1, d = Math.sqrt(bd) - HALF(bs);
+    const g = d <= 0 ? -.3 : bankH(bs, d, side) - .3; return Math.max(g, nature.groundAt ? nature.groundAt(p) : -1e9); }
+  function scrollBy(d) { if (st.tph >= 1) { if (st.ph > .9) { enterFree(); st.fv = Math.max(-14, Math.min(14, st.fv + d * .45)); st.fgo = null; } return; } if ((d > 0 && st.ts >= SMAX - .5) || st.tph > 0) { const n = st.tph + d / 80; if (n < 0) { st.tph = 0; travelTo(st.ts + n * 80); } else { st.tph = Math.min(1, n); st.ts = SMAX; } } else travelTo(st.ts + d); }
+  function toAtom() { st.free = false; st.ts = SMAX; st.tph = 1; st.tzoom = 0; st.play = false; syncPlay(); }
   /* ---------- panel ---------- */
   const panel = $('.rv-panel', root), FN = { k: 'Kinesiology', p: 'Psychology', f: 'Philosophy' };
   function card(p) {
@@ -362,6 +366,7 @@ export function createRiver(root) {
   function select(id, keepThread) {
     if (!keepThread && st.thread) endThread(true);
     st.sel = id; st.play = false; syncPlay();
+    if (id && st.free) { const L = lanterns[id], away = st.fpos.clone().sub(L.pos).setY(0); if (away.lengthSq() < .01) away.set(1, 0, 0); st.fgo = L.pos.clone().addScaledVector(away.normalize(), 7).add(new THREE.Vector3(0, 1.2, 0)); st.flook = id; st.fv = 0; }
     if (id) { if (st.ph < .5) travelTo(lanterns[id].s - 4); st.tlift = innerWidth <= 900 ? 1 : 3; drawArcs(id, st.thread && st.thread.stops); }
     else { st.tlift = 0; drawArcs(null, st.thread && st.thread.stops); }
     renderPanel();
@@ -395,8 +400,8 @@ export function createRiver(root) {
     if (!ptr.has(e.pointerId)) { hover(e); return; }
     const p = ptr.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
     if (moved > 6) { st.play = false; syncPlay(); }
-    if (ptr.size === 2 && st.tph >= 1) { const [a, b] = [...ptr.values()], dd = Math.hypot(a.x - b.x, a.y - b.y); if (st.pd) st.tzoom = Math.max(0, Math.min(1, st.tzoom + (dd - st.pd) / 260)); st.pd = dd; return; }
-    if (st.tph >= 1 && st.ph > .9) { st.toy -= dx * .006; st.tpit = Math.max(-.35, Math.min(1.1, st.tpit + dy * .004)); return; }   // inside the map: look around freely
+    if (ptr.size === 2 && st.tph >= 1) { const [a, b] = [...ptr.values()], dd = Math.hypot(a.x - b.x, a.y - b.y); if (st.pd) { enterFree(); st.fv = Math.max(-14, Math.min(14, st.fv + (dd - st.pd) * .12)); st.fgo = null; } st.pd = dd; return; }
+    if (st.tph >= 1 && st.ph > .9) { enterFree(); st.flook = null; st.tfy += dx * .0038; st.tfpi = Math.max(-1.1, Math.min(1.1, st.tfpi + dy * .0032)); return; }   // inside the map: look around freely
     scrollBy(-dy * (TOUCH ? .5 : .35)); if (st.ph > .3) st.toy = Math.max(-.8, Math.min(.8, st.toy - dx * .006)); else st.tyaw = Math.max(-1, Math.min(1, st.tyaw - dx * .004));
   });
   const up = e => { if (!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId); st.pd = 0; if (moved < 8 && down) { const n = pick(down.x, down.y); if (n) select(n.id); else if (st.sel) select(null); } down = null; };
@@ -414,7 +419,7 @@ export function createRiver(root) {
 
   /* ---------- HUD ---------- */
   const eraEl = $('.rv-era-now', root), yearEl = $('.rv-year', root), endEl = $('.rv-end', root), hintEl = $('.rv-atom-hint', root);
-  endEl.querySelector('[data-connect]').onclick = toAtom; hintEl.querySelector('[data-back-river]').onclick = () => { st.tph = 0; st.toy = 0; st.tzoom = 0; st.tpit = 0; st.focus = null; };
+  endEl.querySelector('[data-connect]').onclick = toAtom; hintEl.querySelector('[data-back-river]').onclick = () => { st.free = false; st.fv = 0; st.fgo = null; st.tph = 0; st.toy = 0; st.tzoom = 0; st.tpit = 0; st.focus = null; };
   endEl.querySelector('[data-again]').onclick = () => { endEl.classList.remove('in'); st.play = false; syncPlay(); travelTo(30); };
   let lastEra = -1;
 
@@ -438,6 +443,15 @@ export function createRiver(root) {
       const al = st.sel ? lanterns[st.sel].pos.clone().lerp(A0, .55) : A0.clone().lerp(st.fp, zE * .75);
       const ac = al.clone().addScaledVector(dir, dz * cp).add(new THREE.Vector3(0, 9 * (1 - zE) + spt * dz, 0)); if (ac.y < 1.2) ac.y = 1.2; cam.position.lerp(ac, e);
       look = look.lerp(al, e); }
+    if (st.free && st.ph > .9) {   // exploring: fly freely between the people, through the body, wherever you look
+      if (st.flook && lanterns[st.flook]) { const v = lanterns[st.flook].pos.clone().sub(st.fpos); st.tfy = Math.atan2(v.x, v.z); st.tfpi = Math.atan2(v.y, Math.hypot(v.x, v.z)); while (st.tfy - st.fy > Math.PI) st.tfy -= Math.PI * 2; while (st.tfy - st.fy < -Math.PI) st.tfy += Math.PI * 2; }
+      st.fy += (st.tfy - st.fy) * Math.min(1, dt * 5); st.fpi += (st.tfpi - st.fpi) * Math.min(1, dt * 5); st.fv *= Math.exp(-dt * 2.2);
+      const fwd = new THREE.Vector3(Math.cos(st.fpi) * Math.sin(st.fy), Math.sin(st.fpi), Math.cos(st.fpi) * Math.cos(st.fy));
+      if (st.fgo) { st.fpos.lerp(st.fgo, Math.min(1, dt * 1.4)); if (st.fpos.distanceTo(st.fgo) < .25) st.fgo = null; }
+      st.fpos.addScaledVector(fwd, st.fv * dt);
+      const off = st.fpos.clone().sub(atomG.position), ol = off.length(); if (ol > 62) st.fpos.addScaledVector(off.multiplyScalar(1 / ol), -(ol - 62) * Math.min(1, dt * 4));
+      st.cpos.lerp(st.fpos, Math.min(1, dt * 8)); cam.position.copy(st.cpos); look = st.cpos.clone().add(fwd); }
+    if (st.ph > .05) { const gy = groundAt(cam.position) + 1.8; if (cam.position.y < gy) { cam.position.y = gy; if (st.free) { st.fpos.y = Math.max(st.fpos.y, gy); st.cpos.y = gy; } } }   // never sink into the hills
     cam.lookAt(look);
     sky.position.set(cam.position.x, 0, cam.position.z); nature.update(t, dt, cam, s);
     bedMat.uniforms.t.value = t; lakeMat.uniforms.t.value = t; auroraMat.uniforms.t.value = t;
@@ -457,10 +471,10 @@ export function createRiver(root) {
     for (let i = 0; i < FF; i++) { const b = ffBase[i * 2], ph = ffBase[i * 2 + 1]; ffp.set([b.x + Math.sin(t * .4 + ph) * 1.2, b.y + Math.sin(t * .7 + ph * 2) * .8, b.z + Math.cos(t * .35 + ph) * 1.2], i * 3); } ffg.attributes.position.needsUpdate = true;
     // the atom
     // flying inside the map: whoever sits nearest the middle of the view becomes the focus, and their connections light up
-    if (st.ph > .95 && st.zoom > .18) { st.fT -= dt; if (st.fT <= 0) { st.fT = .25; cam.updateMatrixWorld(); let best = null, bd = 1e9, cd = 1e9; const W2 = canvas.clientWidth / 2, H2 = canvas.clientHeight * .46, v = new THREE.Vector3();
+    if (st.ph > .95 && (st.free || st.zoom > .18)) { st.fT -= dt; if (st.fT <= 0) { st.fT = .25; cam.updateMatrixWorld(); let best = null, bd = 1e9, cd = 1e9; const W2 = canvas.clientWidth / 2, H2 = canvas.clientHeight * .46, v = new THREE.Vector3();
         for (const id in lanterns) { const L = lanterns[id]; if (L.li < .9) continue; v.copy(L.pos).project(cam); if (v.z > 1) continue; const dx = v.x * W2, dy = -v.y * canvas.clientHeight / 2 + (canvas.clientHeight / 2 - H2), d2 = dx * dx + dy * dy; if (d2 < bd) { bd = d2; best = id; } if (id === st.focus) cd = d2; }
         if (best && best !== st.focus && (bd < cd * .6 || cd > 1e8)) st.focus = best; } }
-    else if (st.zoom < .12) st.focus = null;
+    else if (!st.free && st.zoom < .12) st.focus = null;
     const HL = st.sel || st.focus;
     if (HL !== focLast) { focLast = HL; const pts = []; if (HL) for (const q of aCurves) if (q.a === HL || q.b === HL) { const pp = q.c.getPoints(24); for (let j = 0; j < 24; j++) pts.push(pp[j], pp[j + 1]); }
       focLine.geometry.setFromPoints(pts.length ? pts : [new THREE.Vector3(), new THREE.Vector3()]); focLine.material.color.copy(HL ? lanterns[HL].col : COL.k).lerp(new THREE.Color('#fff'), .35); focA = 0; }
@@ -503,6 +517,7 @@ export function createRiver(root) {
     // labels fade smoothly: shown labels keep priority, nearer labels win collisions, nothing pops on and off
     const order = nodes.slice().sort((a, b) => (a.id === HL ? -1 : 0) - (b.id === HL ? -1 : 0) || (a.kind === 'hub' ? -1 : 0) - (b.kind === 'hub' ? -1 : 0) || (a.kind === 'era' ? -1 : 0) - (b.kind === 'era' ? -1 : 0) || ((b.el._a || 0) > .5) - ((a.el._a || 0) > .5) || Math.abs(a.s - s) - Math.abs(b.s - s));
     const fade = Math.min(1, dt * 5);
+    const toolsEl = root.querySelector('.rv-tools') || document.querySelector('.rv-tools'), cR = canvas.getBoundingClientRect(), topLim = toolsEl ? toolsEl.getBoundingClientRect().bottom - cR.top + 8 : 0;   // nothing may slide under the date and the tools
     for (const nd of order) {
       const el = nd.el, ds = nd.s - s, sp = scr(nd.pos);
       const AT = st.ph > .2, onScr = sp.z < 1 && sp.x > -60 && sp.x < W + 60 && sp.y > -40 && sp.y < H + 20;
@@ -511,13 +526,15 @@ export function createRiver(root) {
       if (!AT && nd.kind === 'person' && HL && nd.id !== HL && !(linked && linked.has(nd.id))) vis = vis && ds < 30;
       if (vis && nd.kind !== 'hub' && nd.id !== HL && (W < 520 ? sp.y < 112 : (sp.y < 215 && Math.abs(sp.x - W / 2) < 330))) vis = false;
       if (vis) { if (!el._w) { el._w = el.offsetWidth || 150; el._h = el.offsetHeight || 40; } const lw = el._w, lh = el._h, oy = nd.kind === 'person' ? 22 : 0, bx = sp.x - lw / 2, by = sp.y - oy - lh;
+        if (by < topLim && nd.id !== HL) vis = false;
         const hit = nd.id !== HL && boxes.some(b => bx < b[2] && bx + lw > b[0] && by < b[3] && by + lh > b[1]);
         if (hit) { el._hit = (el._hit || 0) + dt; if (el._hit > .35 || (el._a || 0) < .5) vis = false; } else el._hit = 0;
         if (vis) boxes.push([bx - 6, by - 4, bx + lw + 6, by + lh + 4]); }
       el._a = (el._a || 0) + ((vis ? 1 : 0) - (el._a || 0)) * (AT && nd.kind === 'person' && vis ? Math.min(1, dt * 1.3) : AT && nd.kind === 'hub' && vis ? Math.min(1, dt * 1.6) : fade);
       if (el._a < .01 && !vis) { if (el._v) { el.style.opacity = 0; el.style.pointerEvents = 'none'; el._v = 0; } el._a = 0; continue; }
       const far = nd.kind === 'era' || nd.kind === 'hub' ? 1 : st.ph > .2 ? Math.max(.7, Math.min(1, 2.3 - cam.position.distanceTo(nd.pos) / 70)) : Math.max(.25, Math.min(1, 1.25 - ds / 90));
-      el.style.transform = `translate(${sp.x.toFixed(1)}px,${(sp.y - (nd.kind === 'person' ? 22 : 0)).toFixed(1)}px) translate(-50%,-100%) scale(${(nd.kind === 'person' ? .82 + far * .25 : 1).toFixed(3)})`;
+      const yy = Math.max(sp.y - (nd.kind === 'person' ? 22 : 0), nd.id === HL || nd.kind === 'hub' ? topLim + (el._h || 40) : -1e9);
+      el.style.transform = `translate(${sp.x.toFixed(1)}px,${yy.toFixed(1)}px) translate(-50%,-100%) scale(${(nd.kind === 'person' ? .82 + far * .25 : 1).toFixed(3)})`;
       el.style.opacity = ((nd.id === HL ? 1 : far) * el._a).toFixed(3); el.style.pointerEvents = nd.kind === 'person' && el._a > .5 ? 'auto' : 'none'; el.classList.toggle('on', nd.id === HL || (linked && linked.has(nd.id))); el._v = 1;
     }
     // HUD
