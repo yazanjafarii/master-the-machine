@@ -61,35 +61,38 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
       float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<6;i++){ v+=a*v2(p); p=p*2.02+vec2(3.1,1.7); a*=.5; } return v; }
       void main(){ vec3 d=normalize(vD); float y=d.y, sd=max(dot(d,sun),0.);
         float az=max(dot(normalize(d.xz+1e-4),normalize(sun.xz)),0.);
-        vec3 c=mix(vec3(1.,.36,.07),vec3(1.,.46,.16),smoothstep(-.02,.06,y));
-        c=mix(c,vec3(.96,.5,.3),smoothstep(.05,.17,y)); c=mix(c,vec3(.78,.5,.44),smoothstep(.13,.38,y)); c=mix(c,vec3(.36,.3,.44),smoothstep(.38,.95,y));
-        c=mix(c,c*vec3(.85,.9,1.05),(1.-az)*smoothstep(0.,.3,y)*.5);                    // cooler sky away from the sun
-        c+=vec3(1.,.45,.12)*exp(-max(y,0.)*10.)*pow(az,3.)*.75;                              // hot horizon under the sun
-        c+=vec3(1.,.42,.14)*pow(sd,5.)*.6+vec3(1.,.55,.25)*pow(sd,40.)*.45;
+        vec3 c=mix(vec3(1.,.8,.36),vec3(1.,.6,.2),smoothstep(-.02,.05,y));               // golden band on the horizon
+        c=mix(c,vec3(.97,.38,.14),smoothstep(.04,.13,y));                                    // orange
+        c=mix(c,vec3(.8,.17,.17),smoothstep(.11,.27,y));                                     // red
+        c=mix(c,vec3(.46,.14,.27),smoothstep(.25,.5,y));                                     // deep rose
+        c=mix(c,vec3(.14,.11,.27),smoothstep(.46,.95,y));                                    // dusk overhead
+        c=mix(c,c*vec3(.95,.62,.78),(1.-az)*(1.-smoothstep(.05,.45,y))*.55);                // redder, pinker away from the sun
+        c+=vec3(1.,.72,.25)*exp(-max(y,0.)*12.)*pow(az,3.)*.6;                               // yellow glow under the sun
+        c+=vec3(1.,.66,.25)*pow(sd,5.)*.5+vec3(1.,.88,.55)*pow(sd,40.)*.5;
         { vec3 rt=normalize(cross(sun,vec3(0,1,0))), up=cross(rt,sun); float w=dot(d,sun);
           vec2 q=vec2(dot(d,rt),dot(d,up))/max(w,.01); q.y*=1.16+.06*sin(q.x*40.+t*.7);                 // flattened by the low atmosphere
           float a=atan(q.y,q.x), R=.03+.00022*sin(a*7.+t*2.3)+.00014*sin(a*13.-t*3.7)+.00012*sin(q.y*700.+t*6.);  // shimmering limb
           float r=length(q), disk=(1.-smoothstep(R-.0012,R+.0006,r))*step(0.,w);
           float mu=sqrt(max(0.,1.-r*r/(R*R)));
-          vec3 sc=mix(vec3(1.,.3,.06),vec3(1.,.78,.46),pow(mu,.55))*(.55+.45*pow(mu,.4));
+          vec3 sc=mix(vec3(1.,.42,.1),vec3(1.,.93,.62),pow(mu,.55))*(.55+.45*pow(mu,.4));
           sc*=1.-.07*smoothstep(.3,1.,-q.y/R)*(.5+.5*sin(q.y*1400.));                                   // faint refraction bands near the bottom
           c=mix(c,sc*1.3,disk);
-          c+=vec3(1.,.52,.2)*exp(-max(r-R,0.)*55.)*.45*step(0.,w)*(1.-disk); }
+          c+=vec3(1.,.78,.35)*exp(-max(r-R,0.)*55.)*.45*step(0.,w)*(1.-disk); }
         float ang=atan(dot(d,cross(sun,vec3(0,1,0))),d.y-sun.y);                           // soft moving rays
         float rays=pow(.5+.5*sin(ang*22.+sin(ang*7.+t*.15)*2.+t*.05),6.)*pow(sd,10.)*smoothstep(-.02,.06,y);
-        c+=vec3(1.,.7,.4)*rays*.12;
+        c+=vec3(1.,.8,.45)*rays*.12;
         // clouds: a thin deck of cumulus and wispy streaks lit from below by the sun
         if(y>0.){ vec2 uv=d.xz/(y+.09)*.55+vec2(t*.006,t*.002);
           float cu=fbm(uv*1.3), wi=fbm(uv*vec2(.5,3.)+vec2(t*.01,0.));
           float den=smoothstep(.52,.78,cu)*smoothstep(.0,.06,y)*(1.-smoothstep(.35,.7,y));
           float st=smoothstep(.5,.7,wi)*smoothstep(.02,.1,y)*(1.-smoothstep(.3,.6,y))*.9;
           float lit=pow(az,2.)*.8+pow(sd,3.)*1.1+.15;
-          vec3 cc=mix(vec3(.4,.44,.52),vec3(1.,.62,.3),clamp(lit*lit,0.,1.)); cc+=vec3(1.,.72,.45)*pow(sd,12.)*smoothstep(.55,.65,cu)*.8;
-          float rim=smoothstep(.5,.56,cu)-smoothstep(.56,.7,cu); cc+=vec3(1.,.6,.3)*rim*lit*.6;
+          vec3 cc=mix(vec3(.36,.18,.28),vec3(1.,.5,.24),clamp(lit*lit,0.,1.)); cc+=vec3(1.,.85,.5)*pow(sd,12.)*smoothstep(.55,.65,cu)*.8;
+          float rim=smoothstep(.5,.56,cu)-smoothstep(.56,.7,cu); cc+=vec3(1.,.42,.22)*rim*lit*.6;
           c=mix(c,cc,clamp(den*.85+st*.7,0.,.95)); }
         float stars=step(.9985,h2(floor(d.xz/(y+.3)*240.)))*smoothstep(.6,.95,y)*.25;
         c+=stars*vec3(.9,.9,1.);
-        c=mix(c,vec3(.5,.45,.45),smoothstep(0.,-.12,y));
+        c=mix(c,vec3(.48,.32,.32),smoothstep(0.,-.12,y));
         gl_FragColor=vec4(c,1.); }` });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(480, 64, 40), domeMat); dome.renderOrder = -10; dome.frustumCulled = false; skyG.add(dome);
   const glowTex = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128); stops.forEach(([o, s]) => g.addColorStop(o, s)); x.fillStyle = g; x.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -142,7 +145,7 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
         col.push(...c); hz.push(Math.min(.82, .12 + f * .55 + Math.max(0, 30 - h) / 260)); } }
     for (let i = 0; i < NA; i++) for (let j = 0; j < NR - 1; j++) { const a0 = i * NR + j, b0 = (i + 1) * NR + j; idx.push(a0, a0 + 1, b0, b0, a0 + 1, b0 + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('aHaze', new THREE.Float32BufferAttribute(hz, 1)); g.setAttribute('aSnow', new THREE.Float32BufferAttribute(snA, 1)); g.setIndex(idx); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, hazeMat('#b9a196')); m.material.side = THREE.DoubleSide; m.frustumCulled = false; m.renderOrder = -6; ranges.add(m); }
+    const m = new THREE.Mesh(g, hazeMat('#bc8f86')); m.material.side = THREE.DoubleSide; m.frustumCulled = false; m.renderOrder = -6; ranges.add(m); }
 
   /* ---------- the end: a Joffre-style glacier cirque behind the lake ---------- */
   const joffre = new THREE.Group(); scene.add(joffre);
@@ -165,7 +168,7 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
     for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a0 = i * (NV + 1) + j, b0 = (i + 1) * (NV + 1) + j; idx.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
     const hz = new Float32Array(pos.length / 3); for (let k = 0; k < hz.length; k++) { const dx = pos[k * 3] - J0.x, dz = pos[k * 3 + 2] - J0.z; hz[k] = Math.min(.22, .03 + Math.hypot(dx, dz) / 1100); } g.setAttribute('aHaze', new THREE.BufferAttribute(hz, 1)); g.setAttribute('aSnow', new THREE.Float32BufferAttribute(jsn, 1));
-    const jmat = hazeMat('#b9a196', .42); jmat.side = THREE.DoubleSide; const jm = new THREE.Mesh(g, jmat); joffre.add(jm); }
+    const jmat = hazeMat('#bc8f86', .42); jmat.side = THREE.DoubleSide; const jm = new THREE.Mesh(g, jmat); joffre.add(jm); }
 
   // instanced scatter split into chunks along the river so off-screen chunks are culled
   const CH = 110;

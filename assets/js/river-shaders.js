@@ -13,9 +13,9 @@ export const BED_FS = L0 => `#define LAKE0 ${L0.toFixed(1)}
           float ph=dot(D,q)*k-t*sqrt(9.8*k)*.55+float(i)*1.7; float sn=sin(ph), cs=cos(ph); float fa=1./(1.+far*k*.06); r.x+=A*sn; r.yz+=A*k*cs*D*fa; k*=1.27; A*=.8; }
         return r; }
       vec3 skyc(vec3 d){ float y=d.y, sd=max(dot(d,moon),0.), az=pow(max(dot(normalize(d.xz+1e-4),normalize(moon.xz)),0.),3.);
-        vec3 hor=mix(vec3(.55,.66,.78),vec3(1.,.6,.28),az);                       // orange only toward the sun, cool blue elsewhere
-        vec3 c=mix(hor,vec3(.48,.6,.74),smoothstep(.02,.16,y)); c=mix(c,vec3(.27,.38,.56),smoothstep(.16,.5,y));
-        return c+vec3(1.,.55,.2)*pow(sd,8.)*.4+vec3(1.,.72,.4)*pow(sd,60.)*.55; }
+        vec3 hor=mix(vec3(.82,.4,.36),vec3(1.,.74,.32),az);                       // gold toward the sun, red-rose elsewhere
+        vec3 c=mix(hor,vec3(.78,.26,.24),smoothstep(.02,.18,y)); c=mix(c,vec3(.3,.16,.3),smoothstep(.18,.55,y));
+        return c+vec3(1.,.66,.24)*pow(sd,8.)*.4+vec3(1.,.88,.5)*pow(sd,60.)*.55; }
       void main(){
         float e=smoothstep(0.,.1,vU.x)*smoothstep(1.,.9,vU.x);
         vec2 q=vW.xz*1.15+vec2(sin(t*.07)*3.,-t*.55);            // world-space ripples, drifting gently with the current
