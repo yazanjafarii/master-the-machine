@@ -23,7 +23,7 @@
       <div class="rv-fields" role="group" aria-label="Highlight a stream">
         <button type="button" data-field="k" aria-pressed="false" style="--c:#AEE27F">Body</button><button type="button" data-field="p" aria-pressed="false" style="--c:#6EA6FF">Mind</button><button type="button" data-field="f" aria-pressed="false" style="--c:#B78DFF">Meaning</button>
       </div>
-      <label class="rv-search"><span class="sr">Find a thinker</span><input type="search" list="rvNames" placeholder="Find a thinker"><datalist id="rvNames"></datalist></label>
+      <label class="rv-search"><span class="sr">Atom of knowledge: search a person or a concept</span><input type="search" list="rvNames" placeholder="Atom of knowledge" autocomplete="off"><datalist id="rvNames"></datalist></label>
     </div>
   </div>
   <aside class="rv-panel" aria-live="polite"></aside>
@@ -51,6 +51,7 @@
   </div>
 </div>
 <script src="assets/js/trilogy-data.js"></script>
+<script src="assets/js/trilogy-concepts.js"></script>
 <script src="assets/js/videos.js"></script>
 <script type="module">
   import {createRiver} from './assets/js/river.js';
