@@ -49,7 +49,7 @@ export function createExplorer({ st, hintEl, people, FIELDS, CONCEPTS, lanterns,
     const C0 = atomCenter(), id = current(), target = id ? lanterns[id].pos : hubPos(ex.f);
     out.copy(target).sub(C0).setY(0); if (out.lengthSq() < .5) out.set(0, 0, 1); out.normalize();
     const dist = id ? 11 : 17, want = tmp.copy(target).addScaledVector(out, dist).add(new THREE.Vector3(0, id ? 2.4 : 4.5, 0));
-    cam.position.copy(want); look.copy(target); return true; }
+    cam.position.copy(want); look.copy(target).add(new THREE.Vector3(0, id ? -2.6 : -4, 0)); return true; }   // aim a little low so the person sits above the card
   render();
   return { enter, overview, reset, swipe, wheel, goTo, camera, render, get active() { return ex.on && !!ex.f; } };
 }

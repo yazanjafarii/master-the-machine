@@ -105,15 +105,15 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
       sh.fragmentShader = 'uniform vec3 uHaze; varying float vHaze;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', 'gl_FragColor.rgb += diffuseColor.rgb * ' + amb.toFixed(2) + ';\n gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, vHaze);\n#include <dithering_fragment>'); };
     return m; };
   { const NA = TOUCH ? 480 : 780, NR = 40, R0 = 230, R1 = 460, pos = [], col = [], hz = [], idx = [];
-    const ROCK = hexc('#77756f'), ROCK2 = hexc('#8f8b84'), SNOW = hexc('#ffffff'), FOREST = hexc('#2a5428');
+    const ROCK = hexc('#77756f'), ROCK2 = hexc('#8f8b84'), SNOW = hexc('#ffffff'), FOREST = hexc('#23502f');
     for (let i = 0; i <= NA; i++) { const a = i / NA * 6.2832, ca = Math.cos(a), sa = Math.sin(a);
       for (let j = 0; j < NR; j++) { const f = j / (NR - 1), r = R0 + (R1 - R0) * f, x = ca * r, z = sa * r;
         const env = Math.sin(Math.PI * Math.min(1, f * 1.15)) ** .7 * (.55 + .45 * f);                 // rises into the ring, falls off at the edge
         const n = ridged(x * .0048 + 11, z * .0048 - 4, 4), m = vn(x * .0022, z * .0022), fine = vn(x * .03, z * .03) - .5;
         const h = (-6 + env * (n * n * 145 + m * 42 + fine * 3)) * (f < .02 ? 0 : 1);
         pos.push(x, h, z);
-        const sn = Math.max(0, Math.min(1, (h - 78 - (vn(x * .05, z * .05) - .5) * 26) / 8));
-        let c = h < 50 ? mixc(FOREST, ROCK, Math.max(0, (h - 34) / 16)) : mixc(ROCK, ROCK2, vn(x * .03, z * .03)); c = mixc(c, SNOW, sn);
+        const sn = Math.max(0, Math.min(1, (h - 88 - (vn(x * .05, z * .05) - .5) * 26) / 8));
+        let c = h < 74 ? mixc(mixc(FOREST, hexc('#2f6236'), vn(x * .02, z * .02)), ROCK, Math.max(0, (h - 60) / 14)) : mixc(ROCK, ROCK2, vn(x * .03, z * .03)); c = mixc(c, SNOW, sn);
         col.push(...c); hz.push(Math.min(.82, .12 + f * .55 + Math.max(0, 30 - h) / 260)); } }
     for (let i = 0; i < NA; i++) for (let j = 0; j < NR - 1; j++) { const a0 = i * NR + j, b0 = (i + 1) * NR + j; idx.push(a0, a0 + 1, b0, b0, a0 + 1, b0 + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('aHaze', new THREE.Float32BufferAttribute(hz, 1)); g.setIndex(idx); g.computeVertexNormals();
@@ -128,13 +128,13 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
     const base = Math.max(0, u) * .16, det = ridged(u * .034 + 3, v * .034 - 7, 3);
     return Math.max(-1, base + pk + walls - glacierCut + det * det * (7 + pk * .16) * Math.min(1, Math.max(0, u / 25)) - 2); };
   { const NU = TOUCH ? 120 : 170, NV = TOUCH ? 130 : 190, U0 = -4, U1 = 240, V0 = -160, V1 = 160, pos = [], col = [], idx = [];
-    const FOR = hexc('#24502a'), FOR2 = hexc('#3d6d33'), ROCK = hexc('#7f7d77'), ROCKD = hexc('#56544f'), SNOW = hexc('#ffffff'), ICE = hexc('#cfe8f2');
+    const FOR = hexc('#1f4e2d'), FOR2 = hexc('#336a3a'), ROCK = hexc('#7f7d77'), ROCKD = hexc('#56544f'), SNOW = hexc('#ffffff'), ICE = hexc('#cfe8f2');
     for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) { const u = U0 + (U1 - U0) * i / NU, v = V0 + (V1 - V0) * j / NV, eb = Math.min(1, Math.max(0, Math.min(U1 - u, v - V0, V1 - v) / 30)), h = jH(u, v) * eb * eb * (3 - 2 * eb) - 18 * (1 - eb);
       const p = J0.clone().addScaledVector(JT, u).addScaledVector(JN, v); pos.push(p.x, h - .35, p.z);
       const sl = Math.min(1, Math.hypot(jH(u + 1.5, v) - h, jH(u, v + 1.5) - h) / 2.2), nz2 = vn(u * .08, v * .08);
-      let c = mixc(FOR, FOR2, nz2); c = mixc(c, mixc(ROCKD, ROCK, nz2), Math.max(0, Math.min(1, (h - 52 + nz2 * 10) / 12)));
+      let c = mixc(FOR, FOR2, nz2); c = mixc(c, mixc(ROCKD, ROCK, nz2), Math.max(0, Math.min(1, (h - 66 + nz2 * 10) / 12)));
       c = mixc(c, ROCKD, Math.max(0, sl - .55) * 1.4);
-      const snow = Math.max(0, Math.min(1, (h - 80 - (nz2 - .5) * 22) / 7)) * (1 - Math.max(0, sl - .75) * 2.5);
+      const snow = Math.max(0, Math.min(1, (h - 86 - (nz2 - .5) * 22) / 7)) * (1 - Math.max(0, sl - .75) * 2.5);
       const ice = Math.exp(-((v / 22) ** 2)) * Math.max(0, Math.min(1, (u - 88) / 22)) * Math.max(0, Math.min(1, (h - 34) / 12));
       c = mixc(c, SNOW, snow); col.push(...c); }
     for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a0 = i * (NV + 1) + j, b0 = (i + 1) * (NV + 1) + j; idx.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1); }
@@ -148,7 +148,7 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
     const r = rng(seed), buckets = new Map(), M = new THREE.Matrix4(), cc = new THREE.Color(); let k = 0;
     for (let i = 0; i < N * 4 && k < N; i++) { const res = pick(r, M, cc); if (!res) continue; const b = Math.floor(res / CH); if (!buckets.has(b)) buckets.set(b, []); buckets.get(b).push([M.clone(), cc.clone()]); k++; }
     for (const list of buckets.values()) { const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach(([m, c], i) => { im.setMatrixAt(i, m); im.setColorAt(i, c); });
-      im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); root.add(im); } }
+      im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.castShadow = mat === treeMat; root.add(im); } }
   /* ---------- trees: leafy broadleaf trees and layered pines that sway in the wind ---------- */
   const BARK = hexc('#4b3324');
   const broad = merge([
@@ -157,7 +157,7 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
     ...[[0, 2.75, 0, 1.05, 1], [.62, 2.4, .25, .78, 2], [-.6, 2.45, -.25, .82, 3], [.12, 3.35, -.12, .72, 4], [-.25, 2.2, .6, .66, 5], [.3, 2.3, -.62, .62, 6]].map(([x, y, z, r, sd]) => [blob(x, y, z, r, sd), (px, py) => mixc(hexc('#1f3d1c'), hexc('#6f9a3a'), Math.min(1, Math.max(0, (py - 1.8) / 1.9)) ** 1.2)])]);
   // a fuller conifer: eight drooping tiers of branch clumps, each lobed and jagged, darker inside and lit at the tips
   const pineParts = [[new THREE.CylinderGeometry(.05, .13, 1.5, 7).translate(0, .75, 0).toNonIndexed(), () => BARK]];
-  const PD = hexc('#0f2a1b'), PM = hexc('#24492b'), PL = hexc('#6d9448'), PW = hexc('#a8a45a');
+  const PD = hexc('#0f2a1b'), PM = hexc('#24492b'), PL = hexc('#5a8c4c'), PW = hexc('#8aa266');
   for (let i = 0; i < 8; i++) { const f = i / 7, r = 1.08 - f * .86, h = .92 - f * .3, y = .75 + i * .46 + f * f * .25, lobes = 7 + (i % 3), rot = i * 1.7;
     const g = new THREE.ConeGeometry(r, h, 20, 2, true), p = g.attributes.position;
     for (let k = 0; k < p.count; k++) { const x = p.getX(k), yy = p.getY(k), z = p.getZ(k), rad = Math.hypot(x, z); if (rad < .005) continue;
@@ -167,6 +167,9 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
     pineParts.push([gg, (px, py, pz) => { const rr = Math.hypot(px, pz) / Math.max(.2, r), tip = Math.min(1, rr * 1.1); let c = mixc(PD, PM, tip); c = mixc(c, PL, Math.max(0, tip - .55) * 1.6 * (.6 + f * .4)); return mixc(c, PW, Math.max(0, tip - .85) * .9); }]); }
   const pine = merge(pineParts);
   const treeMat = windMaterial({ vertexColors: true, roughness: .9, metalness: 0 }, time, [.05, 1.4]);
+  const farPine = merge([[new THREE.CylinderGeometry(.06, .1, 1, 5).translate(0, .5, 0).toNonIndexed(), () => BARK],
+    ...[[1.0, 1.6, .7], [.75, 1.4, 1.5], [.5, 1.2, 2.25]].map(([r, h, y]) => [new THREE.ConeGeometry(r, h, 7, 1).translate(0, y + h / 2 - .2, 0).toNonIndexed(), (px, py, pz) => mixc(hexc('#12301c'), hexc('#3f6e3e'), Math.min(1, Math.hypot(px, pz) / r))])]);
+  const farMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }); farMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', '#ifdef USE_FOG\n float fogF = (1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth)) * .6;\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor * vec3(.8, .92, .8), fogF);\n#endif'); };
   const plant = (geo, N, seed, dMin, dMax, scaleMin, scaleMax, hMax, avoidLake = true) => { const q = new THREE.Quaternion(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
     scatter(geo, treeMat, N, seed, (r, M, cc) => { const s = r() * LEN, side = r() < .5 ? -1 : 1, d = dMin + Math.pow(r(), 1.4) * (dMax - dMin), h = bankH(s, d, side);
       if (h > hMax || (avoidLake && nearLake(s, d))) return null;
@@ -184,6 +187,10 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
       scatter(geo, treeMat, n, seed, (r, M, cc) => { const s = L0 - 100 + r() * 116, side = r() < .5 ? -1 : 1, d = 3 + Math.pow(r(), 1.2) * 75, h = bankH(s, d, side);
         if (h > 48 || nearLake(s, d)) return null; const p = onBank(s, d, side); p.y -= .2; const z = (geo === pine ? 1.1 : .9) + r() * .9; q.setFromAxisAngle(up, r() * 6.28); sc.set(z, z * (.9 + r() * .4), z); M.compose(p, q, sc);
         cc.setHSL(.24 + r() * .1, .35 + r() * .25, .72 + r() * .35); return s; }); }
+  { const q = new THREE.Quaternion(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);   // a dense, light forest carpeting the far hills so distant slopes read as woods
+    scatter(farPine, farMat, TOUCH ? 2200 : 4200, 'far-forest', (r, M, cc) => { const s = 10 + r() * (L0 - 30), side = r() < .5 ? -1 : 1, d = 24 + r() * 92, h = bankH(s, d, side);
+      if (h > 46) return null; const p = onBank(s, d, side); p.y -= .3; const z = 2.2 + r() * 1.8; q.setFromAxisAngle(up, r() * 6.28); sc.set(z, z * (1 + r() * .5), z); M.compose(p, q, sc);
+      cc.setHSL(.3 + r() * .06, .35 + r() * .2, .5 + r() * .3); return s; }); }
   /* ---------- bushes, rocks, grass and flowers along the water ---------- */
   const bushGeo = merge([[blob(0, .35, 0, .5, 9), (x, y) => mixc(hexc('#1d3a1b'), hexc('#5f8a33'), Math.min(1, y / .8))], [blob(.4, .28, .1, .36, 7), (x, y) => mixc(hexc('#1d3a1b'), hexc('#6f9a3a'), Math.min(1, y / .7))]]);
   plant(bushGeo, TOUCH ? 500 : 1100, 'bush', 1.2, 22, .6, 1.4, 12, false);

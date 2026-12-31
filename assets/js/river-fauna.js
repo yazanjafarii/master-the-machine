@@ -15,7 +15,7 @@ export function buildFauna({ scene, root, rng, TOUCH, C, NRM, TAN, HALF, L0, SMA
     bear: { make: makeBear, sc: [1.15, 1.45], walk: .9, run: 4.5, d: [2, 12], range: 22, rate: 3.2, shy: 0 },
     peacock: { make: makePeacock, sc: [.95, 1.15], walk: .55, run: 2.4, d: [1.2, 8], range: 14, rate: 7, shy: 6, bird: true } };
   function addWalker(kind, home, side, d0) {
-    const K = KIND[kind], a = K.make(); a.g.scale.setScalar(rnd(K.sc[0], K.sc[1])); root.add(a.g);
+    const K = KIND[kind], a = K.make(); a.g.scale.setScalar(rnd(K.sc[0], K.sc[1])); a.g.traverse(o => { if (o.isMesh) o.castShadow = true; }); root.add(a.g);
     const w = Object.assign(a, { kind, K, home, side, s: home + rnd(-8, 8), d: d0 ?? rnd(K.d[0], K.d[1]), phi: rnd(-3.1, 3.1), ts: 0, td: 0, state: 'idle', timer: rnd(0, 4), speed: 0, p: rnd(0, 6), fan: 0, look: 0, wob: rnd(0, 6) });
     pickTarget(w); walkers.push(w); return w; }
   function pickTarget(w) { for (let i = 0; i < 8; i++) { const ts = w.home + rnd(-w.K.range, w.K.range), td = rnd(w.K.d[0], w.K.d[1]);
