@@ -2,6 +2,9 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 import { loadBody } from './body3d.js';
 import { buildNature, SUN } from './river-nature.js';
+import { BED_VS, BED_FS } from './river-shaders.js';
+import { createExplorer } from './river-explore.js';
+import { initSearch } from './river-search.js';
 
 const T = window.TRILOGY, VIDS = window.MTM_VIDEOS || [];
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -95,41 +98,7 @@ export function createRiver(root) {
   }
   const HALF = s => Math.max(Math.abs(OFF('k', s)), Math.abs(OFF('f', s))) + 6 + 20 * Math.exp(-(((s - L0) / 20) ** 2));
   const bedMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, fogColor: { value: new THREE.Color('#9a8a88') }, a: { value: COL.k }, b: { value: COL.p }, c: { value: COL.f }, moon: { value: SUN } },
-    vertexShader: `uniform float t; varying vec2 vU; varying float vD; varying vec3 vW;
-      void main(){ vU=uv; vec4 w=modelMatrix*vec4(position,1.);
-        float e=smoothstep(0.,.1,uv.x)*smoothstep(1.,.9,uv.x);
-        w.y+=e*(sin((uv.y-t*1.2)*.6+uv.x*4.)*.025+sin(w.x*.3+t*.6)*.02);
-        vW=w.xyz; vec4 mv=viewMatrix*w; vD=-mv.z; gl_Position=projectionMatrix*mv; }`,
-    fragmentShader: `#define LAKE0 ${L0.toFixed(1)}
-      uniform float t; uniform vec3 fogColor; uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform vec3 moon; varying vec2 vU; varying float vD; varying vec3 vW;
-      float hs(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
-      float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y); }
-      vec3 wav(vec2 q, float far){ vec3 r=vec3(0.); float k=.7, A=.12;            // many small wind-driven wavelets, travelling every which way like real open water
-        for(int i=0;i<14;i++){ float an=float(i)*2.3999+.4; vec2 D=vec2(cos(an),sin(an)*.8+.35); D=normalize(D);
-          float ph=dot(D,q)*k-t*sqrt(9.8*k)*.55+float(i)*1.7; float sn=sin(ph), cs=cos(ph); float fa=1./(1.+far*k*.06); r.x+=A*sn; r.yz+=A*k*cs*D*fa; k*=1.27; A*=.8; }
-        return r; }
-      vec3 skyc(vec3 d){ float y=d.y, sd=max(dot(d,moon),0.);
-        vec3 c=mix(vec3(1.,.55,.22),vec3(.86,.5,.36),smoothstep(-.02,.08,y)); c=mix(c,vec3(.5,.46,.55),smoothstep(.05,.22,y)); c=mix(c,vec3(.3,.36,.5),smoothstep(.18,.45,y));
-        return c+vec3(1.,.55,.2)*pow(sd,8.)*.45+vec3(1.,.72,.4)*pow(sd,60.)*.6; }
-      void main(){
-        float e=smoothstep(0.,.1,vU.x)*smoothstep(1.,.9,vU.x);
-        vec2 q=vW.xz*1.15+vec2(sin(t*.07)*3.,-t*.55);            // world-space ripples, drifting gently with the current
-        vec3 W0=wav(q, vD); float h0=W0.x*3.+.5;
-        float str=1.15*(.4+.6*e)/(1.+vD*.008);
-        vec3 N=normalize(vec3(-W0.y*str, 1., -W0.z*str));
-        vec3 V=normalize(cameraPosition-vW);
-        float fr=.02+.98*pow(1.-max(dot(N,V),0.),5.);
-        vec3 R=reflect(-V,N); R.y=abs(R.y);
-        vec3 refl=skyc(R);
-        float sp=max(dot(R,moon),0.);
-        float spec=pow(sp,900.)*2.4+pow(sp,140.)*.22+pow(sp,18.)*.03;
-        float glint=step(.985,hs(floor(q*9.+vec2(0.,t*2.))))*pow(max(dot(N,normalize(V+moon)),0.),160.)*.9*exp(-vD*.012);
-        vec3 deep=mix(vec3(.04,.06,.09),vec3(.1,.12,.15),h0); float lk=smoothstep(LAKE0-75.,LAKE0-30.,vU.y); deep=mix(deep,mix(vec3(.05,.15,.17),vec3(.1,.24,.25),h0),lk*.85);
-        vec3 col=mix(deep,refl,clamp(fr*.9+.05,0.,.85))+(spec+glint)*vec3(1.,.74,.45)*e;
-        float foam=(1.-e)*smoothstep(.1,.24,wav(q*1.8+3.,vD).x)*.12;
-        col+=foam*vec3(.95,.82,.75);
-        float f=1.-exp(-vD*vD*.00011);
-        gl_FragColor=vec4(mix(col,fogColor,f),1.); }` });
+    vertexShader: BED_VS, fragmentShader: BED_FS(L0) });
   strip(s => C(s).add(NRM(s).multiplyScalar(-HALF(s))).setY(-.3), s => C(s).add(NRM(s).multiplyScalar(HALF(s))).setY(-.3), 40, bedMat);
   const streamMats = {};
   for (const f of ['k', 'p', 'f']) {
@@ -319,19 +288,19 @@ export function createRiver(root) {
   }
 
   /* ---------- labels ---------- */
-  for (const n of nodes) { const el = document.createElement('button'); el.type = 'button'; el.className = 'rv-lab ' + n.kind; el.tabIndex = -1; el.innerHTML = n.html; if (n.kind === 'person') el.onclick = ev => { ev.stopPropagation(); select(n.id); }; labels.appendChild(el); n.el = el; }
+  for (const n of nodes) { const el = document.createElement('button'); el.type = 'button'; el.className = 'rv-lab ' + n.kind; el.tabIndex = -1; el.innerHTML = n.html; if (n.kind === 'hub') el.onclick = ev => { ev.stopPropagation(); if (ex) ex.enter(n.id.slice(4)); }; if (n.kind === 'person') el.onclick = ev => { ev.stopPropagation(); select(n.id); }; labels.appendChild(el); n.el = el; }
 
   /* ---------- state + camera ---------- */
+  let ex = null;
   const st = { zoom: 0, tzoom: 0, pit: 0, tpit: 0, focus: null, fT: 0, fp: new THREE.Vector3(), ph: 0, tph: 0, oy: 0, toy: 0, s: 0, ts: 22, yaw: 0, tyaw: 0, play: false, speed: 1, sel: null, filter: null, thread: null, step: 0, threadT: 0, lift: 0, tlift: 0 };
   const clampS = v => Math.max(4, Math.min(SMAX, v));
-  function travelTo(s) { st.free = false; st.ts = clampS(s); if (st.ts < SMAX - .5) st.tph = 0; }
-  function enterFree() { if (st.free) return; st.free = true; const v = new THREE.Vector3(); cam.getWorldDirection(v); st.fpos = cam.position.clone(); st.cpos = cam.position.clone(); st.fy = st.tfy = Math.atan2(v.x, v.z); st.fpi = st.tfpi = Math.asin(Math.max(-1, Math.min(1, v.y))); st.fv = 0; }
+  function travelTo(s) { if (ex) ex.reset(); st.ts = clampS(s); if (st.ts < SMAX - .5) st.tph = 0; }
   function groundAt(p) { let bs = SMAX, bd = 1e9; for (let q = L0 - 170; q <= SMAX; q += 3) { const c = C(q), d2 = (c.x - p.x) ** 2 + (c.z - p.z) ** 2; if (d2 < bd) { bd = d2; bs = q; } }
     for (let q = bs - 3; q <= bs + 3; q += .5) { const c = C(Math.min(q, SMAX)), d2 = (c.x - p.x) ** 2 + (c.z - p.z) ** 2; if (d2 < bd) { bd = d2; bs = Math.min(q, SMAX); } }
     const c = C(bs), n = NRM(bs), side = (p.x - c.x) * n.x + (p.z - c.z) * n.z >= 0 ? 1 : -1, d = Math.sqrt(bd) - HALF(bs);
     const g = d <= 0 ? -.3 : bankH(bs, d, side) - .3; return Math.max(g, nature.groundAt ? nature.groundAt(p) : -1e9); }
-  function scrollBy(d) { if (st.tph >= 1) { if (st.ph > .9) { enterFree(); st.fv = Math.max(-14, Math.min(14, st.fv + d * .45)); st.fgo = null; } return; } if ((d > 0 && st.ts >= SMAX - .5) || st.tph > 0) { const n = st.tph + d / 80; if (n < 0) { st.tph = 0; travelTo(st.ts + n * 80); } else { st.tph = Math.min(1, n); st.ts = SMAX; } } else travelTo(st.ts + d); }
-  function toAtom() { st.free = false; st.ts = SMAX; st.tph = 1; st.tzoom = 0; st.play = false; syncPlay(); }
+  function scrollBy(d) { if (st.tph >= 1) { if (st.ph > .9) ex.wheel(d); return; } if ((d > 0 && st.ts >= SMAX - .5) || st.tph > 0) { const n = st.tph + d / 80; if (n < 0) { st.tph = 0; travelTo(st.ts + n * 80); } else { st.tph = Math.min(1, n); st.ts = SMAX; } } else travelTo(st.ts + d); }
+  function toAtom() { if (ex) ex.reset(); st.ts = SMAX; st.tph = 1; st.tzoom = 0; st.play = false; syncPlay(); }
   /* ---------- panel ---------- */
   const panel = $('.rv-panel', root), FN = { k: 'Kinesiology', p: 'Psychology', f: 'Philosophy' };
   function card(p) {
@@ -339,7 +308,7 @@ export function createRiver(root) {
     const linked = [...new Set([...p.links, ...T.people.filter(q => q.links.includes(p.id)).map(q => q.id)])].map(i => people.find(x => x.id === i)).filter(Boolean).sort((a, b) => a.year - b.year);
     return `<button type="button" class="rv-x" data-close aria-label="Close">×</button><p class="rv-k">${esc(p.years)}</p><h3>${esc(p.name)}</h3>
       <div class="rv-bars">${['k', 'p', 'f'].map(f => `<div style="--c:${T.FIELDS[f].color}"><span>${FN[f]}</span><i><b style="width:${Math.round(p.w[f] / sum * 100)}%"></b></i></div>`).join('')}</div>
-      <p class="rv-big">${esc(p.idea)}</p><p>${esc(p.bridge)}</p>
+      <p class="rv-big">${esc(p.idea)}</p>${(window.TRILOGY_CONCEPTS || {})[p.id] ? `<p class="rv-concept"><b>${esc(window.TRILOGY_CONCEPTS[p.id][0])}.</b> ${esc(window.TRILOGY_CONCEPTS[p.id][1])}</p>` : ''}<p>${esc(p.bridge)}</p>
       <div class="rv-chips">${p.ideas.map(i => `<span>${esc(ideaById[i].name)}</span>`).join('')}</div>
       ${vids.length ? `<div class="rv-vids">${vids.map(v => `<a href="${v.u}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span>Watch: ${esc(v.t)}</span></a>`).join('')}</div>` : ''}
       ${linked.length ? `<p class="rv-k" style="margin-top:16px">Travel the connection</p><div class="rv-links">${linked.map(q => `<button type="button" data-go="${q.id}"><i>${q.year < p.year ? '↑ upstream' : '↓ downstream'}</i>${esc(q.name)}<small>${esc(q.years)}</small></button>`).join('')}</div>` : ''}`;
@@ -366,7 +335,6 @@ export function createRiver(root) {
   function select(id, keepThread) {
     if (!keepThread && st.thread) endThread(true);
     st.sel = id; st.play = false; syncPlay();
-    if (id && st.free) { const L = lanterns[id], away = st.fpos.clone().sub(L.pos).setY(0); if (away.lengthSq() < .01) away.set(1, 0, 0); st.fgo = L.pos.clone().addScaledVector(away.normalize(), 7).add(new THREE.Vector3(0, 1.2, 0)); st.flook = id; st.fv = 0; }
     if (id) { if (st.ph < .5) travelTo(lanterns[id].s - 4); st.tlift = innerWidth <= 900 ? 1 : 3; drawArcs(id, st.thread && st.thread.stops); }
     else { st.tlift = 0; drawArcs(null, st.thread && st.thread.stops); }
     renderPanel();
@@ -390,8 +358,8 @@ export function createRiver(root) {
   spdBtn.onclick = () => { st.speed = st.speed === 1 ? 2.5 : st.speed === 2.5 ? .5 : 1; spdBtn.textContent = st.speed + '×'; };
   $$('[data-field]', root).forEach(b => b.onclick = () => { st.filter = st.filter === b.dataset.field ? null : b.dataset.field; $$('[data-field]', root).forEach(x => x.setAttribute('aria-pressed', x.dataset.field === st.filter)); });
   const q = $('.rv-search input', root), dl = $('#rvNames', root);
-  dl.innerHTML = people.map(p => `<option value="${esc(p.name)}"></option>`).join('');
-  q.addEventListener('change', () => { const v = q.value.trim().toLowerCase(), p = people.find(x => x.name.toLowerCase() === v) || people.find(x => x.name.toLowerCase().includes(v)); if (p) { select(p.id); q.value = ''; q.blur(); } });
+  if (dl) dl.remove(); q.removeAttribute('list');
+  initSearch({ root, input: q, people, IDEAS: Object.values(T.ideas), CONCEPTS: window.TRILOGY_CONCEPTS || {}, FIELDS: T.FIELDS, esc, go: id => { if (st.tph >= 1 && st.ph > .9 && ex.goTo(id)) return; select(id); } });
 
   /* ---------- input on the canvas ---------- */
   const ptr = new Map(); let down = null, moved = 0;
@@ -400,11 +368,10 @@ export function createRiver(root) {
     if (!ptr.has(e.pointerId)) { hover(e); return; }
     const p = ptr.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
     if (moved > 6) { st.play = false; syncPlay(); }
-    if (ptr.size === 2 && st.tph >= 1) { const [a, b] = [...ptr.values()], dd = Math.hypot(a.x - b.x, a.y - b.y); if (st.pd) { enterFree(); st.fv = Math.max(-14, Math.min(14, st.fv + (dd - st.pd) * .12)); st.fgo = null; } st.pd = dd; return; }
-    if (st.tph >= 1 && st.ph > .9) { enterFree(); st.flook = null; st.tfy += dx * .0038; st.tfpi = Math.max(-1.1, Math.min(1.1, st.tfpi + dy * .0032)); return; }   // inside the map: look around freely
+        if (st.tph >= 1 && st.ph > .9) return;   // inside the atom a drag is a swipe, read when the finger lifts   // inside the map: look around freely
     scrollBy(-dy * (TOUCH ? .5 : .35)); if (st.ph > .3) st.toy = Math.max(-.8, Math.min(.8, st.toy - dx * .006)); else st.tyaw = Math.max(-1, Math.min(1, st.tyaw - dx * .004));
   });
-  const up = e => { if (!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId); st.pd = 0; if (moved < 8 && down) { const n = pick(down.x, down.y); if (n) select(n.id); else if (st.sel) select(null); } down = null; };
+  const up = e => { if (!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId); st.pd = 0; if (moved >= 8 && down && st.tph >= 1 && st.ph > .9) ex.swipe(e.clientX - down.x, e.clientY - down.y); if (moved < 8 && down) { const n = pick(down.x, down.y); if (n) select(n.id); else if (st.sel) select(null); } down = null; };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   root.addEventListener('wheel', e => { if (e.target.closest('.rv-panel')) return; e.preventDefault(); scrollBy(e.deltaY * .12); st.play = false; syncPlay(); }, { passive: false });
   addEventListener('keydown', e => { if (e.target.closest('input')) return;
@@ -419,7 +386,8 @@ export function createRiver(root) {
 
   /* ---------- HUD ---------- */
   const eraEl = $('.rv-era-now', root), yearEl = $('.rv-year', root), endEl = $('.rv-end', root), hintEl = $('.rv-atom-hint', root);
-  endEl.querySelector('[data-connect]').onclick = toAtom; hintEl.querySelector('[data-back-river]').onclick = () => { st.free = false; st.fv = 0; st.fgo = null; st.tph = 0; st.toy = 0; st.tzoom = 0; st.tpit = 0; st.focus = null; };
+  endEl.querySelector('[data-connect]').onclick = toAtom;
+  ex = createExplorer({ st, hintEl, people, FIELDS: T.FIELDS, CONCEPTS: window.TRILOGY_CONCEPTS || {}, lanterns, atomCenter: () => atomG.position, hubPos: f => aHubs.find(h => h.f === f).g.getWorldPosition(new THREE.Vector3()), select, esc, onBack: () => { st.tph = 0; st.toy = 0; st.focus = null; } });
   endEl.querySelector('[data-again]').onclick = () => { endEl.classList.remove('in'); st.play = false; syncPlay(); travelTo(30); };
   let lastEra = -1;
 
@@ -443,15 +411,9 @@ export function createRiver(root) {
       const al = st.sel ? lanterns[st.sel].pos.clone().lerp(A0, .55) : A0.clone().lerp(st.fp, zE * .75);
       const ac = al.clone().addScaledVector(dir, dz * cp).add(new THREE.Vector3(0, 9 * (1 - zE) + spt * dz, 0)); if (ac.y < 1.2) ac.y = 1.2; cam.position.lerp(ac, e);
       look = look.lerp(al, e); }
-    if (st.free && st.ph > .9) {   // exploring: fly freely between the people, through the body, wherever you look
-      if (st.flook && lanterns[st.flook]) { const v = lanterns[st.flook].pos.clone().sub(st.fpos); st.tfy = Math.atan2(v.x, v.z); st.tfpi = Math.atan2(v.y, Math.hypot(v.x, v.z)); while (st.tfy - st.fy > Math.PI) st.tfy -= Math.PI * 2; while (st.tfy - st.fy < -Math.PI) st.tfy += Math.PI * 2; }
-      st.fy += (st.tfy - st.fy) * Math.min(1, dt * 5); st.fpi += (st.tfpi - st.fpi) * Math.min(1, dt * 5); st.fv *= Math.exp(-dt * 2.2);
-      const fwd = new THREE.Vector3(Math.cos(st.fpi) * Math.sin(st.fy), Math.sin(st.fpi), Math.cos(st.fpi) * Math.cos(st.fy));
-      if (st.fgo) { st.fpos.lerp(st.fgo, Math.min(1, dt * 1.4)); if (st.fpos.distanceTo(st.fgo) < .25) st.fgo = null; }
-      st.fpos.addScaledVector(fwd, st.fv * dt);
-      const off = st.fpos.clone().sub(atomG.position), ol = off.length(); if (ol > 62) st.fpos.addScaledVector(off.multiplyScalar(1 / ol), -(ol - 62) * Math.min(1, dt * 4));
-      st.cpos.lerp(st.fpos, Math.min(1, dt * 8)); cam.position.copy(st.cpos); look = st.cpos.clone().add(fwd); }
-    if (st.ph > .05) { const gy = groundAt(cam.position) + 1.8; if (cam.position.y < gy) { cam.position.y = gy; if (st.free) { st.fpos.y = Math.max(st.fpos.y, gy); st.cpos.y = gy; } } }   // never sink into the hills
+    if (st.ph > .9) { ex.camera(dt, cam, look); if (!st.cs) { st.cs = cam.position.clone(); st.ls = look.clone(); }   // inside the atom every move glides
+      const k = 1 - Math.exp(-dt * 2.2); st.cs.lerp(cam.position, k); st.ls.lerp(look, k); cam.position.copy(st.cs); look.copy(st.ls); } else st.cs = null;
+    if (st.ph > .05) { const gy = groundAt(cam.position) + 1.8; if (cam.position.y < gy) { cam.position.y = gy; if (st.cs) st.cs.y = gy; } }   // never sink into the hills
     cam.lookAt(look);
     sky.position.set(cam.position.x, 0, cam.position.z); nature.update(t, dt, cam, s);
     bedMat.uniforms.t.value = t; lakeMat.uniforms.t.value = t; auroraMat.uniforms.t.value = t;
@@ -471,10 +433,6 @@ export function createRiver(root) {
     for (let i = 0; i < FF; i++) { const b = ffBase[i * 2], ph = ffBase[i * 2 + 1]; ffp.set([b.x + Math.sin(t * .4 + ph) * 1.2, b.y + Math.sin(t * .7 + ph * 2) * .8, b.z + Math.cos(t * .35 + ph) * 1.2], i * 3); } ffg.attributes.position.needsUpdate = true;
     // the atom
     // flying inside the map: whoever sits nearest the middle of the view becomes the focus, and their connections light up
-    if (st.ph > .95 && (st.free || st.zoom > .18)) { st.fT -= dt; if (st.fT <= 0) { st.fT = .25; cam.updateMatrixWorld(); let best = null, bd = 1e9, cd = 1e9; const W2 = canvas.clientWidth / 2, H2 = canvas.clientHeight * .46, v = new THREE.Vector3();
-        for (const id in lanterns) { const L = lanterns[id]; if (L.li < .9) continue; v.copy(L.pos).project(cam); if (v.z > 1) continue; const dx = v.x * W2, dy = -v.y * canvas.clientHeight / 2 + (canvas.clientHeight / 2 - H2), d2 = dx * dx + dy * dy; if (d2 < bd) { bd = d2; best = id; } if (id === st.focus) cd = d2; }
-        if (best && best !== st.focus && (bd < cd * .6 || cd > 1e8)) st.focus = best; } }
-    else if (!st.free && st.zoom < .12) st.focus = null;
     const HL = st.sel || st.focus;
     if (HL !== focLast) { focLast = HL; const pts = []; if (HL) for (const q of aCurves) if (q.a === HL || q.b === HL) { const pp = q.c.getPoints(24); for (let j = 0; j < 24; j++) pts.push(pp[j], pp[j + 1]); }
       focLine.geometry.setFromPoints(pts.length ? pts : [new THREE.Vector3(), new THREE.Vector3()]); focLine.material.color.copy(HL ? lanterns[HL].col : COL.k).lerp(new THREE.Color('#fff'), .35); focA = 0; }
@@ -535,7 +493,7 @@ export function createRiver(root) {
       const far = nd.kind === 'era' || nd.kind === 'hub' ? 1 : st.ph > .2 ? Math.max(.7, Math.min(1, 2.3 - cam.position.distanceTo(nd.pos) / 70)) : Math.max(.25, Math.min(1, 1.25 - ds / 90));
       const yy = Math.max(sp.y - (nd.kind === 'person' ? 22 : 0), nd.id === HL || nd.kind === 'hub' ? topLim + (el._h || 40) : -1e9);
       el.style.transform = `translate(${sp.x.toFixed(1)}px,${yy.toFixed(1)}px) translate(-50%,-100%) scale(${(nd.kind === 'person' ? .82 + far * .25 : 1).toFixed(3)})`;
-      el.style.opacity = ((nd.id === HL ? 1 : far) * el._a).toFixed(3); el.style.pointerEvents = nd.kind === 'person' && el._a > .5 ? 'auto' : 'none'; el.classList.toggle('on', nd.id === HL || (linked && linked.has(nd.id))); el._v = 1;
+      el.style.opacity = ((nd.id === HL ? 1 : far) * el._a).toFixed(3); el.style.pointerEvents = (nd.kind === 'person' || nd.kind === 'hub') && el._a > .5 ? 'auto' : 'none'; el.classList.toggle('on', nd.id === HL || (linked && linked.has(nd.id))); el._v = 1;
     }
     // HUD
     const y = Y(s + 4); yearEl.textContent = s > END + 16 ? 'Today' : fmtYear(Math.min(2026, y));
