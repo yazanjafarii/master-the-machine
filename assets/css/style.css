@@ -866,3 +866,4 @@ a.lesson-link:hover h4{color:var(--pist-d)}
 nav ul a{white-space:nowrap}
 .brand span{white-space:nowrap}
 @media (max-width:1360px) and (min-width:1181px){nav ul{gap:18px}nav ul a{font-size:.9rem}}
+
