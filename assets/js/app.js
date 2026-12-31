@@ -19,7 +19,7 @@
   const SPACES = [
     { k: 'kin', name: 'Kinesiology', sum: 'How the body moves, why it breaks down and how it rebuilds. Pain, tendons, motor control and getting back to what you love.', lessons: [
       ['Pain science', 'Why pain persists after tissue heals, and how to turn the volume back down.'], ['Load and tendons', 'How tendons, bone and muscle adapt to the load you give them, and what happens when it outpaces them.'],
-      ['Motor control', 'How your nervous system plans, coordinates and learns movement.'], ['Rehab and return to sport', 'From the first days after injury to the tests that say you are ready.']] },
+      ['Motor control', 'How your nervous system plans, coordinates and learns movement. Twelve chapters with labs.', 'motor-control.html'], ['Muscle and motor units', 'Length, speed, fibre types and the size principle: how force is made and graded.', 'motor-control.html#ch-mu'], ['Reflexes and rhythm', 'Spinal reflexes, central pattern generators and what keeps you on your feet when you trip.', 'motor-control.html#ch-reflex'], ['The brain and movement', 'Motor cortex, basal ganglia and cerebellum, plus Parkinson\'s, Huntington\'s and ataxia.', 'motor-control.html#ch-basal'], ['Rehab and return to sport', 'From the first days after injury to the tests that say you are ready.']] },
     { k: 'psy', name: 'Psychology', sum: 'The brain behind the body. Motivation, stress, habits and how your nervous system learns.', lessons: [
       ['Dopamine and motivation', 'Master your reward pathways for drive that lasts.'], ['Nervous system regulation', 'Vagal tone, stress resilience and calming an alarm that won\'t switch off.'],
       ['Neuroplasticity', 'How repetition rewires the brain, and how to use it on purpose.'], ['Attention and habits', 'Why focus breaks, and how habits form in roughly two months, not 21 days.']] },
@@ -32,7 +32,7 @@
   <button class="space-row" aria-controls="sb${i}">${GLYPH[s.k]}<h3>${s.name}</h3><p class="sum">${s.sum}</p>
    <span class="open-lbl"><span class="lbl">Open</span><span class="plus" aria-hidden="true">+</span></span></button>
   <div class="bar"></div>
-  <div class="space-body" id="sb${i}"><div><div class="lessons">${s.lessons.map(l => `<div class="lesson"><h4>${l[0]}</h4><p>${l[1]}</p></div>`).join('')}</div></div></div>
+  <div class="space-body" id="sb${i}"><div><div class="lessons">${s.lessons.map(l => l[2] ? `<a class="lesson lesson-link" href="${l[2]}"><h4>${l[0]}</h4><p>${l[1]}</p><span class="go">Open</span></a>` : `<div class="lesson"><h4>${l[0]}</h4><p>${l[1]}</p></div>`).join('')}</div></div></div>
  </div>`).join('');
   $$('.space').forEach(sp => $('.space-row', sp).addEventListener('click', () => { const o = sp.getAttribute('aria-expanded') !== 'true'; sp.setAttribute('aria-expanded', o); $('.lbl', sp).textContent = o ? 'Close' : 'Open'; }));
 
