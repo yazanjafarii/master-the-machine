@@ -1,7 +1,7 @@
 // Free-roaming wildlife for the river: deer, foxes, bears and peacocks that wander on their own,
 // flying fish that leap at random, and smooth birds that drift and swoop. None of it follows the scroll.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import { makeDeer, makeFox, makeBear, makePeacock, makeFish, makeBird } from './animals.js';
+import { makeDeer, makeFox, makeBear, makePeacock, makeFish, makeBird, makeDolphin, makeTurtle } from './animals.js';
 
 export function buildFauna({ scene, root, rng, TOUCH, C, NRM, TAN, HALF, L0, SMAX, bankH, onBank }) {
   const R = rng('fauna'), rnd = (a, b) => a + R() * (b - a), wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -12,6 +12,7 @@ export function buildFauna({ scene, root, rng, TOUCH, C, NRM, TAN, HALF, L0, SMA
   const KIND = {
     deer: { make: () => makeDeer(R() < .4), sc: [.85, 1.1], walk: 1.1, run: 6.2, d: [2, 13], range: 26, rate: 4.2, shy: 15 },
     fox: { make: makeFox, sc: [.95, 1.1], walk: 1.5, run: 7, d: [1.5, 12], range: 30, rate: 6.5, shy: 11, fox: true },
+    wolf: { make: () => makeFox(true), sc: [1.4, 1.6], walk: 1.4, run: 6.8, d: [2, 14], range: 34, rate: 5.6, shy: 13, fox: true },
     bear: { make: makeBear, sc: [1.15, 1.45], walk: .9, run: 4.5, d: [2, 12], range: 22, rate: 3.2, shy: 0 },
     peacock: { make: makePeacock, sc: [.95, 1.15], walk: .55, run: 2.4, d: [1.2, 8], range: 14, rate: 7, shy: 6, bird: true } };
   function addWalker(kind, home, side, d0) {
@@ -21,7 +22,7 @@ export function buildFauna({ scene, root, rng, TOUCH, C, NRM, TAN, HALF, L0, SMA
   function pickTarget(w) { for (let i = 0; i < 8; i++) { const ts = w.home + rnd(-w.K.range, w.K.range), td = rnd(w.K.d[0], w.K.d[1]);
       if (ts > 12 && ts < SMAX + 4 && bankH(ts, td, w.side) < 6.5) { w.ts = ts; w.td = td; return; } } w.ts = w.home; w.td = w.K.d[0] + 1; }
   const along = (n, kind, s0, s1, extra) => { for (let i = 0; i < n; i++) addWalker(kind, s0 + (i + R()) * (s1 - s0) / n, R() < .5 ? -1 : 1, extra); };
-  along(TOUCH ? 14 : 22, 'deer', 40, SMAX - 90); along(TOUCH ? 6 : 10, 'fox', 50, SMAX - 80); along(TOUCH ? 4 : 7, 'bear', 70, SMAX - 100); along(TOUCH ? 5 : 8, 'peacock', 60, SMAX - 90);
+  along(TOUCH ? 20 : 32, 'deer', 30, SMAX - 90); along(TOUCH ? 5 : 9, 'wolf', 60, SMAX - 90); along(TOUCH ? 6 : 10, 'fox', 50, SMAX - 80); along(TOUCH ? 6 : 10, 'bear', 50, SMAX - 100); along(TOUCH ? 5 : 8, 'peacock', 60, SMAX - 90);
   // the lake shore at the end, where the camera rests: a little gathering of everyone
   [['deer', -1], ['deer', 1], ['deer', 1], ['bear', -1], ['bear', 1], ['peacock', -1], ['peacock', 1], ['fox', -1], ...(TOUCH ? [] : [['deer', -1], ['peacock', 1], ['bear', -1]])]
     .forEach(([k, side], i) => { const w = addWalker(k, L0 - 9 - (i * 7.3) % 24, side, rnd(1.5, 6)); w.K = Object.assign({}, w.K, { range: 9, d: [1.2, 7], shy: Math.min(w.K.shy, 7) }); if (k === 'peacock') w.g.scale.multiplyScalar(1.3); pickTarget(w); });
@@ -40,6 +41,11 @@ export function buildFauna({ scene, root, rng, TOUCH, C, NRM, TAN, HALF, L0, SMA
     f.s0 = s; f.lat = rnd(-1, 1) * (HALF(s) - 2.5); f.p0 = C(s).add(NRM(s).multiplyScalar(f.lat)); const ang = rnd(-3.14, 3.14); f.dir = TAN(s).multiplyScalar(Math.cos(ang)).add(NRM(s).multiplyScalar(Math.sin(ang))).setY(0).normalize();
     f.curve = rnd(-.5, .5); f.v = rnd(6, 10); f.dur = rnd(.9, 1.9); f.h = rnd(.7, 2.1); f.skips = R() < .35 ? 1 + Math.floor(R() * 2) : 0; f.fly = 0; f.g.visible = true; splash(f.p0, true); };
 
+  /* ---------- dolphins: pods that travel and leap in turn; turtles paddling at the surface ---------- */
+  const pods = []; for (let k = 0; k < (TOUCH ? 2 : 3); k++) { const ms = []; for (let j = 0; j < 2 + (k % 2) + 1; j++) { const d = makeDolphin(); d.g.visible = false; d.g.rotation.order = 'YZX'; d.g.scale.setScalar(rnd(.85, 1.05)); d.g.traverse(o => { if (o.isMesh) o.castShadow = true; }); root.add(d.g); ms.push(Object.assign(d, { off: (j - 1) * 1.4 + rnd(-.3, .3), lag: j * .28 + rnd(0, .12), was: false })); }
+    pods.push({ ms, s: 0, lat: 0, ang: 0, v: rnd(5, 6.5), t: 0, gap: rnd(1, 4), dur: rnd(1.2, 1.5), h: rnd(1.4, 2.3), leaps: 0, init: false }); }
+  const podPlace = (pd, camS) => { pd.s = camS + rnd(18, 80); if (pd.s > L0 - 6) pd.s = L0 - rnd(10, 50); pd.lat = rnd(-.5, .5) * (HALF(pd.s) - 3); pd.ang = rnd(-.5, .5) + (R() < .3 ? Math.PI : 0); pd.leaps = 0; pd.init = true; };
+  const turtles = []; for (let k = 0; k < (TOUCH ? 5 : 8); k++) { const t = makeTurtle(); t.g.scale.setScalar(rnd(1.2, 1.5)); root.add(t.g); turtles.push(Object.assign(t, { s: 0, lat: 0, phi: rnd(-3, 3), dive: 0, dT: rnd(6, 20), ph: rnd(0, 6), init: false })); }
   /* ---------- birds: smooth swallows that swoop low and random, flocks that meander across the sky, hawks circling ---------- */
   const swallows = []; for (let i = 0; i < (TOUCH ? 5 : 9); i++) { const b = makeBird(); b.g.scale.setScalar(rnd(1.1, 1.4)); b.g.rotation.order = 'YXZ'; scene.add(b.g);
     swallows.push(Object.assign(b, { pos: new THREE.Vector3(), vel: new THREE.Vector3(1, 0, 0), ph: rnd(0, 6), seed: rnd(0, 100), init: false })); }
@@ -96,6 +102,27 @@ export function buildFauna({ scene, root, rng, TOUCH, C, NRM, TAN, HALF, L0, SMA
       if (u >= 1) { splash(f.p0, f.skips === 0); if (f.skips > 0) { f.skips--; f.fly = 0; f.h *= .55; f.dur *= .7; f.curve = rnd(-.6, .6); } else { f.fly = -1; f.g.visible = false; f.wait = rnd(1.2, 6); } } }
     for (const r of rings) { if (r.t >= 1) continue; r.t = Math.min(1, r.t + dt / 1.4); r.m.scale.setScalar((.3 + r.t * (r.big ? 3.2 : 2)) ); r.m.material.opacity = (1 - r.t) * .45; if (r.t >= 1) r.m.visible = false; }
     for (const d of drops) { if (d.t >= 1) continue; d.t += dt / .8; d.v.y -= 9.8 * dt; d.m.position.addScaledVector(d.v, dt); if (d.t >= 1 || d.m.position.y < -.3) { d.t = 1; d.m.visible = false; } }
+    // dolphins
+    for (const pd of pods) { if (!pd.init || Math.abs(pd.s - camS) > 130) podPlace(pd, camS);
+      const sp = pd.v * dt; pd.s += Math.cos(pd.ang) * sp; pd.lat += Math.sin(pd.ang) * sp; const lim = HALF(pd.s) - 3; if (Math.abs(pd.lat) > lim) { pd.lat = Math.sign(pd.lat) * lim; pd.ang = -pd.ang; } if (pd.s < 6 || pd.s > L0 + 8) pd.ang = Math.PI - pd.ang;
+      pd.ang += Math.sin(t * .3 + pd.v) * .1 * dt; const C0 = C(pd.s), T = TAN(pd.s), N = NRM(pd.s), dir = tmpF.copy(T).multiplyScalar(Math.cos(pd.ang)).addScaledVector(N, Math.sin(pd.ang)).normalize(), yaw = Math.atan2(-dir.z, dir.x);
+      if (pd.gap > 0) { pd.gap -= dt; if (pd.gap <= 0) { pd.t = 0; pd.h = rnd(1.3, 2.4); pd.dur = rnd(1.15, 1.5); } }
+      else pd.t += dt;
+      let done = true;
+      for (const m of pd.ms) { const tm = pd.t - m.lag, u = tm / pd.dur, on = pd.gap <= 0 && u > 0 && u < 1; if (pd.gap <= 0 && u < 1) done = false;
+        if (on) { const back = -m.lag * pd.v, p = tmpN.copy(C0).addScaledVector(N, pd.lat + m.off).addScaledVector(dir, back + (u - .5) * pd.v * pd.dur * .4);
+          const y = -.75 + 4 * (pd.h + .45) * u * (1 - u), vy = 4 * (pd.h + .45) * (1 - 2 * u) / pd.dur; m.g.position.set(p.x, y, p.z); m.g.rotation.set(0, yaw, Math.atan2(vy, pd.v * 1.4) * .95); m.g.visible = true;
+          if (!m.was) splash(p, true); m.was = true; }
+        else { if (m.was) splash(m.g.position, true); m.was = false; m.g.visible = false; } }
+      if (pd.gap <= 0 && done) { pd.gap = rnd(1.2, 3.2); pd.leaps++; if (pd.leaps > 5 + R() * 4) pd.init = false; } }
+    // turtles
+    for (const tt of turtles) { if (!tt.init || Math.abs(tt.s - camS) > 100) { tt.s = Math.min(L0 - 4, camS + rnd(8, 75)); tt.lat = rnd(-1, 1) * (HALF(tt.s) - 2.5); tt.init = true; tt.dive = 1; }
+      tt.dT -= dt; if (tt.dT < 0) { tt.dT = rnd(8, 22); tt.diving = !tt.diving; }
+      tt.dive += ((tt.diving ? 1 : 0) - tt.dive) * Math.min(1, dt * .6); tt.phi += Math.sin(t * .2 + tt.ph) * .25 * dt;
+      const v = .55 * dt; tt.s += Math.cos(tt.phi) * v; tt.lat += Math.sin(tt.phi) * v; const lim = HALF(tt.s) - 2.5; if (Math.abs(tt.lat) > lim) { tt.lat = Math.sign(tt.lat) * lim; tt.phi = -tt.phi; }
+      const p = C(tt.s).addScaledVector(NRM(tt.s), tt.lat), F = tmpF.copy(TAN(tt.s)).multiplyScalar(Math.cos(tt.phi)).addScaledVector(NRM(tt.s), Math.sin(tt.phi));
+      tt.g.position.set(p.x, -.44 - tt.dive * 1.1 + Math.sin(t * 1.3 + tt.ph) * .02, p.z); tt.g.rotation.y = Math.atan2(-F.z, F.x); tt.g.visible = tt.dive < .85 && tt.g.position.distanceTo(cam.position) < 160;
+      tt.ph += dt * 2.2; for (const f of tt.flips) { const st2 = Math.sin(tt.ph + (f.front ? 0 : 1.6)); f.piv.rotation.x = f.side * st2 * (f.front ? .55 : .3); f.piv.rotation.z = (f.front ? .25 : .1) * Math.cos(tt.ph); } }
     // swallows: fast, erratic swoops over the water near the camera
     cam.getWorldDirection(camFwd); camFwd.y = 0; camFwd.normalize(); side.set(-camFwd.z, 0, camFwd.x);
     for (const b of swallows) {

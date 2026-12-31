@@ -127,9 +127,10 @@ const FOX_BONES = [
   { name: 'fr1', at: [.2, .4, -.07], parent: 1 }, { name: 'fr2', at: [.21, .2, -.07], parent: 7 },
   { name: 'bl1', at: [-.2, .42, .07], parent: 1 }, { name: 'bl2', at: [-.18, .2, .07], parent: 9 },
   { name: 'br1', at: [-.2, .42, -.07], parent: 1 }, { name: 'br2', at: [-.18, .2, -.07], parent: 11 }];
-let FOX_GEO = null;
-export function makeFox() {
-  if (!FOX_GEO) { const P = [], add = (o, b, k) => { o.bone = b; if (k) o.k = k; P.push(o); };
+let FOX_GEO = {};
+export function makeFox(wolf) {
+  const key = wolf ? 'w' : 'f';
+  if (!FOX_GEO[key]) { const P = [], add = (o, b, k) => { o.bone = b; if (k) o.k = k; P.push(o); };
     add(ellipsoid(new V(0, .43, 0), new V(.3, .12, .1)), 1); add(ellipsoid(new V(.17, .46, 0), new V(.14, .14, .1)), 1); add(ellipsoid(new V(-.17, .44, 0), new V(.14, .13, .1)), 1);
     add(capsule(new V(.24, .48, 0), new V(.37, .58, 0), .085, .065), 2, .06);
     add(ellipsoid(new V(.42, .6, 0), new V(.09, .075, .075)), 3, .05); add(capsule(new V(.46, .58, 0), new V(.6, .54, 0), .045, .016), 3, .04);
@@ -137,8 +138,8 @@ export function makeFox() {
     [[.2, .07, 5, 6], [.2, -.07, 7, 8]].forEach(([x, z, b1, b2]) => { add(capsule(new V(x, .42, z), new V(x + .01, .2, z), .04, .026), b1, .05); add(capsule(new V(x + .01, .2, z), new V(x + .01, .02, z), .022, .018), b2, .025); add(ellipsoid(new V(x + .03, .015, z), new V(.03, .016, .02)), b2, .02); });
     [[-.2, .07, 9, 10], [-.2, -.07, 11, 12]].forEach(([x, z, b1, b2]) => { add(capsule(new V(x, .45, z), new V(x + .03, .22, z), .07, .03), b1, .06); add(capsule(new V(x + .03, .22, z), new V(x - .04, .1, z), .024, .02), b2, .025); add(capsule(new V(x - .04, .1, z), new V(x - .03, .02, z), .018, .016), b2, .02); });
     add(capsule(new V(-.3, .45, 0), new V(-.5, .36, 0), .05, .085), 4, .06); add(capsule(new V(-.5, .36, 0), new V(-.68, .3, 0), .085, .045), 4, .05);
-    const OR = c3('#c8652b'), ORD = c3('#9a4518'), WH = c3('#f4eee6'), BK = c3('#1d1410');
-    FOX_GEO = creature(P, FOX_BONES, .06, new V(-.82, -.02, -.16), new V(.66, .82, .16), .011, (x, y, z) => {
+    const OR = c3(wolf ? '#8d8882' : '#c8652b'), ORD = c3(wolf ? '#55504b' : '#9a4518'), WH = c3(wolf ? '#d9d4cb' : '#f4eee6'), BK = c3(wolf ? '#3a3632' : '#1d1410');
+    FOX_GEO[key] = creature(P, FOX_BONES, .06, new V(-.82, -.02, -.16), new V(.66, .82, .16), .011, (x, y, z) => {
       let c = lerp3(OR, ORD, sm(.45, .56, y) * .5);
       c = lerp3(c, WH, sm(.4, .33, y) * sm(.32, .1, Math.abs(x - .05)) * (x > -.2 ? 1 : 0));               // white chest and belly
       c = lerp3(c, WH, sm(.04, 0, Math.hypot(x - .5, y - .54) - .04) * .9);                                 // white muzzle
@@ -146,7 +147,7 @@ export function makeFox() {
       c = lerp3(c, BK, sm(.2, .1, y) * (y < .35 ? 1 : 0)); c = lerp3(c, BK, sm(.71, .74, y));               // black socks, ear tips
       c = lerp3(c, BK, sm(.02, 0, Math.hypot(x - .6, y - .54)));
       const k = .9 + nz(x * 2, y * 2, z * 2) * .2; return [c[0] * k, c[1] * k, c[2] * k]; }); }
-  const bones = skeletonFrom(FOX_BONES), sk = new THREE.Skeleton(bones), m = new THREE.SkinnedMesh(FOX_GEO, DEER_MAT); m.add(bones[0]); m.updateMatrixWorld(true); m.bind(sk); m.frustumCulled = false;
+  const bones = skeletonFrom(FOX_BONES), sk = new THREE.Skeleton(bones), m = new THREE.SkinnedMesh(FOX_GEO[key], DEER_MAT); m.add(bones[0]); m.updateMatrixWorld(true); m.bind(sk); m.frustumCulled = false;
   const g = new THREE.Group(); g.add(m); const B = n => bones[FOX_BONES.findIndex(b => b.name === n)];
   return { g, baseY: .42, body: B('spine'), neck: B('neck'), head: B('head'), tail: B('tail'),
     legs: [[B('fl1'), B('fl2'), 0], [B('fr1'), B('fr2'), Math.PI], [B('bl1'), B('bl2'), Math.PI * .5], [B('br1'), B('br2'), Math.PI * 1.5]].map(([up, lo, ph]) => ({ up, lo, ph })) };
@@ -268,4 +269,37 @@ export function makeBird(col) {
     SB_WING = smoothMesh([ellipsoid(new V(.0, 0, .17), new V(.07, .007, .18)), ellipsoid(new V(-.04, 0, .3), new V(.05, .005, .1))], .04, new V(-.12, -.03, -.01), new V(.09, .03, .42), .008, (x, y, z) => lerp3(c3('#3a3040'), c3('#151018'), sm(.1, .38, z))); }
   const mat = col ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7, color: col }) : BIRD_MAT;
   const g = new THREE.Group(), body = new THREE.Mesh(SB_BODY, mat), wl = new THREE.Mesh(SB_WING, mat), wr = new THREE.Mesh(SB_WING, mat); wr.scale.z = -1; g.add(body, wl, wr); return { g, wl, wr };
+}
+
+// ---------------- bottlenose dolphin: counter-shaded, beak, curved dorsal fin, flukes ----------------
+let DOLPHIN_GEO = null;
+export function makeDolphin() {
+  if (!DOLPHIN_GEO) { const P = [ellipsoid(new V(0, 0, 0), new V(1.05, .27, .27)), ellipsoid(new V(.82, .05, 0), new V(.32, .22, .21)), capsule(new V(1.08, -.02, 0), new V(1.36, -.05, 0), .075, .05),
+      capsule(new V(-.55, .01, 0), new V(-1.18, .04, 0), .2, .065), ellipsoid(new V(-1.27, .04, 0), new V(.14, .022, .36)),
+      ellipsoid(new V(-.12, .33, 0), new V(.2, .24, .028)), ellipsoid(new V(-.3, .48, 0), new V(.1, .08, .02)),
+      ellipsoid(new V(.48, -.2, .24), new V(.17, .025, .12)), ellipsoid(new V(.48, -.2, -.24), new V(.17, .025, .12))];
+    [2, 3].forEach(i => P[i].k = .08); [4].forEach(i => P[i].k = .06); [5, 6].forEach(i => P[i].k = .07); [7, 8].forEach(i => P[i].k = .05);
+    const BACK = c3('#4a5866'), SIDE = c3('#7d8b98'), BELLY = c3('#e4e8ec');
+    DOLPHIN_GEO = smoothMesh(P, .1, new V(-1.48, -.34, -.62), new V(1.46, .62, .62), .022, (x, y, z) => {
+      let c = lerp3(BELLY, SIDE, sm(-.14, .02, y)); c = lerp3(c, BACK, sm(.05, .2, y));
+      if (Math.hypot(x - .96, y - .07, Math.abs(z) - .15) < .028) c = c3('#0c0e12');
+      const k = .94 + nz(x * 3, y * 3, z * 3) * .12; return [c[0] * k, c[1] * k, c[2] * k]; }); }
+  const m = new THREE.Mesh(DOLPHIN_GEO, DEER_MAT); const g = new THREE.Group(); g.add(m); return { g, m };
+}
+
+// ---------------- sea turtle: patterned domed shell, head, four flippers that paddle ----------------
+let TURTLE_GEO = null, FLIP_GEO = null;
+export function makeTurtle() {
+  if (!TURTLE_GEO) { const P = [ellipsoid(new V(0, .1, 0), new V(.55, .2, .44)), ellipsoid(new V(0, 0, 0), new V(.52, .07, .41)), capsule(new V(.45, .03, 0), new V(.6, .06, 0), .085, .075), ellipsoid(new V(.68, .07, 0), new V(.13, .095, .1)), capsule(new V(-.5, .02, 0), new V(-.64, 0, 0), .05, .02)];
+    [2, 3, 4].forEach(i => P[i].k = .05);
+    const SH = c3('#5c4a2a'), SHL = c3('#8c7440'), SKIN = c3('#6f7a52'), SKL = c3('#c9c79a'), PL = c3('#d8c99a');
+    TURTLE_GEO = smoothMesh(P, .06, new V(-.72, -.1, -.5), new V(.84, .33, .5), .012, (x, y, z) => {
+      if (x > .44 || x < -.5) return lerp3(SKIN, SKL, .5 + .5 * Math.sin(x * 60) * Math.sin(z * 60));
+      if (y < .03) return PL;
+      const cx = Math.round(x / .2) * .2, cz = Math.round(z / .2) * .2, edge = Math.min(Math.abs(x - cx - .1) , Math.abs(z - cz - .1));
+      const c = lerp3(SH, SHL, .35 + .3 * nz(x * 6, y * 6, z * 6)); return edge < .012 ? lerp3(c, SKL, .55) : c; });
+    FLIP_GEO = smoothMesh([ellipsoid(new V(.16, 0, 0), new V(.2, .025, .085))], .04, new V(-.06, -.05, -.11), new V(.4, .05, .11), .01, () => SKIN); }
+  const g = new THREE.Group(), body = new THREE.Mesh(TURTLE_GEO, DEER_MAT); g.add(body); const flips = [];
+  [[.28, .38, 1.2, 1], [.28, -.38, 1.2, -1], [-.36, .3, .75, 1], [-.36, -.3, .75, -1]].forEach(([x, z, s, side], i) => { const piv = new THREE.Group(), f = new THREE.Mesh(FLIP_GEO, DEER_MAT); f.scale.setScalar(s); piv.position.set(x, .02, z); piv.rotation.y = side * (i < 2 ? -1.05 : -2.2); piv.add(f); g.add(piv); flips.push({ piv, side, front: i < 2 }); });
+  return { g, flips };
 }
