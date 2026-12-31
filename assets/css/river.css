@@ -173,7 +173,7 @@
   .rv-year{font-size:1.65rem}
   .rv-era-now{margin-top:2px}
   .rv-era-now b{font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rv-tools{top:calc(84px + env(safe-area-inset-top));left:12px;right:12px;gap:6px}
+  .rv-tools{top:calc(79px + env(safe-area-inset-top));left:12px;right:12px;gap:6px}
   .rv-fields{gap:5px}
   .rv-fields button{height:30px;padding:0 .7em;font-size:.74rem}
   .rv-search input{height:30px;font-size:16px;padding:0 .85em;transform-origin:left center}
@@ -224,3 +224,6 @@
 .rv-atom-hint .rv-ex-card p.rv-ex-c,.rv-atom-hint .rv-ex-card p.rv-ex-help{font-size:.86rem;line-height:1.45;margin:0 0 10px}
 .rv-atom-hint .rv-ex-card p.rv-ex-k{font-size:.78rem;line-height:1.3;margin:0}
 .rv-atom-hint .rv-ex-card p.rv-ex-c b{display:inline;font-family:inherit;font-size:inherit;font-weight:700;margin:0;color:#f2e9c9}
+
+.rv.ak-open .rv-atom-hint,.rv.ak-open .rv-end{opacity:0!important;pointer-events:none!important}
+@media (max-width:900px){.rv-ak{max-height:calc(100dvh - 330px)}}
