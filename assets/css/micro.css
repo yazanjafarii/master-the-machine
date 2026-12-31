@@ -1,0 +1,12 @@
+/* Close-up 3D views (micro3d.js) */
+.micro{position:absolute;inset:0;z-index:5;background:radial-gradient(80% 70% at 50% 40%,#fff 0%,#eef1ea 75%);opacity:0;transition:opacity .35s}
+.micro.in{opacity:1}
+.micro canvas{position:absolute;inset:0;width:100%!important;height:100%!important;cursor:grab;touch-action:none}
+.micro-top{position:absolute;left:16px;top:12px;display:flex;flex-direction:column;gap:2px;pointer-events:none}
+.micro-top b{font-family:var(--serif);font-weight:400;font-size:1.25rem;color:var(--ink)}
+.micro-top span{font-size:.8rem;color:var(--ink-soft)}
+.micro-close{position:absolute;right:14px;top:12px;font:500 .88rem var(--sans);padding:.55em 1em;border-radius:999px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;min-height:40px}
+.micro-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.micro-labels span{position:absolute;left:0;top:0;padding:4px 9px 5px;border-radius:6px;background:rgba(21,35,63,.86);color:#fff;font-size:.78rem;line-height:1.2;white-space:nowrap;text-align:center;transition:opacity .2s}
+.micro-labels small{display:block;font-size:.68rem;color:#C9D3E4}
+.micro-note{position:absolute;left:14px;right:14px;bottom:12px;margin:0;padding:10px 14px;border-radius:8px;background:rgba(255,255,255,.88);border:1px solid var(--line);font-size:.86rem;line-height:1.45;color:var(--ink)}

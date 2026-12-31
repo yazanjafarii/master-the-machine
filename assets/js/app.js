@@ -203,6 +203,7 @@
   }
   async function pickGroup(id) {
     const list = sx.mode === 'system' ? SYS : AREG; const g = list.find(x => x.id === id); sx.cur = g; sx.item = null;
+    if (window.__closeMicro) window.__closeMicro();
     $$('#sysList button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
     const body = window.__sysBody;
     if (sx.mode === 'system') { body && await body.setSystem({ id: g.id, st: g.st, ghostSkeleton: !['skeletal', 'muscular', 'integumentary'].includes(g.id) }); body && body.focusItem(null, 'full'); }
@@ -215,9 +216,12 @@
     const it = IT[i]; sx.item = i;
     $$('#sysInfo .sys-items button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i === i));
     window.__sysBody && window.__sysBody.focusItem(it.st.includes('body') ? null : it.st, it.focus);
-    const deep = AD && AD[i] ? `<button class="link" type="button" id="sysDeep">Read the full page</button>` : '';
+    const MICRO = ['alveoli', 'pleura', 'nephrons', 'capillaries', 'bone-tissue', 'skeletal-muscle', 'cardiac-muscle', 'smooth-muscle', 'fascia', 'epidermis', 'dermis', 'hypodermis', 'hair-follicles', 'skin-glands', 'blood', 'white-blood-cells', 'joints', 'cartilage', 'tendons-ligaments'];
+    const micro = MICRO.includes(i), openZoom = () => import(new URL('assets/js/micro3d.js', document.baseURI).href).then(m => m.openMicro($('.sys-stage'), i, it.name)).catch(() => {});
+    if (micro) openZoom(); else if (window.__closeMicro) window.__closeMicro();
+    const deep = (micro ? `<button class="link" type="button" id="sysZoom">See it up close</button> ` : '') + (AD && AD[i] ? `<button class="link" type="button" id="sysDeep">Read the full page</button>` : '');
     $('#sysItem').innerHTML = `<div class="sys-card"><h4>${esc(it.name)}</h4><dl><dt>What it is</dt><dd>${esc(it.what)}</dd><dt>What it does</dt><dd>${esc(it.does)}</dd><dt>Why it matters for you</dt><dd>${esc(it.matters)}</dd></dl><p class="fact">${esc(it.fact)}</p>${deep}</div>`;
-    const d = $('#sysDeep'); if (d) d.onclick = () => openAnat(i);
+    const d = $('#sysDeep'); if (d) d.onclick = () => openAnat(i); const z = $('#sysZoom'); if (z) z.onclick = openZoom;
   }
   window.__sysPick = st => { // clicked a structure in 3D
     if (!sx.cur) return; const hit = sx.cur.items.find(i => IT[i].st.includes(st)); if (hit) pickItem(hit);
