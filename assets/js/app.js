@@ -153,6 +153,7 @@
        <h4 style="margin-top:16px">Recovery time</h4><p>${esc(c.t)}</p></div>
      <div class="full"><h4>How it's fixed</h4><ol>${c.f.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
      ${exs ? `<div class="full"><h4>Exercises that could help</h4><p class="ex-note">Start easy. Mild discomfort up to about 3 out of 10 that settles by the next morning is usually fine; sharp or worsening pain means ease off.</p><ul class="ex-grid">${exs}</ul></div>` : ''}
+     ${(window.REGION_INFO || {})[c.r] ? `<div><h4>Ready to go back when</h4><ul>${window.REGION_INFO[c.r].back.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><h4>Keep it from coming back</h4><ul>${window.REGION_INFO[c.r].keep.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
      <div><h4>Does it need surgery?</h4><p>${esc(c.surg)}</p></div>
      <div class="rf"><h4>Red flags: get checked if</h4><ul>${c.rf.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
      <div class="full refs"><h4>What the research says</h4>${refs ? `<p>The guidance above is based on reviews and guidelines like these. Open any of them on PubMed:</p><ul style="list-style:none;padding:0">${refs}</ul>` : ''}

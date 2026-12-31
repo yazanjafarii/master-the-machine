@@ -75,46 +75,67 @@
     return `<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)} Q${c[0].toFixed(1)} ${c[1].toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
   }
 
+  // smooth anatomy: each limb is a tapered, gently bulging capsule; the torso has chest, waist and hips; soft shading
+  const TAPER = { ua: [5.6, 4.1, .16], fa: [4.4, 3.0, .12], hd: [3.1, 2.5, .28], th: [7.8, 5.0, .12], shn: [5.3, 3.1, .18], ft: [3.4, 2.3, .1] };
+  const f1 = n => n.toFixed(1), P2 = p => f1(p[0]) + ' ' + f1(p[1]);
+  function capsule(a, b, ra, rb, bulge) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-3, d = [dx / L, dy / L], n = [-d[1], d[0]];
+    const rm = Math.max(ra, rb) * (1 + bulge), q = (t, r, sg) => [a[0] + dx * t + n[0] * r * sg, a[1] + dy * t + n[1] * r * sg];
+    const A1 = q(0, ra, 1), B1 = q(1, rb, 1), B2 = q(1, rb, -1), A2 = q(0, ra, -1);
+    const c1 = q(.3, rm, 1), c2 = q(.68, (rm + rb) / 2 * 1.02, 1), c3 = q(.68, (rm + rb) / 2 * 1.02, -1), c4 = q(.3, rm, -1);
+    return `M${P2(A1)} C${P2(c1)} ${P2(c2)} ${P2(B1)} A${f1(rb)} ${f1(rb)} 0 0 0 ${P2(B2)} C${P2(c3)} ${P2(c4)} ${P2(A2)} A${f1(ra)} ${f1(ra)} 0 0 0 ${P2(A1)}Z`;
+  }
+  function torso(J, grow) {   // centreline from pelvis to neck (bent if the spine curves), widths for hips, waist, chest, shoulders
+    const a = J.P, b = J.N, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], nn = v(J.tA - 90), cv = J.curve || 0, c = [m[0] + nn[0] * cv, m[1] + nn[1] * cv];
+    const pt = t => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
+    const WID = J.front ? [[0, 10.5], [.35, 9], [.7, 11.6], [1, 9]] : [[0, 11.2], [.38, 9.4], [.72, 11.4], [1, 8.2]];
+    const L = [], R = [];
+    for (const [t, w0] of WID) { const p = pt(t), p2 = pt(Math.min(1, t + .02)), p1 = pt(Math.max(0, t - .02)); const tx = p2[0] - p1[0], ty = p2[1] - p1[1], l = Math.hypot(tx, ty) || 1; const nx = -ty / l, ny = tx / l, w = w0 + grow;
+      L.push([p[0] + nx * w, p[1] + ny * w]); R.push([p[0] - nx * w, p[1] - ny * w]); }
+    const smooth = pts => { let d = ''; for (let k = 1; k < pts.length; k++) { const p0 = pts[k - 1], p1 = pts[k], mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2; d += k === 1 ? ` Q${P2(p0)} ${f1(mx)} ${f1(my)}` : ` T${f1(mx)} ${f1(my)}`; } return d + ` L${P2(pts[pts.length - 1])}`; };
+    const Rr = R.slice().reverse();
+    return `M${P2(L[0])}${smooth(L)} Q${P2(b)} ${P2(Rr[0])}${smooth(Rr)} Q${P2(a)} ${P2(L[0])}Z`;
+  }
+  let GID = 0;
   function drawFigure(J, opt) {
-    const hl = new Set(opt.hl || []), ghost = opt.ghost;
-    const fillN = ghost ? '#EEF1F5' : C.fill, fillF = ghost ? '#EEF1F5' : C.far;
-    const ink = C.ink, o = ghost ? 1.8 : 2.6;
-    const col = (name, base) => (!ghost && hl.has(name)) ? C.hl : base;
-    const limb = (s, fillc) => {
+    const hl = new Set(opt.hl || []), ghost = opt.ghost, id = 'g' + (++GID);
+    const ink = C.ink, o = ghost ? 1.8 : 2.4;
+    const grad = (k, c0, c1) => `<linearGradient id="${id}${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`;
+    const defs = ghost ? '' : `<defs>${grad('n', '#F7F9FC', C.fill)}${grad('f', '#D9E0EA', C.far)}${grad('h', '#BFE0A4', C.hl)}</defs>`;
+    const paint = (name, far) => ghost ? '#EEF1F5' : hl.has(name) ? `url(#${id}h)` : far ? `url(#${id}f)` : `url(#${id}n)`;
+    const shape = (d, fill) => [`<path d="${d}" fill="${ink}" stroke="${ink}" stroke-width="${o}" stroke-linejoin="round"/>`, `<path d="${d}" fill="${fill}"/>`];
+    const limb = (s, far) => {
       const segs = [['ua', J['Sh' + s] || J.Sh, J['E' + s]], ['fa', J['E' + s], J['W' + s]], ['hd', J['W' + s], J['Hd' + s]],
         ['th', J['Hp' + s] || J.P, J['K' + s]], ['shn', J['K' + s], J['A' + s]], ['ft', J['heel' + s], J['toe' + s]]];
       let out = '', inn = '';
-      for (const [k, a, b] of segs) { if (!a || !b) continue; out += seg(a, b, W[k] + o, ink, ink); inn += seg(a, b, W[k], 0, col(k + s, fillc)); }
-      if (!J.front) { out += seg(J['A' + s], J['A' + s], W.shn + o - 1.5, ink, ink); inn += seg(J['A' + s], J['A' + s], W.shn - 1.5, 0, col('shn' + s, fillc)); }
+      for (const [k, a, b] of segs) { if (!a || !b) continue; const [ra, rb, bg] = TAPER[k]; const [x, y] = shape(capsule(a, b, ra, rb, bg), paint(k + s, far)); out += x; inn += y; }
       return out + inn;
     };
-    const order = opt.order || (J.front ? ['far', 'body', 'near'] : ['far', 'body', 'near']);
-    let svg = '';
+    const order = opt.order || ['far', 'body', 'near'];
+    let svg = defs;
     for (const layer of order) {
-      if (layer === 'far') svg += limb('2', fillF);
-      if (layer === 'near') svg += limb('', fillN);
+      if (layer === 'far') svg += limb('2', true);
+      if (layer === 'near') svg += limb('', false);
       if (layer === 'body') {
-        const tcol = col('trunk', fillN);
-        svg += trunkPath(J, W.trunk + o, ink) + seg(J.N, add(J.N, v(J.hA), LEN.neck + 2), W.neck + o, ink, ink);
-        svg += `<circle cx="${J.Hc[0].toFixed(1)}" cy="${J.Hc[1].toFixed(1)}" r="${(LEN.head + o / 2).toFixed(1)}" fill="${ink}"/>`;
-        svg += trunkPath(J, W.trunk, tcol) + seg(J.N, add(J.N, v(J.hA), LEN.neck + 2), W.neck, 0, col('neck', fillN));
-        svg += `<circle cx="${J.Hc[0].toFixed(1)}" cy="${J.Hc[1].toFixed(1)}" r="${LEN.head}" fill="${col('head', fillN)}"/>`;
-        if (!J.front && !opt.noNose) { // nose for facing direction
-          const f = v(J.hA - 90 + 180), up = v(J.hA);
-          const nose = add(J.Hc, v(J.hA - 90), LEN.head - 0.5);
-          svg += `<path d="M${nose[0].toFixed(1)} ${nose[1].toFixed(1)} l${(v(J.hA - 90)[0] * 3.2 + v(J.hA + 180)[0] * 2).toFixed(1)} ${(v(J.hA - 90)[1] * 3.2 + v(J.hA + 180)[1] * 2).toFixed(1)}" stroke="${ink}" stroke-width="${ghost ? 1.4 : 2}" stroke-linecap="round" fill="none"/>`;
+        const tfill = paint('trunk', false), nk = add(J.N, v(J.hA), LEN.neck + 2);
+        const neckD = capsule(J.N, nk, 4.6, 4.0, .02), hr = LEN.head, rot = 180 - J.hA;
+        const headD = `M${f1(J.Hc[0] - hr * .92)} ${f1(J.Hc[1])} a${f1(hr * .92)} ${f1(hr)} 0 1 0 ${f1(hr * 1.84)} 0 a${f1(hr * .92)} ${f1(hr)} 0 1 0 ${f1(-hr * 1.84)} 0Z`;
+        const T = shape(torso(J, 0), tfill), Nk = shape(neckD, paint('neck', false)), H = shape(headD, paint('head', false));
+        let sh = '';
+        if (J.front) { const S = shape(capsule(J.Sh, J.Sh2, 5.2, 5.2, .05), tfill), Hp = shape(capsule(J.Hp, J.Hp2, 6.4, 6.4, .02), tfill); sh = S[0] + Hp[0]; svg += T[0] + Nk[0] + sh + `<g transform="rotate(${f1(rot)} ${P2(J.Hc)})">${H[0]}</g>` + T[1] + S[1] + Hp[1] + Nk[1] + `<g transform="rotate(${f1(rot)} ${P2(J.Hc)})">${H[1]}</g>`; }
+        else svg += T[0] + Nk[0] + `<g transform="rotate(${f1(rot)} ${P2(J.Hc)})">${H[0]}</g>` + T[1] + Nk[1] + `<g transform="rotate(${f1(rot)} ${P2(J.Hc)})">${H[1]}</g>`;
+        if (!J.front && !opt.noNose) { // nose and ear show which way the face points
+          const nose = add(J.Hc, v(J.hA - 90), LEN.head * .9);
+          svg += `<path d="M${P2(nose)} q${f1(v(J.hA - 90)[0] * 3.2 + v(J.hA + 180)[0] * 1.6)} ${f1(v(J.hA - 90)[1] * 3.2 + v(J.hA + 180)[1] * 1.6)} ${f1(v(J.hA + 180)[0] * 3.4)} ${f1(v(J.hA + 180)[1] * 3.4)}" stroke="${ink}" stroke-width="${ghost ? 1.3 : 1.8}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
           if (opt.jaw != null && !ghost) {
             const m0 = add(add(J.Hc, v(J.hA - 90), 7), v(J.hA + 180), 5.5);
             const m1 = add(m0, v(J.hA - 90 + 180 - opt.jaw), 5);
-            svg += `<path d="M${m0[0].toFixed(1)} ${m0[1].toFixed(1)} L${m1[0].toFixed(1)} ${m1[1].toFixed(1)}" stroke="${ink}" stroke-width="1.6"/>`;
+            svg += `<path d="M${P2(m0)} L${P2(m1)}" stroke="${ink}" stroke-width="1.6"/>`;
           }
-        }
-        if (J.front) { // shoulders bar & hips for front view
-          svg += seg(J.Sh, J.Sh2, W.ua + o, ink, ink) + seg(J.Hp, J.Hp2, W.th + o - 2, ink, ink) + seg(J.Sh, J.Sh2, W.ua, 0, tcol) + seg(J.Hp, J.Hp2, W.th - 2, 0, tcol);
         }
       }
     }
-    return `<g${ghost ? ' opacity=".55"' : ''}>${svg}</g>`;
+    return `<g${ghost ? ' opacity=".5"' : ''}>${svg}</g>`;
   }
 
   function bboxOf(J) {
