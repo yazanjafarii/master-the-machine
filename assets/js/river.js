@@ -61,9 +61,9 @@ export function createRiver(root) {
   const canvas = $('canvas', root), labels = $('.rv-labels', root);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.75 : 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor('#5c5e6e');
-  const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#8e9aa0', .0044);
+  const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#a6938a', .0044);
   const cam = new THREE.PerspectiveCamera(52, 1, .1, 900);
-  scene.add(new THREE.HemisphereLight('#c8d8ec', '#2e4a24', 1.15)); const moon = new THREE.DirectionalLight('#ffe4c8', 2.25); moon.position.copy(SUN).multiplyScalar(100); scene.add(moon); scene.add(moon.target);
+  scene.add(new THREE.HemisphereLight('#d9d0c8', '#24401f', 1.15)); const moon = new THREE.DirectionalLight('#ffd2a0', 2.25); moon.position.copy(SUN).multiplyScalar(100); scene.add(moon); scene.add(moon.target);
   // soft sunset shadows from trees, animals and hills, in a box that travels with the camera
   const LDIR = SUN.clone().setY(.36).normalize(); renderer.shadowMap.enabled = true; renderer.shadowMap.type = TOUCH ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   moon.castShadow = true; moon.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048); Object.assign(moon.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 420 }); moon.shadow.camera.updateProjectionMatrix(); moon.shadow.bias = -.0004; moon.shadow.normalBias = .5; moon.shadow.radius = 3;
@@ -131,7 +131,7 @@ export function createRiver(root) {
         vec3 tint = diffuseColor.rgb * (.78 + .36 * g1) * (.9 + .2 * g3);
         tint = mix(tint, tint * vec3(1.03, 1.08, .9), smoothstep(.6, .85, g2) * (1. - slope) * .25);       // dry, sunlit patches
         float strata = .5 + .5 * sin(vWp.y * 2.6 + g1 * 5.);
-        vec3 rock = mix(vec3(.4, .4, .36), diffuseColor.rgb, .35) * (.7 + .5 * g2) * (.8 + .25 * strata);
+        vec3 rock = mix(vec3(.2, .26, .19), diffuseColor.rgb, .5) * (.7 + .5 * g2) * (.8 + .25 * strata);
         tint = mix(tint, rock, smoothstep(.86, 1.02, slope + (g2 - .5) * .2) * .8);
         tint *= .78 + .22 * smoothstep(.2, .7, g1 + g3 * .3);                                              // hollows and crevices
         diffuseColor.rgb = tint;`)
@@ -146,12 +146,12 @@ export function createRiver(root) {
     const det = k * (ridge(s * side * .9, d) ** 2 * 2.6 * (.4 + base * .05) * (1 - .65 * Math.min(1, Math.max(0, (d - 26) / 40))) + Math.sin(s * .53 + d * .71 + side) * Math.sin(d * .47 - s * .31) * .9 + Math.sin(s * 1.37 + d * 1.13) * .25);
     const lakeSide = Math.max(0, Math.min(1, (s - (L0 - 12)) / 22)), wall = lakeSide * Math.max(0, Math.min(1, (d - 20) / 26)) * 26;
     return (1 - .88 * Math.exp(-(((s - L0) / 75) ** 2))) * (base + det) + wall * (.7 + .3 * noise(s * .5, d * .5)); };
-  const _g1 = new THREE.Color('#3f8a35'), _g2 = new THREE.Color('#1d5e2c'), _rk = new THREE.Color('#77705f'), _sn = new THREE.Color('#ffffff'), _mud = new THREE.Color('#5a4a38'), _bc = new THREE.Color();
+  const _g1 = new THREE.Color('#2b6a2a'), _g2 = new THREE.Color('#123a1b'), _rk = new THREE.Color('#4f5a44'), _sn = new THREE.Color('#ffffff'), _mud = new THREE.Color('#5a4a38'), _bc = new THREE.Color();
   for (const side of [-1, 1]) {
     strip(s => C(s).add(NRM(s).multiplyScalar(side * HALF(s))), s => C(s).add(NRM(s).multiplyScalar(side * (HALF(s) + 120))), TOUCH ? 72 : 96, bankMat,
       (s, u) => { const d = u * 120, h = bankH(s, d, side), v = noise(s * 2.3 + 7, d * 1.9);
-        _bc.copy(_g1).lerp(_g2, v * .7 + Math.min(1, h / 10) * .3); if (d < 1.2) _bc.lerp(_mud, 1 - d / 1.2);
-        _bc.lerp(_rk, Math.min(1, Math.max(0, (h - 40) / 14)) * .55); if (h > 54 + v * 6) _bc.lerp(_sn, Math.min(1, (h - 54 - v * 6) / 2.5));
+        _bc.copy(_g1).lerp(_g2, v * .7 + Math.min(1, h / 10) * .3); if (d < 1.2) _bc.lerp(_mud, 1 - d / 1.2); else if (d < 7) _bc.lerp(_mud, Math.max(0, noise(s * 3.7 + side * 11, d * 4.3) - .66) * 2.4 * (1 - d / 7));
+        _bc.lerp(_rk, Math.min(1, Math.max(0, (h - 48) / 14)) * .35); if (h > 54 + v * 6) _bc.lerp(_sn, Math.min(1, (h - 54 - v * 6) / 2.5));
         return [h - .3, [_bc.r, _bc.g, _bc.b]]; }, 1.4);
   }
   scene.traverse(o => { if (o.material === bankMat) o.receiveShadow = true; });
@@ -245,8 +245,9 @@ export function createRiver(root) {
     fragmentShader: `uniform float t, a; varying vec3 vN, vV, vP;
       void main(){ float f = pow(max(0., 1. - abs(dot(normalize(vN), normalize(vV)))), 2.2);
         float band = sin(vP.y * .55 + sin(vP.x * .3 + t * .4) * 1.6 + t * .25) * .5 + .5;      // drifting soap-film bands
-        vec3 film = .55 + .45 * cos(6.2832 * (f * 1.3 + band * .35 + t * .03 + vec3(0., .33, .67)));
-        float al = (f * .5 + .025 + band * f * .25) * a; gl_FragColor = vec4(film * al, 1.); }` }));
+        vec3 deep = mix(vec3(.05, .16, .22), vec3(.16, .11, .27), band);                             // deep teal to dusk violet
+        vec3 film = deep + .07 * cos(6.2832 * (f * .9 + band * .3 + t * .02 + vec3(0., .25, .5)));    // a faint, calm sheen
+        float al = (f * .34 + .012 + band * f * .12) * a; gl_FragColor = vec4(film * al * 1.6, 1.); }` }));
   bubble.renderOrder = 5; atomG.add(bubble);   // a thin soap-bubble skin holding the trilogy together
   const AHUB = { p: new THREE.Vector3(0, AR, 0), k: new THREE.Vector3(-AR * .866, -AR * .5, 0), f: new THREE.Vector3(AR * .866, -AR * .5, 0) };
   const bodyC = lakeC.clone().setY(4);
@@ -423,7 +424,7 @@ export function createRiver(root) {
       st.adir = d0;
       const dir = new THREE.Vector3(d0.x * cy + d0.z * sy, 0, -d0.x * sy + d0.z * cy), asp = canvas.clientWidth / Math.max(1, canvas.clientHeight), dist = (asp < .8 ? 70 : asp < 1.2 ? 60 : 49) * (1.5 - .5 * sstep(.3, 1, st.ph));
       const z = st.zoom, zE = z * z * (3 - 2 * z), dz = dist * (1 - .82 * zE), cp = Math.cos(st.pit), spt = Math.sin(st.pit);
-      if (st.focus && lanterns[st.focus]) st.fp.lerp(lanterns[st.focus].pos, Math.min(1, dt * 1.5)); else st.fp.lerp(A0, Math.min(1, dt * 1.5));
+      st.toy = Math.max(-1.15, Math.min(1.15, st.toy)); if (st.focus && lanterns[st.focus]) st.fp.lerp(lanterns[st.focus].pos, Math.min(1, dt * 1.5)); else st.fp.lerp(A0, Math.min(1, dt * 1.5));
       const al = st.sel ? lanterns[st.sel].pos.clone().lerp(A0, .55) : A0.clone().lerp(st.fp, zE * .75);
       const ac = al.clone().addScaledVector(dir, dz * cp).add(new THREE.Vector3(0, 9 * (1 - zE) + spt * dz, 0)); if (ac.y < 1.2) ac.y = 1.2; { const gl = groundAt(ac); if (gl > .3) ac.y = Math.max(ac.y, gl + 14 * Math.min(1, gl * .5 + .4)); } cam.position.lerp(ac, e);   // over land, rise above the treetops
       look = look.lerp(al, e); }
