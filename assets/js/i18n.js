@@ -3,7 +3,7 @@
 (function () {
   const AR = {
     // navigation and shared
-    'Master the Machine': 'أتقِن الآلة', 'Trilogy': 'الثلاثية', 'Injury finder': 'كاشف الإصابات', 'Body systems': 'أجهزة الجسم', 'Tools': 'الأدوات', 'Learn': 'تعلّم', 'Plans': 'الخطط', 'About': 'من أنا', 'Contact': 'تواصل',
+    'Master the Machine': 'أتقِن الآلة', 'Trilogy': 'الثلاثية', 'Injury finder': 'كاشف الإصابات', 'Body systems': 'أجهزة الجسم', 'Motor control': 'التحكم الحركي', 'Tools': 'الأدوات', 'Learn': 'تعلّم', 'Plans': 'الخطط', 'About': 'من أنا', 'Contact': 'تواصل',
     'Open menu': 'فتح القائمة', 'Master the Machine home': 'الصفحة الرئيسية', 'Kinesiology': 'علم الحركة', 'Psychology': 'علم النفس', 'Philosophy': 'الفلسفة',
     'Kinesiology, psychology and philosophy for the body you live in.': 'علم الحركة وعلم النفس والفلسفة للجسد الذي تعيش فيه.', 'Educational content only. Not medical advice.': 'محتوى تعليمي فقط، وليس نصيحة طبية.',
     'Master the Machine, Yazan Jafari': 'أتقِن الآلة، يزن جعفري', 'Videos': 'الفيديوهات', 'Courses': 'الدورات', 'Research explained': 'الأبحاث ببساطة', 'Free 2-week plan': 'خطة مجانية لأسبوعين', 'Book a free call': 'احجز مكالمة مجانية',
