@@ -17,11 +17,16 @@ const GRADE = {
       float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); c += (n - .5) / 255.;   // dither away banding
       gl_FragColor = vec4(c, 1.); }` };
 
+// wipes any invalid pixel (NaN/inf from a shader on some GPUs) before the glow can smear it across the screen
+const SANE = { uniforms: { tDiffuse: { value: null } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); bvec4 bad = isnan(c); if (bad.x || bad.y || bad.z || bad.w || any(isinf(c))) c = vec4(0., 0., 0., 1.); gl_FragColor = vec4(min(c.rgb, vec3(32.)), c.a); }' };
+
 export function createPost(renderer, scene, cam, TOUCH) {
   const caps = renderer.capabilities, sz = renderer.getDrawingBufferSize(new THREE.Vector2());
   const rt = new THREE.WebGLRenderTarget(sz.x, sz.y, { type: THREE.HalfFloatType, samples: caps.isWebGL2 ? (TOUCH ? 2 : 4) : 0 });
   const comp = new EffectComposer(renderer, rt); comp.setPixelRatio(renderer.getPixelRatio());
-  comp.addPass(new RenderPass(scene, cam));
+  comp.addPass(new RenderPass(scene, cam)); if (caps.isWebGL2) comp.addPass(new ShaderPass(SANE));
   const bloom = new UnrealBloomPass(new THREE.Vector2(sz.x / 2, sz.y / 2), .3, .5, .9); comp.addPass(bloom);
   const grade = new ShaderPass(GRADE); comp.addPass(grade);
 

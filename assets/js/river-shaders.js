@@ -23,7 +23,7 @@ export const BED_FS = L0 => `#define LAKE0 ${L0.toFixed(1)}
         float str=1.15*(.4+.6*e)/(1.+vD*.008);
         vec3 N=normalize(vec3(-W0.y*str, 1., -W0.z*str));
         vec3 V=normalize(cameraPosition-vW);
-        float fr=.02+.98*pow(1.-max(dot(N,V),0.),5.);
+        float fr=.02+.98*pow(clamp(1.-dot(N,V),0.,1.),5.);
         vec3 R=reflect(-V,N); R.y=abs(R.y);
         vec3 refl=skyc(R);
         float sp=max(dot(R,moon),0.);

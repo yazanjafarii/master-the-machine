@@ -233,5 +233,5 @@
 @media (prefers-reduced-motion:reduce){.rv-ex-cue{animation:none}}
 @media (min-width:700px) and (max-width:1100px){.rv-ex-nav button{padding:10px 16px;font-size:.92rem}.rv-ex-nav [data-prev],.rv-ex-nav [data-next]{width:48px}.rv-ex-fields button{padding:12px 10px;font-size:.95rem}}
 /* iPad: search box wide enough for its placeholder */
-@media (min-width:521px) and (max-width:1100px){.rv-search input{width:260px;font-size:16px;text-overflow:ellipsis}}
+@media (min-width:521px){.rv-tools{align-items:stretch;width:max-content}.rv-search{display:block;width:0;min-width:100%}.rv-search input{width:0;min-width:100%;box-sizing:border-box}}
 .rv-search input{text-overflow:ellipsis}
