@@ -41,8 +41,10 @@
   const REGION_ORDER = ['Neck & head', 'Shoulder', 'Elbow', 'Wrist & hand', 'Upper back & ribs', 'Chest & abdomen', 'Lower back', 'Hip, pelvis & thigh', 'Knee', 'Lower leg', 'Foot & ankle', 'Whole body & pain'];
   const SEV = { 1: 'Minor. Usually self-managed', 2: 'Mild. Physio helps it settle faster', 3: 'Moderate. See a physio or doctor', 4: 'Serious. Get a medical assessment soon', 5: 'Urgent. Emergency or surgical care' };
   C.forEach(c => { c.blob = (c.n + ' ' + c.a.join(' ') + ' ' + c.k.join(' ') + ' ' + c.w).toLowerCase(); c.ptSet = new Set(c.pt || []); c.spSet = new Set(c.sp || []); c.r2 = c.r2 || []; });
+  const DIFF = window.MTM_DIFF;
+  if (DIFF) { DIFF.prep(C); const st = document.createElement('style'); st.textContent = DIFF.css; document.head.appendChild(st); }
   const TOG = [['sudden', 'Started suddenly'], ['gradual', 'Came on gradually'], ['swelling', 'Swelling'], ['numb', 'Numbness or tingling'], ['giveway', 'Gives way or feels loose'], ['click', 'Clicking or locking'], ['night', 'Wakes me at night'], ['morning', 'Worse in the morning'], ['growth', 'Under 18']];
-  const state = { regions: new Set(), tog: new Set() };
+  const state = { regions: new Set(), tog: new Set(), ans: new Map() };
 
   $('#regionChips').innerHTML = REGION_ORDER.map(r => `<button type="button" class="chip" data-r="${esc(r)}" aria-pressed="false">${esc(r)}</button>`).join('') + `<button type="button" class="chip clear" data-r="" aria-pressed="false">Clear</button>`;
   $('#toggles').innerHTML = TOG.map(t => `<button type="button" class="chip" data-t="${t[0]}" aria-pressed="false">${t[1]}</button>`).join('');
@@ -81,10 +83,12 @@
     }
     // symptom patterns
     const pats = new Set([...rd.pats, ...state.tog]);
+    for (const v of state.ans.values()) pats.add(v);
     if (state.tog.has('click')) pats.add('lock');
     let pm = 0;
     for (const p of pats) if (c.ptSet.has(p)) { const i = c.pt.indexOf(p); pm += i < 3 ? 3.6 : 2.6; }
     s += pm;
+    if (c.anti) for (const p of pats) if (c.anti[p]) s -= c.anti[p];
     if (pats.has('sudden') && !c.ptSet.has('sudden') && c.ptSet.has('gradual')) s -= 2;
     if (pats.has('gradual') && c.ptSet.has('sudden') && !c.ptSet.has('gradual')) s -= 2;
     if (!pats.has('growth') && c.ptSet.has('growth') && /disease|apophysitis|schlatter|larsen|little league|slipped capital/i.test(c.n)) s -= 3;
@@ -95,7 +99,8 @@
     return s;
   }
   function rank(raw) {
-    const text = raw.toLowerCase(), rd = LEX.read(raw);
+    const text = raw.toLowerCase(), rd = LEX.read(DIFF ? DIFF.clean(raw) : raw);
+    if (DIFF) DIFF.read(raw).forEach(p => rd.pats.add(p));
     const R = state.regions;
     let pool = C.filter(c => !R.size || R.has(c.r) || c.r2.some(r => R.has(r)));
     let list = pool.map(c => ({ c, s: score(c, text, rd) }));
@@ -126,12 +131,30 @@
     const max = top.length ? Math.max(...top.map(x => x.s), 1) : 1;
     const where = R.size ? ` in ${[...R].map(r => r.toLowerCase()).join(' and ')}` : '';
     if (!top.length) { $('#results').innerHTML = `<p class="count">No close matches${where}. Add more detail, such as exactly where it hurts, how it started and what makes it worse.</p>`; return; }
-    $('#results').innerHTML = `<p class="count">${has ? `Best matches${where}, most likely first` : `All ${top.length} conditions${where}`}</p>` + top.map((x, i) => card(x.c, has ? Math.max(8, Math.round(x.s / max * 100)) : null, i === 0 && has)).join('');
+    const pair = has ? pairFor(top) : null;
+    $('#results').innerHTML = `<p class="count">${has ? `Best matches${where}, most likely first` : `All ${top.length} conditions${where}`}</p>` + (pair ? diffBox(pair) : '') + top.map((x, i) => card(x.c, has ? Math.max(8, Math.round(x.s / max * 100)) : null, i === 0 && has)).join('');
     bindCards($('#results'));
+    $$('#results .diff .chip').forEach(b => b.addEventListener('click', () => { const k = b.dataset.dq; if (state.ans.get(k) === b.dataset.tok) state.ans.delete(k); else state.ans.set(k, b.dataset.tok); run(true); }));
     if (has && !R.size && window.__pickBody) { window.__pickBody.highlight([top[0].c.r]); const lb = $('#pickLabel'); lb.dataset.cur = 'Best match: ' + top[0].c.r; lb.textContent = lb.dataset.cur; }
     if (!silent) $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  // look-alike pairs: when both show up near the top, ask the questions that separate them
+  function pairFor(top) {
+    if (!DIFF) return null;
+    const m = top[0].s, ids = top.slice(0, 5).filter(x => x.s >= m * .5).map(x => x.c.id), near = top.slice(0, 6).map(x => x.c.id);
+    const asked = p => [...state.ans.keys()].some(k => k.startsWith(p.a + '|' + p.b + '#'));
+    const fit = DIFF.PAIRS.filter(p => (ids.includes(p.a) && ids.includes(p.b)) || (asked(p) && (near.includes(p.a) || near.includes(p.b))));
+    fit.sort((x, y) => (asked(y) - asked(x)) || ([y.a, y.b].includes(ids[0]) - [x.a, x.b].includes(ids[0])));
+    return fit[0] || null;
+  }
+  function diffBox(p) {
+    const key = p.a + '|' + p.b, nm = id => { const c = C.find(c => c.id === id); return c ? c.n.replace(/\s*\(.*?\)/g, '') : id; };
+    return `<section class="diff"><h3>${esc(p.title)}</h3><p>${esc(p.intro)} Tap what fits and the list re-sorts.</p>` +
+      p.qs.map((q, qi) => `<div class="diff-q"><p>${esc(q[0])}</p><div class="diff-opts">${q[1].map(o => `<button type="button" class="chip" data-dq="${key}#${qi}" data-tok="${o[1]}" aria-pressed="${state.ans.get(key + '#' + qi) === o[1]}">${esc(o[0])}</button>`).join('')}</div></div>`).join('') +
+      `<details><summary>How they differ</summary><table><thead><tr><th></th><th>${esc(nm(p.a))}</th><th>${esc(nm(p.b))}</th></tr></thead><tbody>${p.rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></details>` +
+      `<p class="diff-note">${p.note ? esc(p.note) + ' ' : ''}Only an in-person assessment can confirm which it is${p.a === 'acl-tear' && p.b === 'meniscus-tear' ? ', and the two are often injured together' : ''}.</p></section>`;
+  }
   function exCard(id) {
     const e = EX[id]; if (!e) return '';
     if (id === 'protect') return `<li class="ex protect"><div class="ex-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 L56 14 V30 C56 45 45 55 32 59 C19 55 8 45 8 30 V14 Z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M32 20 V36 M32 43 V46" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div><div class="ex-txt"><h5>Get it assessed before loading</h5><p>This one needs a doctor or physio to confirm it first. The exercises next to it are for after you are cleared.</p></div></li>`;
@@ -144,7 +167,7 @@
     const exs = (c.ex || []).map(exCard).join('');
     return `<div class="res" aria-expanded="${open ? 'true' : 'false'}" data-id="${c.id}">
    <button class="res-head"><div><h3>${esc(c.n)}</h3><div class="meta">${esc(c.r)}${c.a.length ? `, also called ${esc(c.a.slice(0, 2).join(' or '))}` : ''}</div></div>
-   ${pct !== null ? `<div class="match" title="How closely it matches what you wrote">${pct}%<i><b style="width:${pct}%"></b></i></div>` : ''}</button>
+   ${pct !== null ? `<div class="match" title="How closely it matches what you wrote">${pct === 100 ? 'Top match' : pct + '%'}<i><b style="width:${pct}%"></b></i></div>` : ''}</button>
    <div class="res-body"><div><div class="detail">
      <div><h4>What it is</h4><p>${esc(c.w)}</p></div>
      <div><h4>Why it happens</h4><p>${esc(c.y)}</p></div>
@@ -164,7 +187,7 @@
   }
   function bindCards(root) { $$('.res', root).forEach(r => $('.res-head', r).onclick = () => r.setAttribute('aria-expanded', r.getAttribute('aria-expanded') !== 'true')); }
   $('#askForm').addEventListener('submit', e => { e.preventDefault(); run(); });
-  $('#clearAsk').addEventListener('click', () => { $('#askText').value = ''; state.tog.clear(); state.regions.clear(); $$('#toggles .chip').forEach(b => b.setAttribute('aria-pressed', 'false')); syncRegions(true); $('#results').innerHTML = ''; $('#redAlert').classList.remove('show'); });
+  $('#clearAsk').addEventListener('click', () => { $('#askText').value = ''; state.tog.clear(); state.ans.clear(); state.regions.clear(); $$('#toggles .chip').forEach(b => b.setAttribute('aria-pressed', 'false')); syncRegions(true); $('#results').innerHTML = ''; $('#redAlert').classList.remove('show'); });
 
   function renderLib(q = '') {
     q = q.toLowerCase();
