@@ -27,7 +27,7 @@ const mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a
 
 function windMaterial(opts, uni, amp) {
   const m = new THREE.MeshStandardMaterial(opts);
-  m.onBeforeCompile = sh => { sh.uniforms.uTime = uni; sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+  m.onBeforeCompile = sh => { sh.uniforms.uTime = uni; sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', '#ifdef USE_FOG\n float fogF = (1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth)) * .5;\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor * vec3(.75, .9, .75), fogF);\n#endif'); sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>',
     `#include <begin_vertex>
      #ifdef USE_INSTANCING
        vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
@@ -44,7 +44,7 @@ function windMaterial(opts, uni, amp) {
 export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMAX, bankH }) {
   const time = { value: 0 }, root = new THREE.Group(); scene.add(root);
   const onBank = (s, d, side) => { const p = C(s).add(NRM(s).multiplyScalar(side * (HALF(s) + d))); p.y = bankH(s, d, side) - .3; return p; };
-  const nearLake = (s, d) => (s > L0 - 140 && s < L0 - 22 && d < 24) || (Math.abs(s - L0) < 30 && d < 6);
+  const nearLake = (s, d) => (s > L0 - 140 && s < L0 - 22 && d < 7) || (Math.abs(s - L0) < 30 && d < 5);
 
   /* ---------- sky dome: sunset gradient, sun glow, drifting lit clouds, soft rays, first stars ---------- */
   const skyG = new THREE.Group(); scene.add(skyG);
@@ -105,7 +105,7 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
       sh.fragmentShader = 'uniform vec3 uHaze; varying float vHaze;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', 'gl_FragColor.rgb += diffuseColor.rgb * ' + amb.toFixed(2) + ';\n gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, vHaze);\n#include <dithering_fragment>'); };
     return m; };
   { const NA = TOUCH ? 480 : 780, NR = 40, R0 = 230, R1 = 460, pos = [], col = [], hz = [], idx = [];
-    const ROCK = hexc('#6d5a63'), ROCK2 = hexc('#8a7078'), SNOW = hexc('#f6e6e6'), FOREST = hexc('#2d3a2c');
+    const ROCK = hexc('#7a6250'), ROCK2 = hexc('#937a64'), SNOW = hexc('#f6eeea'), FOREST = hexc('#2b4a2a');
     for (let i = 0; i <= NA; i++) { const a = i / NA * 6.2832, ca = Math.cos(a), sa = Math.sin(a);
       for (let j = 0; j < NR; j++) { const f = j / (NR - 1), r = R0 + (R1 - R0) * f, x = ca * r, z = sa * r;
         const env = Math.sin(Math.PI * Math.min(1, f * 1.15)) ** .7 * (.55 + .45 * f);                 // rises into the ring, falls off at the edge
@@ -113,7 +113,7 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
         const h = (-6 + env * (n * n * 145 + m * 42 + fine * 3)) * (f < .02 ? 0 : 1);
         pos.push(x, h, z);
         const sn = Math.max(0, Math.min(1, (h - 60 - (vn(x * .04, z * .04) - .5) * 16) / 22));
-        let c = h < 16 ? mixc(FOREST, ROCK, Math.max(0, (h - 4) / 12)) : mixc(ROCK, ROCK2, vn(x * .03, z * .03)); c = mixc(c, SNOW, sn);
+        let c = h < 30 ? mixc(FOREST, ROCK, Math.max(0, (h - 10) / 20)) : mixc(ROCK, ROCK2, vn(x * .03, z * .03)); c = mixc(c, SNOW, sn);
         col.push(...c); hz.push(Math.min(.82, .12 + f * .55 + Math.max(0, 30 - h) / 260)); } }
     for (let i = 0; i < NA; i++) for (let j = 0; j < NR - 1; j++) { const a0 = i * NR + j, b0 = (i + 1) * NR + j; idx.push(a0, a0 + 1, b0, b0, a0 + 1, b0 + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('aHaze', new THREE.Float32BufferAttribute(hz, 1)); g.setIndex(idx); g.computeVertexNormals();
@@ -128,7 +128,7 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
     const base = Math.max(0, u) * .16, det = ridged(u * .034 + 3, v * .034 - 7, 3);
     return Math.max(-1, base + pk + walls - glacierCut + det * det * (7 + pk * .16) * Math.min(1, Math.max(0, u / 25)) - 2); };
   { const NU = TOUCH ? 120 : 170, NV = TOUCH ? 130 : 190, U0 = -4, U1 = 240, V0 = -160, V1 = 160, pos = [], col = [], idx = [];
-    const FOR = hexc('#20372a'), FOR2 = hexc('#2f4a30'), ROCK = hexc('#7a6d72'), ROCKD = hexc('#4e454c'), SNOW = hexc('#f7f2f2'), ICE = hexc('#cfe8f2');
+    const FOR = hexc('#23432a'), FOR2 = hexc('#3a5f34'), ROCK = hexc('#85705a'), ROCKD = hexc('#5a4a3b'), SNOW = hexc('#f7f2f2'), ICE = hexc('#cfe8f2');
     for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) { const u = U0 + (U1 - U0) * i / NU, v = V0 + (V1 - V0) * j / NV, eb = Math.min(1, Math.max(0, Math.min(U1 - u, v - V0, V1 - v) / 30)), h = jH(u, v) * eb * eb * (3 - 2 * eb) - 18 * (1 - eb);
       const p = J0.clone().addScaledVector(JT, u).addScaledVector(JN, v); pos.push(p.x, h - .35, p.z);
       const sl = Math.min(1, Math.hypot(jH(u + 1.5, v) - h, jH(u, v + 1.5) - h) / 2.2), nz2 = vn(u * .08, v * .08);
@@ -140,7 +140,7 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
     for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a0 = i * (NV + 1) + j, b0 = (i + 1) * (NV + 1) + j; idx.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
     const hz = new Float32Array(pos.length / 3); for (let k = 0; k < hz.length; k++) { const dx = pos[k * 3] - J0.x, dz = pos[k * 3 + 2] - J0.z; hz[k] = Math.min(.22, .03 + Math.hypot(dx, dz) / 1100); } g.setAttribute('aHaze', new THREE.BufferAttribute(hz, 1));
-    const jmat = hazeMat('#b98a96', .32); jmat.side = THREE.DoubleSide; const jm = new THREE.Mesh(g, jmat); joffre.add(jm); }
+    const jmat = hazeMat('#b98a96', .42); jmat.side = THREE.DoubleSide; const jm = new THREE.Mesh(g, jmat); joffre.add(jm); }
 
   // instanced scatter split into chunks along the river so off-screen chunks are culled
   const CH = 110;
@@ -179,6 +179,11 @@ export function buildNature({ scene, rng, TOUCH, C, NRM, TAN, HALF, LEN, L0, SMA
       if (h < .5 || h > 32 || sl > 1.3 || (Math.abs(v) < 20 && u > 10)) return null; const p = J0.clone().addScaledVector(JT, u).addScaledVector(JN, v); p.y = h - .5;
       const z = 1.2 + r() * 1.3; q.setFromAxisAngle(up, r() * 6.28); sc.set(z, z * (1 + r() * .4), z); M.compose(p, q, sc); cc.setHSL(.24 + r() * .1, .35 + r() * .2, .72 + r() * .35); return L0 + u; }); }
 
+  { const q = new THREE.Quaternion(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);   // thick forest on every slope around the lake
+    for (const [geo, n, seed] of [[pine, TOUCH ? 900 : 1800, 'lake-pines'], [broad, TOUCH ? 300 : 600, 'lake-broad']])
+      scatter(geo, treeMat, n, seed, (r, M, cc) => { const s = L0 - 100 + r() * 116, side = r() < .5 ? -1 : 1, d = 3 + Math.pow(r(), 1.2) * 75, h = bankH(s, d, side);
+        if (h > 48 || nearLake(s, d)) return null; const p = onBank(s, d, side); p.y -= .2; const z = (geo === pine ? 1.1 : .9) + r() * .9; q.setFromAxisAngle(up, r() * 6.28); sc.set(z, z * (.9 + r() * .4), z); M.compose(p, q, sc);
+        cc.setHSL(.24 + r() * .1, .35 + r() * .25, .72 + r() * .35); return s; }); }
   /* ---------- bushes, rocks, grass and flowers along the water ---------- */
   const bushGeo = merge([[blob(0, .35, 0, .5, 9), (x, y) => mixc(hexc('#1d3a1b'), hexc('#5f8a33'), Math.min(1, y / .8))], [blob(.4, .28, .1, .36, 7), (x, y) => mixc(hexc('#1d3a1b'), hexc('#6f9a3a'), Math.min(1, y / .7))]]);
   plant(bushGeo, TOUCH ? 500 : 1100, 'bush', 1.2, 22, .6, 1.4, 12, false);
