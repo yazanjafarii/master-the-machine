@@ -41,12 +41,13 @@ export function createPost(renderer, scene, cam, TOUCH) {
   let frame = 0, ok = true;
   // keeps the motion smooth: watch the real frame time and step quality down (sharpness, then glow, then shadow refresh)
   // until the device holds a steady rate; step back up when there is headroom. A device capped at 30 fps is left alone.
+  // cheaper effects go first; sharpness is the last thing to give, and never drops low enough to look pixelated
   const PR0 = renderer.getPixelRatio(), LV = TOUCH
-    ? [[PR0, 1, 1], [Math.min(PR0, 1.5), 1, 1], [Math.min(PR0, 1.25), 1, 2], [Math.min(PR0, 1.1), 0, 2], [1, 0, 3], [.85, 0, 4]]
-    : [[PR0, 1, 1], [Math.min(PR0, 1.5), 1, 1], [Math.min(PR0, 1.25), 1, 2], [1, 0, 2], [1, 0, 3], [.85, 0, 4]];
-  let lv = TOUCH && PR0 > 1.5 ? 1 : 0, ema = 16.7, last = 0, bad = 0, good = 0, warm = 0, drops = new Array(LV.length).fill(0);
+    ? [[PR0, 1, 2], [PR0, 0, 2], [PR0, 0, 3], [Math.min(PR0, 1.6), 0, 3], [Math.min(PR0, 1.45), 0, 4], [Math.min(PR0, 1.35), 0, 4]]
+    : [[PR0, 1, 1], [PR0, 0, 1], [PR0, 0, 2], [Math.min(PR0, 1.5), 0, 3], [Math.min(PR0, 1.3), 0, 4], [Math.min(PR0, 1.2), 0, 4]];
+  let lv = 0, ema = 16.7, last = 0, bad = 0, good = 0, warm = 0, drops = new Array(LV.length).fill(0);
   const MS = caps.isWebGL2 ? (TOUCH ? 2 : 4) : 0;
-  function apply() { const [pr, bl, sh] = LV[lv], el = renderer.domElement, ms = lv >= 4 ? 0 : MS;
+  function apply() { const [pr, bl, sh] = LV[lv], el = renderer.domElement, ms = lv >= 5 ? 0 : MS;
     for (const t of [comp.renderTarget1, comp.renderTarget2]) if (t.samples !== ms) { t.samples = ms; t.dispose(); }
     renderer.setPixelRatio(pr); comp.setPixelRatio(pr); comp.setSize(el.clientWidth, el.clientHeight); bloom.resolution.set(el.clientWidth / 2, el.clientHeight / 2);
     bloom.enabled = !!bl; renderer.shadowMap.autoUpdate = sh === 1; shEvery = sh; }

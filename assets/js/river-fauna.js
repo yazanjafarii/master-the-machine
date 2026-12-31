@@ -59,7 +59,7 @@ export function buildFauna({ scene, root, rng, TOUCH, C, NRM, TAN, HALF, L0, SMA
   function update(t, dt, cam, camS) {
     dt = Math.min(dt, .05);
     // walkers
-    for (const w of walkers) { const p = onBank(w.s, w.d, w.side), dc = p.distanceTo(cam.position); if (dc > 190) { w.g.visible = false; continue; } w.g.visible = true;
+    for (const w of walkers) { const p = onBank(w.s, w.d, w.side), dc = p.distanceTo(cam.position); if (dc > (TOUCH ? 85 : 170)) { w.g.visible = false; continue; } w.g.visible = true;
       const K = w.K; w.timer -= dt;
       if (K.shy && dc < K.shy && w.state !== 'run' && w.state !== 'display') { w.state = 'run'; w.timer = rnd(2, 3.5); tmpF.subVectors(p, cam.position); const T = TAN(w.s), N = NRM(w.s).multiplyScalar(w.side); w.flee = Math.atan2(tmpF.dot(N), tmpF.dot(T)); }
       if (w.timer < 0) { const r = R(); const prev = w.state;
